@@ -328,6 +328,9 @@ class AdminMonitoringAndSettlementTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame('paid', $settlementA->fresh()->status);
+        $notification = $vendorA->owner->userNotifications()->sole();
+        $this->assertSame('settlement_paid', $notification->type);
+        $this->assertSame($settlementA->id, $notification->data['settlement_id']);
     }
 
     public function test_admin_audit_logs_filters_by_actor_action_type_date_and_blocks_non_admin(): void

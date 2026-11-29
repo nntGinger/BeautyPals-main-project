@@ -383,11 +383,16 @@ class OrderStatusServiceTest extends TestCase
 
         $this->from('/vendor')->post($url, ['status' => 'rejected'])->assertSessionHasErrors('reason');
         $this->assertSame('pending', $vendorOrder->fresh()->status);
+        $this->assertDatabaseCount('notifications', 0);
 
         $this->from('/vendor')->post($url, ['status' => 'rejected', 'reason' => 'Unavailable'])
             ->assertRedirect('/vendor')->assertSessionHasNoErrors()->assertSessionHas('success');
         $this->assertSame('rejected', $vendorOrder->fresh()->status);
         $this->assertDatabaseHas('order_status_history', ['vendor_order_id' => $vendorOrder->id, 'note' => 'Unavailable']);
+        $notification = $vendorOrder->order->customer->userNotifications()->sole();
+        $this->assertSame('order_status_updated', $notification->type);
+        $this->assertSame($vendorOrder->id, $notification->data['vendor_order_id']);
+        $this->assertSame('rejected', $notification->data['status']);
     }
 
     public function test_vendor_cannot_transition_another_vendors_order(): void

@@ -90,6 +90,12 @@ class CheckoutAndFefoTest extends TestCase
         ]);
         $this->assertDatabaseCount('cart_items', 0);
         $this->assertDatabaseCount('order_status_history', 3);
+        $this->assertDatabaseCount('notifications', 3);
+        foreach ($order->vendorOrders as $vendorOrder) {
+            $notification = $vendorOrder->vendor->owner->userNotifications()->sole();
+            $this->assertSame('order_placed', $notification->type);
+            $this->assertSame($vendorOrder->id, $notification->data['vendor_order_id']);
+        }
 
         // Re-submitting the same idempotency_key after adding something new does not create a second order.
         $this->post(route('customer.checkout.store'), [
@@ -99,6 +105,7 @@ class CheckoutAndFefoTest extends TestCase
 
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('vendor_orders', 3);
+        $this->assertDatabaseCount('notifications', 3);
     }
 
     public function test_fefo_allocates_100_and_50_from_batches_100_and_200_and_skips_expired_via_checkout(): void
@@ -354,4 +361,3 @@ class CheckoutAndFefoTest extends TestCase
         return $sku;
     }
 }
-

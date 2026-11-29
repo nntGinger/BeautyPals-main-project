@@ -18,6 +18,7 @@ use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentSimulatorController;
 use App\Http\Controllers\Customer\ReturnRequestController;
 use App\Http\Controllers\IngredientLookupController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\InventoryController;
@@ -49,6 +50,13 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+    Route::patch('/{notification}/read', [NotificationController::class, 'markRead'])
+        ->whereNumber('notification')->name('read');
+});
 
 Route::get('/ingredients/lookup', IngredientLookupController::class)
     ->middleware(['auth', 'role:admin,vendor'])->name('ingredients.lookup');

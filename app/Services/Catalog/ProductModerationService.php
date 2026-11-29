@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -48,6 +49,16 @@ class ProductModerationService
             AuditLog::create(['actor_id' => $actor->id, 'action' => 'product.'.$decision, 'entity_type' => 'product',
                 'entity_id' => $product->id, 'old_values' => $old,
                 'new_values' => $product->only(['status', 'reject_reason', 'moderated_by', 'moderated_at']), 'ip' => $ip]);
+
+            if ($decision === 'approve') {
+                app(NotificationService::class)->notify(
+                    $vendor->owner,
+                    'product_approved',
+                    'Sản phẩm đã được duyệt',
+                    "Sản phẩm {$product->name} đã được Admin duyệt.",
+                    ['product_id' => $product->id],
+                );
+            }
 
             return $product;
         });

@@ -96,6 +96,7 @@
                     <a href="{{ route('admin.vendors.index') }}">Quản lý Vendor</a>
                 @endif
                 <a href="{{ auth()->user()->homePath() }}">Khu vực của tôi</a>
+                <a href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.*')) aria-current="page" @endif>Thông báo</a>
                 @if (auth()->user()->isCustomer())
                     <a href="{{ route('customer.return-requests.index') }}" @if (request()->routeIs('customer.return-requests.*')) aria-current="page" @endif>Trả hàng</a>
                     <a href="{{ route('customer.cart.index') }}" @if (request()->routeIs('customer.cart.*')) aria-current="page" @endif>Giỏ hàng</a>
