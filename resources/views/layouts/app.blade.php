@@ -97,16 +97,19 @@
                 @endif
                 <a href="{{ auth()->user()->homePath() }}">Khu vực của tôi</a>
                 @if (auth()->user()->isCustomer())
+                    <a href="{{ route('customer.return-requests.index') }}" @if (request()->routeIs('customer.return-requests.*')) aria-current="page" @endif>Trả hàng</a>
                     <a href="{{ route('customer.cart.index') }}" @if (request()->routeIs('customer.cart.*')) aria-current="page" @endif>Giỏ hàng</a>
                     <a href="{{ route('customer.orders.index') }}" @if (request()->routeIs('customer.orders.*')) aria-current="page" @endif>Đơn hàng</a>
                 @endif
                 @if (auth()->user()->isApprovedVendor())
+                    <a href="{{ route('vendor.return-requests.index') }}" @if (request()->routeIs('vendor.return-requests.*')) aria-current="page" @endif>Trả hàng</a>
                     <a href="{{ route('vendor.products.index') }}" @if (request()->routeIs('vendor.products.*')) aria-current="page" @endif>Sản phẩm của tôi</a>
                     <a href="{{ route('vendor.orders.index') }}" @if (request()->routeIs('vendor.orders.*')) aria-current="page" @endif>Đơn hàng</a>
                     <a href="{{ route('vendor.inventory.index') }}" @if (request()->routeIs('vendor.inventory.*')) aria-current="page" @endif>Tồn kho</a>
                     <a href="{{ route('vendor.settlements.index') }}" @if (request()->routeIs('vendor.settlements.*')) aria-current="page" @endif>Đối soát</a>
                 @endif
                 @if (auth()->user()->isAdmin())
+                    <a href="{{ route('admin.return-requests.index') }}" @if (request()->routeIs('admin.return-requests.*')) aria-current="page" @endif>Hoàn tiền</a>
                     <a href="{{ route('admin.orders.index') }}" @if (request()->routeIs('admin.orders.*')) aria-current="page" @endif>Đơn hàng</a>
                     <a href="{{ route('admin.users.index') }}" @if (request()->routeIs('admin.users.*')) aria-current="page" @endif>Tài khoản</a>
                     <a href="{{ route('admin.settlements.index') }}" @if (request()->routeIs('admin.settlements.*')) aria-current="page" @endif>Đối soát</a>
