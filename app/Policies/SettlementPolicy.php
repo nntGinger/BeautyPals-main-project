@@ -31,4 +31,14 @@ class SettlementPolicy
     {
         return $user->isAdmin();
     }
+
+    public function generate(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function markPaid(User $user, Settlement $settlement): bool
+    {
+        return $user->isAdmin();
+    }
 }

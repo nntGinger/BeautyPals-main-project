@@ -319,6 +319,43 @@
             </div>
         </section>
 
+        {{-- Doanh thu thuần 7 ngày gần nhất (S4-09) --}}
+        <section class="vendor-dashboard__panel"
+                 aria-labelledby="vendor-daily-revenue-heading">
+            <div class="vendor-dashboard__panel-header">
+                <div>
+                    <h2 id="vendor-daily-revenue-heading">
+                        Doanh thu thuần 7 ngày gần nhất
+                    </h2>
+                    <p>Tổng doanh thu trừ hoa hồng của các kiện hàng hoàn tất theo từng ngày.</p>
+                </div>
+            </div>
+
+            <div class="operations-table-wrap"
+                 role="region"
+                 aria-label="Bảng doanh thu 7 ngày gần nhất"
+                 tabindex="0">
+                <table class="operations-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ngày</th>
+                            <th scope="col">Doanh thu thuần</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($dailyRevenue as $day)
+                            <tr>
+                                <td>{{ \Illuminate\Support\Carbon::parse($day['date'])->format('d/m/Y') }}</td>
+                                <td class="money">
+                                    <strong>{{ number_format((int) $day['net'], 0, ',', '.') }} ₫</strong>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         {{-- Top 5 sản phẩm --}}
         <section class="vendor-dashboard__panel"
                  aria-labelledby="vendor-top-products-heading">
@@ -347,15 +384,15 @@
                         @forelse ($topProducts as $product)
                             <tr>
                                 <td>
-                                    <strong>{{ $product->product_name }}</strong>
+                                    <strong>{{ $product['name'] }}</strong>
                                 </td>
 
                                 <td>
-                                    {{ number_format((int) $product->sold_quantity, 0, ',', '.') }}
+                                    {{ number_format((int) $product['qty_sold'], 0, ',', '.') }}
                                 </td>
 
                                 <td class="money">
-                                    {{ number_format((int) $product->sales_amount, 0, ',', '.') }} ₫
+                                    {{ number_format((int) $product['revenue'], 0, ',', '.') }} ₫
                                 </td>
                             </tr>
                         @empty
