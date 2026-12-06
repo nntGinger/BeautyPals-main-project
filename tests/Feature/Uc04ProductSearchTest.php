@@ -271,6 +271,7 @@ final class Uc04ProductSearchTest extends TestCase
             'status' => $options['batch_status'] ?? 'active',
             'created_at' => now(), 'updated_at' => now(),
         ]);
+
         return $skuId;
     }
 

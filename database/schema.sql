@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Beauty Marketplace - DDL day du (MySQL 8.0, InnoDB, utf8mb4)
--- 34 bang: 27 bang loi (ke hoach 4 tuan) + 7 bang mo rong (Should)
+-- 35 bang: 27 bang loi + 8 bang mo rong (da dong bo voi 13 Laravel migrations)
 -- Quy uoc: tien = BIGINT (dong); trang thai = VARCHAR + CHECK;
 --          bang append-only chi co created_at.
 -- Thu tu tao bang theo phu thuoc khoa ngoai.
@@ -68,8 +68,8 @@ CREATE TABLE IF NOT EXISTS addresses (
   district        VARCHAR(100)    NOT NULL,
   city            VARCHAR(100)    NOT NULL,
   is_default      TINYINT(1)      NOT NULL DEFAULT 0,
-  -- cot sinh tu dong: chi co gia tri khi la dia chi mac dinh, UNIQUE dam bao moi user toi da 1 dia chi mac dinh
-  default_user_id BIGINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN is_default = 1 THEN user_id ELSE NULL END) STORED,
+  -- dong bo boi Address::booted(): bang user_id khi is_default = 1, NULL khi khong mac dinh; UNIQUE dam bao toi da 1 dia chi mac dinh/user
+  default_user_id BIGINT UNSIGNED NULL,
   created_at      TIMESTAMP       NULL,
   updated_at      TIMESTAMP       NULL,
   PRIMARY KEY (id),
@@ -133,6 +133,7 @@ CREATE TABLE IF NOT EXISTS products (
   KEY idx_products_category_status (category_id, status),
   KEY idx_products_brand (brand_id),
   KEY idx_products_name (name),
+  KEY idx_products_status_newest (status, created_at DESC, id ASC),
   CONSTRAINT fk_products_vendor    FOREIGN KEY (vendor_id)    REFERENCES vendors (id),
   CONSTRAINT fk_products_brand     FOREIGN KEY (brand_id)     REFERENCES brands (id) ON DELETE SET NULL,
   CONSTRAINT fk_products_category  FOREIGN KEY (category_id)  REFERENCES categories (id),
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS skus (
   PRIMARY KEY (id),
   UNIQUE KEY uq_skus_code (sku_code),
   KEY idx_skus_product_active (product_id, is_active),
+  KEY idx_skus_active_product_price (is_active, product_id, price),
   KEY idx_skus_price (price),
   CONSTRAINT fk_skus_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
   CONSTRAINT ck_skus_price   CHECK (price > 0)
@@ -183,7 +185,7 @@ CREATE TABLE IF NOT EXISTS ingredients (
   id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   inci_name    VARCHAR(150)    NOT NULL,
   display_name VARCHAR(150)    NOT NULL,
-  function     VARCHAR(255)    NULL,
+  `function`   VARCHAR(255)    NULL,
   created_at   TIMESTAMP       NULL,
   updated_at   TIMESTAMP       NULL,
   PRIMARY KEY (id),
@@ -236,6 +238,7 @@ CREATE TABLE IF NOT EXISTS batches (
   PRIMARY KEY (id),
   UNIQUE KEY uq_batches_sku_batch (sku_id, batch_no),
   KEY idx_batches_fefo (sku_id, status, exp_date),       -- phuc vu chon lo FEFO
+  KEY idx_batches_status_expiry (status, exp_date, id),
   CONSTRAINT fk_batches_sku       FOREIGN KEY (sku_id) REFERENCES skus (id),
   CONSTRAINT ck_batches_status    CHECK (status IN ('active','quarantined','expired')),
   CONSTRAINT ck_batches_dates     CHECK (exp_date > mfg_date),
@@ -323,7 +326,7 @@ CREATE TABLE IF NOT EXISTS orders (
   KEY idx_orders_status (status),
   CONSTRAINT fk_orders_customer       FOREIGN KEY (customer_id) REFERENCES users (id),
   CONSTRAINT fk_orders_voucher        FOREIGN KEY (voucher_id)  REFERENCES vouchers (id) ON DELETE SET NULL,
-  CONSTRAINT ck_orders_payment_method CHECK (payment_method IN ('cod')),
+  CONSTRAINT ck_orders_payment_method CHECK (payment_method IN ('cod','vnpay','momo','mock_gateway')),
   CONSTRAINT ck_orders_payment_status CHECK (payment_status IN ('pending','paid','failed','refunded')),
   CONSTRAINT ck_orders_status         CHECK (status IN ('pending','processing','completed','cancelled')),
   CONSTRAINT ck_orders_total          CHECK (grand_total = subtotal + shipping_total - discount_total)
@@ -352,6 +355,7 @@ CREATE TABLE IF NOT EXISTS vendor_orders (
   UNIQUE KEY uq_vendor_orders_code (vo_code),
   UNIQUE KEY uq_vendor_orders_order_vendor (order_id, vendor_id),   -- moi vendor mot don con trong moi don cha
   KEY idx_vendor_orders_vendor_status (vendor_id, status, created_at),
+  KEY idx_vendor_orders_status_latest (vendor_id, status, id DESC),
   KEY idx_vendor_orders_autocomplete (status, delivered_at),        -- lenh orders:complete
   KEY idx_vendor_orders_settlement (vendor_id, status, completed_at),
   CONSTRAINT fk_vendor_orders_order  FOREIGN KEY (order_id)  REFERENCES orders (id),
@@ -412,13 +416,14 @@ CREATE TABLE IF NOT EXISTS stock_movements (
   ref_type   VARCHAR(40)     NULL,                       -- vd: order_item_allocation, batch, return_item
   ref_id     BIGINT UNSIGNED NULL,
   created_by BIGINT UNSIGNED NULL,                       -- NULL = he thong
+  reason     VARCHAR(500)    NULL,                       -- ly do dieu chinh / nhap kho
   created_at TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_stock_movements_batch (batch_id, created_at),
   KEY idx_stock_movements_ref (ref_type, ref_id),
   CONSTRAINT fk_stock_movements_batch FOREIGN KEY (batch_id)   REFERENCES batches (id),
   CONSTRAINT fk_stock_movements_user  FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT ck_stock_movements_type  CHECK (type IN ('receive','reserve','release','deduct','adjust','return')),
+  CONSTRAINT ck_stock_movements_type  CHECK (type IN ('receive','inbound_purchase','reserve','release','deduct','adjust','return')),
   CONSTRAINT ck_stock_movements_qty   CHECK (qty <> 0 AND (type = 'adjust' OR qty > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -451,7 +456,7 @@ CREATE TABLE IF NOT EXISTS payments (
   UNIQUE KEY uq_payments_txn_ref (txn_ref),
   KEY idx_payments_order (order_id),
   CONSTRAINT fk_payments_order  FOREIGN KEY (order_id) REFERENCES orders (id),
-  CONSTRAINT ck_payments_method CHECK (method IN ('cod')),
+  CONSTRAINT ck_payments_method CHECK (method IN ('cod','vnpay','momo','mock_gateway')),
   CONSTRAINT ck_payments_status CHECK (status IN ('pending','paid','failed','refunded'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -465,7 +470,7 @@ CREATE TABLE IF NOT EXISTS commission_rules (
   rate           DECIMAL(5,2)    NOT NULL,
   effective_from DATE            NOT NULL,
   is_active      TINYINT(1)      NOT NULL DEFAULT 1,
-  category_key   BIGINT UNSIGNED GENERATED ALWAYS AS (IFNULL(category_id, 0)) STORED,
+  category_key   BIGINT UNSIGNED NOT NULL DEFAULT 0,     -- dong bo boi CommissionRule::booted(): IFNULL(category_id, 0)
   created_at     TIMESTAMP       NULL,
   updated_at     TIMESTAMP       NULL,
   PRIMARY KEY (id),
@@ -485,6 +490,7 @@ CREATE TABLE IF NOT EXISTS settlements (
   refund_total     BIGINT UNSIGNED NOT NULL DEFAULT 0,
   adjustment       BIGINT          NOT NULL DEFAULT 0,   -- co dau
   net_payout       BIGINT          NOT NULL DEFAULT 0,   -- co dau
+  net_payable      BIGINT UNSIGNED NOT NULL DEFAULT 0,   -- dong bo voi net_payout (>= 0)
   status           VARCHAR(20)     NOT NULL DEFAULT 'draft',
   finalized_by     BIGINT UNSIGNED NULL,
   paid_at          TIMESTAMP       NULL,
@@ -496,8 +502,8 @@ CREATE TABLE IF NOT EXISTS settlements (
   CONSTRAINT fk_settlements_vendor FOREIGN KEY (vendor_id)    REFERENCES vendors (id),
   CONSTRAINT fk_settlements_user   FOREIGN KEY (finalized_by) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT ck_settlements_period CHECK (period_end >= period_start),
-  CONSTRAINT ck_settlements_status CHECK (status IN ('draft','finalized','paid')),
-  CONSTRAINT ck_settlements_net    CHECK (net_payout = gross_sales - commission_total - refund_total + adjustment)
+  CONSTRAINT ck_settlements_status CHECK (status IN ('draft','pending','finalized','paid')),
+  CONSTRAINT ck_settlements_net    CHECK (net_payout = GREATEST(0, CAST(gross_sales AS SIGNED) - CAST(commission_total AS SIGNED) - CAST(refund_total AS SIGNED) + adjustment))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS settlement_lines (
@@ -599,7 +605,7 @@ CREATE TABLE IF NOT EXISTS return_requests (
   CONSTRAINT fk_rr_vendor_order FOREIGN KEY (vendor_order_id) REFERENCES vendor_orders (id),
   CONSTRAINT fk_rr_customer     FOREIGN KEY (customer_id)     REFERENCES users (id),
   CONSTRAINT fk_rr_handler      FOREIGN KEY (handled_by)      REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT ck_rr_status       CHECK (status IN ('requested','approved','rejected','received','refunded'))
+  CONSTRAINT ck_rr_status       CHECK (status IN ('requested','approved','rejected','received','inspected','refunded'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS return_items (
@@ -620,6 +626,20 @@ CREATE TABLE IF NOT EXISTS return_items (
   CONSTRAINT fk_ri_batch      FOREIGN KEY (batch_id)          REFERENCES batches (id),
   CONSTRAINT ck_ri_qty        CHECK (qty >= 1),
   CONSTRAINT ck_ri_restock    CHECK (restock = 0 OR batch_id IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS return_refund_confirmations (
+  id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  return_request_id BIGINT UNSIGNED NOT NULL,
+  reference         VARCHAR(100)    NOT NULL,
+  amount            BIGINT UNSIGNED NOT NULL,
+  confirmed_by      BIGINT UNSIGNED NOT NULL,
+  confirmed_at      TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_return_refund_request (return_request_id),
+  UNIQUE KEY uq_return_refund_reference (reference),
+  CONSTRAINT fk_rrc_request      FOREIGN KEY (return_request_id) REFERENCES return_requests (id),
+  CONSTRAINT fk_rrc_confirmed_by FOREIGN KEY (confirmed_by)      REFERENCES users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS notifications (

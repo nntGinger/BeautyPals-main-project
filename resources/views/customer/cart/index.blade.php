@@ -488,17 +488,10 @@
                 </strong>
             </div>
 
-            @if (\Illuminate\Support\Facades\Route::has('customer.checkout.index'))
-                <a href="{{ route('customer.checkout.index') }}"
-                   class="btn bp-cart__checkout">
-                    Tiến hành đặt hàng COD
-                </a>
-            @else
-                <p class="bp-cart__notice" role="status">
-                    Chức năng đặt hàng COD sẽ được kích hoạt
-                    sau khi hoàn tất tích hợp CheckoutService.
-                </p>
-            @endif
+            <a href="{{ route('customer.checkout.index') }}"
+               class="btn bp-cart__checkout">
+                Tiến hành đặt hàng COD
+            </a>
 
         </section>
 

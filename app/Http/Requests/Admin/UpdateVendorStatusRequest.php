@@ -22,8 +22,8 @@ class UpdateVendorStatusRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'action.in'            => 'Hành động không hợp lệ.',
-            'reason.required_if'   => 'Vui lòng nhập lý do khi từ chối hoặc khóa cửa hàng.',
+            'action.in' => 'Hành động không hợp lệ.',
+            'reason.required_if' => 'Vui lòng nhập lý do khi từ chối hoặc khóa cửa hàng.',
         ];
     }
 
@@ -34,9 +34,8 @@ class UpdateVendorStatusRequest extends FormRequest
     {
         return match ($this->input('action')) {
             'approve', 'unsuspend' => 'approved',
-            'reject'               => 'rejected',
-            'suspend'              => 'suspended',
+            'reject' => 'rejected',
+            'suspend' => 'suspended',
         };
     }
 }
-

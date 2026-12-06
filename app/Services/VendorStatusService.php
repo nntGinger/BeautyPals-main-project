@@ -14,10 +14,10 @@ class VendorStatusService
      * Valid status transitions: currentStatus => [allowedNextStatuses]
      */
     private const VALID_TRANSITIONS = [
-        'pending'   => ['approved', 'rejected'],
-        'approved'  => ['suspended'],
+        'pending' => ['approved', 'rejected'],
+        'approved' => ['suspended'],
         'suspended' => ['approved'],
-        'rejected'  => ['pending'],
+        'rejected' => ['pending'],
     ];
 
     /**
@@ -28,13 +28,13 @@ class VendorStatusService
     /**
      * Transition a vendor to a new status, writing an audit log in the same transaction.
      *
-     * @throws InvalidArgumentException  When the transition is not allowed.
-     * @throws \RuntimeException         When a reason is required but not provided.
+     * @throws InvalidArgumentException When the transition is not allowed.
+     * @throws \RuntimeException When a reason is required but not provided.
      */
     public function transition(
         Vendor $vendor,
         string $newStatus,
-        User   $actor,
+        User $actor,
         ?string $reason = null,
     ): void {
         $oldStatus = $vendor->status;
@@ -59,22 +59,22 @@ class VendorStatusService
 
         match ($newStatus) {
             'approved' => $updates += [
-                'approved_by'       => $actor->id,
-                'approved_at'       => now(),
-                'reject_reason'     => null,
-                'suspended_reason'  => null,
+                'approved_by' => $actor->id,
+                'approved_at' => now(),
+                'reject_reason' => null,
+                'suspended_reason' => null,
             ],
             'rejected' => $updates += [
-                'reject_reason'    => $reason,
-                'approved_by'      => null,
-                'approved_at'      => null,
+                'reject_reason' => $reason,
+                'approved_by' => null,
+                'approved_at' => null,
                 'suspended_reason' => null,
             ],
             'suspended' => $updates += [
                 'suspended_reason' => $reason,
             ],
             'pending' => $updates += [
-                'reject_reason'    => null,
+                'reject_reason' => null,
                 'suspended_reason' => null,
             ],
             default => null,
@@ -93,12 +93,12 @@ class VendorStatusService
     public function auditAction(string $oldStatus, string $newStatus): string
     {
         return match ("{$oldStatus}->{$newStatus}") {
-            'pending->approved'   => 'approve_vendor',
-            'pending->rejected'   => 'reject_vendor',
+            'pending->approved' => 'approve_vendor',
+            'pending->rejected' => 'reject_vendor',
             'approved->suspended' => 'suspend_vendor',
             'suspended->approved' => 'unsuspend_vendor',
-            'rejected->pending'   => 'resubmit_vendor',
-            default               => "transition_{$oldStatus}_to_{$newStatus}",
+            'rejected->pending' => 'resubmit_vendor',
+            default => "transition_{$oldStatus}_to_{$newStatus}",
         };
     }
 
@@ -106,28 +106,27 @@ class VendorStatusService
      * Write an audit log entry. Extracted to a protected method so tests can override it.
      */
     protected function writeAudit(
-        Vendor  $vendor,
-        string  $oldStatus,
-        string  $newStatus,
-        User    $actor,
+        Vendor $vendor,
+        string $oldStatus,
+        string $newStatus,
+        User $actor,
         ?string $reason,
     ): void {
         AuditLog::create([
-            'actor_id'    => $actor->id,
-            'action'      => $this->auditAction($oldStatus, $newStatus),
+            'actor_id' => $actor->id,
+            'action' => $this->auditAction($oldStatus, $newStatus),
             'entity_type' => 'vendor',
-            'entity_id'   => $vendor->id,
-            'old_values'  => [
-                'status'           => $oldStatus,
-                'reject_reason'    => $vendor->getOriginal('reject_reason'),
+            'entity_id' => $vendor->id,
+            'old_values' => [
+                'status' => $oldStatus,
+                'reject_reason' => $vendor->getOriginal('reject_reason'),
                 'suspended_reason' => $vendor->getOriginal('suspended_reason'),
             ],
-            'new_values'  => [
+            'new_values' => [
                 'status' => $newStatus,
                 'reason' => $reason,
             ],
-            'ip'          => request()->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 }
-
