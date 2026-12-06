@@ -12,6 +12,8 @@ use App\Models\Sku;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 class ProductSeeder extends Seeder
 {
@@ -47,7 +49,7 @@ class ProductSeeder extends Seeder
         ]);
         $this->createImages($p1, [
             ['path' => 'products/innisfree_green_tea_cream_1.jpg', 'sort' => 1],
-            ['path' => 'products/innisfree_green_tea_cream_2.jpg', 'sort' => 2],
+            ['path' => 'products/innisfree_green_tea_cream_2.webp', 'sort' => 2],
         ]);
         $this->createSkus($p1, [
             ['code' => 'INN-GTC-50ML', 'name' => 'Hũ 50ml', 'price' => 450000, 'size' => '50ml'],
@@ -129,6 +131,9 @@ class ProductSeeder extends Seeder
                 'status' => 'draft',
             ],
         );
+        $this->createImages($p4, [
+            ['path' => 'products/cica_soothing_cream_1.jpg', 'sort' => 1],
+        ]);
         $this->createSkus($p4, [
             ['code' => 'BP-CICA-DRAFT-50ML', 'name' => 'Tuýp 50ml', 'price' => 350000, 'size' => '50ml'],
         ]);
@@ -157,7 +162,7 @@ class ProductSeeder extends Seeder
             ['inci' => 'Zinc PCA', 'pos' => 2, 'conc' => 1.00],
         ]);
         $this->createImages($p5, [
-            ['path' => 'products/the_ordinary_niacinamide_1.jpg', 'sort' => 1],
+            ['path' => 'products/the_ordinary_niacinamide_1.webp', 'sort' => 1],
         ]);
         $this->createSkus($p5, [
             ['code' => 'TO-NIA-30ML', 'name' => 'Lọ 30ml', 'price' => 195000, 'size' => '30ml'],
@@ -258,6 +263,9 @@ class ProductSeeder extends Seeder
                 'status' => 'pending',
             ],
         );
+        $this->createImages($p9, [
+            ['path' => 'products/vitamin_c_serum_1.jpg', 'sort' => 1],
+        ]);
         $this->createSkus($p9, [
             ['code' => 'ANM-VITC-PENDING', 'name' => 'Lọ 30ml', 'price' => 420000, 'size' => '30ml'],
         ]);
@@ -286,8 +294,16 @@ class ProductSeeder extends Seeder
 
     private function createImages(Product $product, array $images): void
     {
+        $disk = Storage::disk('public');
+
         foreach ($images as $img) {
-            ProductImage::query()->firstOrCreate(
+            $sourcePath = database_path('seeders/assets/'.$img['path']);
+
+            if (File::exists($sourcePath) && ! $disk->exists($img['path'])) {
+                $disk->put($img['path'], File::get($sourcePath));
+            }
+
+            ProductImage::query()->updateOrCreate(
                 ['product_id' => $product->id, 'sort' => $img['sort']],
                 ['path' => $img['path']],
             );

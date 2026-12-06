@@ -25,7 +25,7 @@
         aspect-ratio: 1 / 1;
         border-radius: 16px;
         border: 1px solid var(--line);
-        background: linear-gradient(135deg, #fbf1ee 0%, #f5e2dd 100%);
+        background: #fff;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -38,7 +38,10 @@
     .bp-pdp__image img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        background: #fff;
+        padding: 0.75rem;
+        box-sizing: border-box;
         display: block;
     }
 
@@ -48,12 +51,28 @@
         flex-wrap: wrap;
     }
 
-    .bp-pdp__thumbs img {
-        width: 64px;
-        height: 64px;
+    .bp-pdp__thumb-btn {
+        padding: 0;
+        border: 2px solid var(--line);
         border-radius: 10px;
-        object-fit: cover;
-        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+        overflow: hidden;
+        width: 68px;
+        height: 68px;
+    }
+
+    .bp-pdp__thumb-btn.is-active,
+    .bp-pdp__thumb-btn:hover {
+        border-color: var(--accent);
+    }
+
+    .bp-pdp__thumbs img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #fff;
+        display: block;
     }
 
     .bp-pdp__badges {
@@ -153,7 +172,7 @@
         <div class="bp-pdp__gallery">
             <div class="bp-pdp__image">
                 @if ($existingImages->isNotEmpty())
-                    <img src="{{ \Illuminate\Support\Facades\Storage::url($existingImages->first()->path) }}" alt="{{ $product->name }}">
+                    <img id="bp-pdp-main-img" src="{{ \Illuminate\Support\Facades\Storage::url($existingImages->first()->path) }}" alt="{{ $product->name }}">
                 @else
                     <span>BEAUTYPALS</span>
                 @endif
@@ -161,8 +180,16 @@
 
             @if ($existingImages->count() > 1)
                 <div class="bp-pdp__thumbs">
-                    @foreach ($existingImages as $image)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="{{ $product->name }}">
+                    @foreach ($existingImages as $index => $image)
+                        @php $imgUrl = \Illuminate\Support\Facades\Storage::url($image->path); @endphp
+                        <button
+                            type="button"
+                            class="bp-pdp__thumb-btn {{ $index === 0 ? 'is-active' : '' }}"
+                            data-bp-gallery-src="{{ $imgUrl }}"
+                            aria-label="Xem ảnh {{ $index + 1 }} của {{ $product->name }}"
+                        >
+                            <img src="{{ $imgUrl }}" alt="{{ $product->name }}">
+                        </button>
                     @endforeach
                 </div>
             @endif
@@ -295,4 +322,21 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const mainImg = document.getElementById('bp-pdp-main-img');
+    const thumbBtns = document.querySelectorAll('[data-bp-gallery-src]');
+    if (!mainImg || !thumbBtns.length) return;
+    thumbBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            mainImg.src = btn.getAttribute('data-bp-gallery-src');
+            thumbBtns.forEach(function (b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+        });
+    });
+});
+</script>
+@endpush
 

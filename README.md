@@ -109,7 +109,7 @@ Khu vực chính:
 
 Từ chối và ẩn phải có lý do. Gửi duyệt/duyệt/hiện lại kiểm tra điều kiện dữ liệu và Vendor hợp lệ. Vendor sửa được sản phẩm ở mọi trạng thái của chính mình; lưu chỉnh sửa giữ nguyên trạng thái, slug và thông tin xét duyệt. Muốn gửi duyệt, lưu trước rồi bấm nút gửi duyệt riêng. Chỉ xóa sản phẩm nháp khi không có dữ liệu phụ thuộc; giao diện yêu cầu xác nhận trước khi xóa.
 
-Seeder hiện tạo 22 ingredient, 36 alias, 9 sản phẩm và 12 SKU. Ảnh demo trong seed chỉ có metadata, không kèm đủ file ảnh thật. Một số sản phẩm demo cũng chưa đủ ingredient; cần bổ sung dữ liệu/đăng ảnh thật trước khi gửi duyệt, duyệt hoặc hiện lại. Không coi mọi sản phẩm seed là đã sẵn sàng xuất bản.
+Seeder hiện tạo 22 ingredient, 36 alias, 9 sản phẩm, 10 tệp ảnh sản phẩm mẫu (tự sao chép từ `database/seeders/assets/products/` sang `storage/app/public/products/`) và 12 SKU. Một số sản phẩm demo trạng thái nháp/chờ duyệt chưa gắn đủ ingredient để phục vụ kiểm thử validation trước khi gửi duyệt/duyệt.
 
 ## Kiểm thử, UAT & Tài liệu kỹ thuật
 

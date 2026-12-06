@@ -94,7 +94,8 @@
 
     .bp-product-card__media {
         aspect-ratio: 4 / 3;
-        background: linear-gradient(135deg, #fbf1ee 0%, #f5e2dd 100%);
+        background: #fff;
+        border-bottom: 1px solid var(--line);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -108,7 +109,10 @@
     .bp-product-card__media img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
+        background: #fff;
+        padding: 0.5rem;
+        box-sizing: border-box;
         display: block;
     }
 
