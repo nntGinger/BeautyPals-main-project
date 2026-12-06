@@ -486,6 +486,27 @@
                     {{ $money($vendorOrder->total) }}
                 </span>
             </div>
+            @if ($vendorStatus === 'delivered' && $vendorOrder->delivered_at?->betweenIncluded(now()->subDays(7), now()) && $vendorOrder->items->isNotEmpty())
+                <details>
+                    <summary>Yêu cầu trả hàng</summary>
+                    <form method="POST" action="{{ route('customer.return-requests.store', $vendorOrder) }}" data-return-form="customer">
+                        @csrf
+                        @foreach ($vendorOrder->items as $item)
+                            <label>{{ $item->product_name }} · {{ $item->sku_code }}
+                                <input type="number" min="0" max="{{ $item->qty }}" value="0" required data-order-item="{{ $item->id }}">
+                            </label>
+                        @endforeach
+                        <label>Lý do trả hàng
+                            <input name="reason" required maxlength="500">
+                        </label>
+                        <p class="error" role="alert" data-return-error></p>
+                        <button>Gửi yêu cầu</button>
+                    </form>
+                </details>
+                @pushOnce('scripts')
+                    <script src="{{ asset('js/return-forms.js') }}" defer></script>
+                @endPushOnce
+            @endif
         </section>
 
         <section class="bp-detail__panel">

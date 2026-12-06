@@ -230,8 +230,23 @@
                     @endif
                 </a>
 
+                {{-- Thông báo trong ứng dụng (S4-07) --}}
+                <a href="{{ route('notifications.index') }}"
+                   @if (request()->routeIs('notifications.*'))
+                       aria-current="page"
+                   @endif>
+                    Thông báo
+                </a>
+
                 {{-- Menu Customer --}}
                 @if (auth()->user()->isCustomer())
+                    <a href="{{ route('customer.return-requests.index') }}"
+                       @if (request()->routeIs('customer.return-requests.*'))
+                           aria-current="page"
+                       @endif>
+                        Trả hàng
+                    </a>
+
                     <a href="{{ route('customer.cart.index') }}"
                        @if (request()->routeIs('customer.cart.*'))
                            aria-current="page"
@@ -249,6 +264,13 @@
 
                 {{-- Menu Vendor đã được duyệt --}}
                 @if (auth()->user()->isApprovedVendor())
+                    <a href="{{ route('vendor.return-requests.index') }}"
+                       @if (request()->routeIs('vendor.return-requests.*'))
+                           aria-current="page"
+                       @endif>
+                        Trả hàng
+                    </a>
+
                     <a href="{{ route('vendor.products.index') }}"
                        @if (request()->routeIs('vendor.products.*'))
                            aria-current="page"
@@ -280,6 +302,13 @@
 
                 {{-- Menu Admin --}}
                 @if (auth()->user()->isAdmin())
+                    <a href="{{ route('admin.return-requests.index') }}"
+                       @if (request()->routeIs('admin.return-requests.*'))
+                           aria-current="page"
+                       @endif>
+                        Hoàn tiền
+                    </a>
+
                     <a href="{{ route('admin.vendors.index') }}"
                        @if (request()->routeIs('admin.vendors.*'))
                            aria-current="page"

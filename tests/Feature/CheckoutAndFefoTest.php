@@ -105,6 +105,12 @@ class CheckoutAndFefoTest extends TestCase
         $this->assertDatabaseCount('order_item_allocations', 3);
         $this->assertDatabaseCount('stock_movements', 3);
         $this->assertSame([1, 2, 1], Batch::query()->orderBy('id')->pluck('qty_reserved')->all());
+        $this->assertDatabaseCount('notifications', 3);
+        foreach ($order->vendorOrders as $vendorOrder) {
+            $notification = $vendorOrder->vendor->owner->userNotifications()->sole();
+            $this->assertSame('order_placed', $notification->type);
+            $this->assertSame($vendorOrder->id, $notification->data['vendor_order_id']);
+        }
 
         // Re-submit the same key after checkout has cleared the cart.
         $this->post(route('customer.checkout.store'), [
@@ -119,6 +125,7 @@ class CheckoutAndFefoTest extends TestCase
         $this->assertDatabaseCount('order_item_allocations', 3);
         $this->assertDatabaseCount('stock_movements', 3);
         $this->assertSame([1, 2, 1], Batch::query()->orderBy('id')->pluck('qty_reserved')->all());
+        $this->assertDatabaseCount('notifications', 3);
     }
 
     public function test_fefo_allocates_100_and_50_from_batches_100_and_200_and_skips_expired_via_checkout(): void

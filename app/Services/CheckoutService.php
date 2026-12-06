@@ -245,6 +245,14 @@ class CheckoutService
                     $vendorOrder->update([
                         'commission_amount' => $vendorCommissionTotal,
                     ]);
+
+                    app(NotificationService::class)->notify(
+                        $vendorOrder->vendor->owner,
+                        'order_placed',
+                        'Đơn hàng mới',
+                        "Cửa hàng có đơn hàng mới {$vendorOrder->vo_code}.",
+                        ['vendor_order_id' => $vendorOrder->id],
+                    );
                 }
 
                 Payment::query()->create([

@@ -58,6 +58,16 @@ class OrderStatusService
 
             $this->deriveParentStatus($order);
 
+            if ($actor->isVendor()) {
+                app(NotificationService::class)->notify(
+                    $order->customer,
+                    'order_status_updated',
+                    'Cập nhật trạng thái đơn hàng',
+                    "Đơn {$updated->vo_code}: {$target->label()}.",
+                    ['order_id' => $order->id, 'vendor_order_id' => $updated->id, 'status' => $target->value],
+                );
+            }
+
             return $updated;
         }, 3);
     }
