@@ -3,7 +3,7 @@
 @section('title', 'Thanh toán trực tuyến (Mô phỏng) — BeautyPals')
 
 @section('content')
-    <div class="card">
+    <div class="card card--wide">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
             <div>
                 <h1>Thanh toán trực tuyến &amp; Mô phỏng Callback</h1>

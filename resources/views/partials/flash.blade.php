@@ -12,7 +12,7 @@
     </div>
 @endif
 
-@if ($errors->any())
+@if ($errors->any() && ! \Illuminate\Support\Facades\View::hasSection('suppress_global_errors'))
     <div class="flash-error" role="alert">
         <ul style="margin:0;padding-left:1.2rem;">
             @foreach ($errors->all() as $error)

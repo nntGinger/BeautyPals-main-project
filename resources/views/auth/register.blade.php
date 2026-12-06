@@ -35,6 +35,9 @@
             </div>
             <button type="submit">Tạo tài khoản</button>
         </form>
-        <p class="meta">Đã có tài khoản? <a href="{{ route('login') }}">Đăng nhập</a></p>
+        <p class="meta">
+            Đã có tài khoản? <a href="{{ route('login') }}">Đăng nhập</a>
+            · Bạn muốn bán hàng? <a href="{{ route('vendor.register.form') }}">Đăng ký mở gian hàng</a>
+        </p>
     </div>
 @endsection

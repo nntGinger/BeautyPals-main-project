@@ -10,3 +10,24 @@ main{max-width:1140px;margin:2.5rem auto;padding:0 1.5rem 3rem}main>.card{max-wi
 .password-toggle:hover { color: var(--accent-dark); background: #f7eded; }
 .password-toggle[hidden], .password-eye-slash[hidden] { display: none; }
 .lockout-clock { display: inline; font-size: 1em; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+/* Wide cards, shared footer, pagination, nav badges, and status pills. */
+main > .card.card--wide { max-width: 100%; }
+.app-footer { border-top: 1px solid var(--line); background: #fff; margin-top: 2.5rem; }
+.app-footer__inner { max-width: 1140px; margin: 0 auto; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; font-size: .86rem; color: var(--muted); }
+.app-footer__links { display: inline-flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.operations-pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; font-size: .92rem; color: var(--muted); }
+.nav-link-badge { display: inline-flex; align-items: center; gap: .38rem; }
+.nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .38rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1; }
+.nav-badge--soft { background: #fbe4e7; color: var(--accent-dark); }
+.nav-sep { width: 1px; height: 18px; background: var(--line); display: inline-block; }
+.bp-status { display: inline-flex; align-items: center; padding: .28rem .72rem; border-radius: 999px; font-size: .8rem; font-weight: 700; white-space: nowrap; background: #f1ece8; color: #594e47; }
+.bp-status--requested { background: #fff2d9; color: #835617; }
+.bp-status--approved, .bp-status--received, .bp-status--inspected { background: #eaf0fc; color: #315d9d; }
+.bp-status--refunded { background: #e5f4eb; color: #236542; }
+.bp-status--rejected { background: #fde7e5; color: #a82e27; }
+.bp-table-wrap { overflow-x: auto; }
+.bp-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
+.bp-table th { font-weight: 600; color: var(--muted); background: #faf6f3; white-space: nowrap; }
+.bp-table th, .bp-table td { padding: .85rem .8rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.bp-table tr:last-child td { border-bottom: 0; }
+@media (max-width: 900px) { .nav-sep { display: none; } }

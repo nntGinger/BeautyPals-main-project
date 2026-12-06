@@ -17,7 +17,12 @@
                     <a class="btn btn-ghost" href="{{ auth()->user()->homePath() }}">Vào khu vực của tôi</a>
                 @endguest
             </div>
-            <p class="hero-note">Một tài khoản. Một hành trình làm đẹp của riêng bạn.</p>
+            <p class="hero-note">
+                Một tài khoản. Một hành trình làm đẹp của riêng bạn.
+                @guest
+                    Bạn muốn kinh doanh mỹ phẩm? <a href="{{ route('vendor.register.form') }}">Đăng ký mở gian hàng</a>.
+                @endguest
+            </p>
         </div>
         <div class="beauty-scene" role="img" aria-label="Minh họa chai serum và hũ kem BeautyPals trên bục màu kem">
             <span class="scene-label">THE BEAUTY OF EVERYDAY</span>
@@ -38,5 +43,4 @@
             <article class="benefit"><span class="benefit-number">03 /</span><h3>An tâm từ bước đầu</h3><p>Tài khoản được bảo vệ, giúp bạn yên tâm hơn khi bắt đầu hành trình cùng chúng tôi.</p></article>
         </div>
     </section>
-    <footer class="page-footer"><span>BeautyPals · Chăm sóc bản thân, mỗi ngày.</span><span>Made for your everyday glow.</span></footer>
 @endsection

@@ -51,15 +51,22 @@
         .nav {
             display: flex;
             align-items: center;
-            gap: .85rem;
+            gap: .6rem .9rem;
             flex-wrap: wrap;
+            font-size: .92rem;
+        }
+
+        header.app-header .btn,
+        header.app-header button {
+            padding: .48rem .95rem;
+            font-size: .88rem;
         }
 
         .nav form { margin: 0; }
 
         .nav-user {
             color: var(--muted);
-            font-size: .9rem;
+            font-size: .86rem;
         }
 
         header.app-header .nav a[aria-current="page"] {
@@ -237,28 +244,33 @@
                     @endif
                 </a>
 
-                {{-- Thông báo trong ứng dụng (S4-07) --}}
-                <a href="{{ route('notifications.index') }}"
+                {{-- Thông báo trong ứng dụng --}}
+                <a class="nav-link-badge"
+                   href="{{ route('notifications.index') }}"
                    @if (request()->routeIs('notifications.*'))
                        aria-current="page"
                    @endif>
-                    Thông báo
+                    <span>Thông báo</span>
+                    @if (($navUnreadNotifications ?? 0) > 0)
+                        <span class="nav-badge" aria-label="{{ $navUnreadNotifications }} thông báo chưa đọc">
+                            {{ $navUnreadNotifications > 99 ? '99+' : $navUnreadNotifications }}
+                        </span>
+                    @endif
                 </a>
 
                 {{-- Menu Customer --}}
                 @if (auth()->user()->isCustomer())
-                    <a href="{{ route('customer.return-requests.index') }}"
-                       @if (request()->routeIs('customer.return-requests.*'))
-                           aria-current="page"
-                       @endif>
-                        Trả hàng
-                    </a>
-
-                    <a href="{{ route('customer.cart.index') }}"
+                    <a class="nav-link-badge"
+                       href="{{ route('customer.cart.index') }}"
                        @if (request()->routeIs('customer.cart.*'))
                            aria-current="page"
                        @endif>
-                        Giỏ hàng
+                        <span>Giỏ hàng</span>
+                        @if (($navCartItemCount ?? 0) > 0)
+                            <span class="nav-badge nav-badge--soft" aria-label="{{ $navCartItemCount }} sản phẩm trong giỏ">
+                                {{ $navCartItemCount > 99 ? '99+' : $navCartItemCount }}
+                            </span>
+                        @endif
                     </a>
 
                     <a href="{{ route('customer.orders.index') }}"
@@ -266,6 +278,13 @@
                            aria-current="page"
                        @endif>
                         Đơn hàng
+                    </a>
+
+                    <a href="{{ route('customer.return-requests.index') }}"
+                       @if (request()->routeIs('customer.return-requests.*'))
+                           aria-current="page"
+                       @endif>
+                        Trả hàng
                     </a>
 
                     <a href="{{ route('customer.addresses.index') }}"
@@ -365,14 +384,15 @@
                         Duyệt sản phẩm
                     </a>
 
-                    <a class="btn"
-                       href="{{ route('admin.ingredients.index') }}"
+                    <a href="{{ route('admin.ingredients.index') }}"
                        @if (request()->routeIs('admin.ingredients.*'))
                            aria-current="page"
                        @endif>
-                        Quản lý thành phần
+                        Thành phần
                     </a>
                 @endif
+
+                <span class="nav-sep" aria-hidden="true"></span>
 
                 {{-- Đăng xuất --}}
                 <form method="POST" action="{{ route('logout') }}">
@@ -382,6 +402,13 @@
                     </button>
                 </form>
             @else
+                <a href="{{ route('vendor.register.form') }}"
+                   @if (request()->routeIs('vendor.register.*'))
+                       aria-current="page"
+                   @endif>
+                    Mở gian hàng
+                </a>
+
                 <a href="{{ route('login') }}">
                     Đăng nhập
                 </a>

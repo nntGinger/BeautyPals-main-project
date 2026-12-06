@@ -3,7 +3,7 @@
 @section('title', 'Cổng thanh toán giả lập - ' . $payment->txn_ref)
 
 @section('content')
-    <div class="card">
+    <div class="card card--wide">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
             <div>
                 <h1>Cổng thanh toán giả lập ({{ strtoupper($payment->method) }})</h1>

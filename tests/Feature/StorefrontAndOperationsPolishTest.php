@@ -442,4 +442,70 @@ class StorefrontAndOperationsPolishTest extends TestCase
             ->assertSee('HTTP 404')
             ->assertSee('Khám phá sản phẩm');
     }
+
+    public function test_ui_ux_fixes_render_single_footer_vendor_links_header_badges_and_single_login_error(): void
+    {
+        // Guest sees single app-footer and Vendor registration link across home, login, and register.
+        $home = $this->get('/')->assertOk();
+        $home->assertSee('app-footer')
+            ->assertDontSee('page-footer')
+            ->assertSee(route('vendor.register.form'));
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee(route('vendor.register.form'));
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee(route('vendor.register.form'));
+
+        // Failed login renders only a single flash-error block (no duplicate global flash error).
+        $loginFailHtml = $this->followingRedirects()
+            ->from(route('login'))
+            ->post(route('login'), ['email' => 'missing@beautypals.test', 'password' => 'wrong'])
+            ->getContent();
+        $this->assertSame(1, substr_count((string) $loginFailHtml, 'class="flash-error"'));
+
+        // Customer sees live unread notification count and cart item count badges in header.
+        $customer = User::factory()->customer()->create();
+        $vendor = Vendor::factory()->approved()->create();
+        $category = Category::query()->create(['name' => 'Toner', 'slug' => 'toner']);
+        $product = Product::query()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $category->id,
+            'name' => 'Toner Dịu Nhẹ',
+            'slug' => 'toner-diu-nhe',
+            'status' => 'approved',
+        ]);
+        $sku = Sku::query()->create([
+            'product_id' => $product->id,
+            'sku_code' => 'TNR-01',
+            'variant_name' => '200ml',
+            'price' => 220000,
+            'is_active' => true,
+        ]);
+        Batch::query()->create([
+            'sku_id' => $sku->id,
+            'batch_no' => 'LOT-TNR-01',
+            'mfg_date' => now()->subMonth()->toDateString(),
+            'exp_date' => now()->addYear()->toDateString(),
+            'qty_received' => 10,
+            'qty_on_hand' => 10,
+            'qty_reserved' => 0,
+            'status' => 'active',
+        ]);
+
+        $customer->userNotifications()->create([
+            'type' => 'order_status_updated',
+            'data' => ['title' => 'Đơn mới', 'message' => 'Đơn hàng đã xác nhận.'],
+        ]);
+
+        $this->actingAs($customer)->post(route('customer.cart.store'), ['sku_id' => $sku->id, 'qty' => 3])
+            ->assertRedirect(route('customer.cart.index'));
+
+        $this->actingAs($customer)->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('aria-label="1 thông báo chưa đọc"', false)
+            ->assertSee('aria-label="3 sản phẩm trong giỏ"', false);
+    }
 }

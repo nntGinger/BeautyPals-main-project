@@ -3,7 +3,7 @@
 @section('title', 'Khu vực khách hàng')
 
 @section('content')
-    <div class="card">
+    <div class="card card--wide">
         <h1>Xin chào, {{ $user->name }}</h1>
         <p class="muted">Quản lý mua sắm, giỏ hàng, đơn hàng, sổ địa chỉ và yêu cầu trả hàng của bạn tại đây.</p>
 

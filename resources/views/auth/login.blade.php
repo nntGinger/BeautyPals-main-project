@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Đăng nhập')
+@section('suppress_global_errors', '1')
 
 @section('content')
     <div class="card">
@@ -35,6 +36,11 @@
             </label>
             <button type="submit">Đăng nhập</button>
         </form>
-        <p class="meta">Chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký Customer</a></p>
+        <p class="meta">
+            Chưa có tài khoản?
+            <a href="{{ route('register') }}">Đăng ký Customer</a>
+            ·
+            <a href="{{ route('vendor.register.form') }}">Đăng ký mở gian hàng (Vendor)</a>
+        </p>
     </div>
 @endsection
