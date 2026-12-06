@@ -423,8 +423,8 @@ CREATE TABLE IF NOT EXISTS stock_movements (
   KEY idx_stock_movements_ref (ref_type, ref_id),
   CONSTRAINT fk_stock_movements_batch FOREIGN KEY (batch_id)   REFERENCES batches (id),
   CONSTRAINT fk_stock_movements_user  FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT ck_stock_movements_type  CHECK (type IN ('receive','inbound_purchase','reserve','release','deduct','adjust','return')),
-  CONSTRAINT ck_stock_movements_qty   CHECK (qty <> 0 AND (type = 'adjust' OR qty > 0))
+  CONSTRAINT ck_stock_movements_type  CHECK (type IN ('receive','inbound_purchase','reserve','release','commit','deduct','adjust','return')),
+  CONSTRAINT ck_stock_movements_qty   CHECK (qty <> 0 AND (type IN ('adjust','reserve','commit') OR qty > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS order_status_history (

@@ -46,6 +46,11 @@ class OrderPolicy
             return false;
         }
 
+        // Already-paid online orders require a refund flow rather than direct self-cancellation.
+        if ($order->payment_method !== 'cod' && $order->payment_status === 'paid') {
+            return false;
+        }
+
         // All VendorOrders must still be pending.
         return ! $order->vendorOrders()
             ->where('status', '!=', OrderStatus::PENDING->value)

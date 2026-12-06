@@ -85,15 +85,26 @@ class LoginRequest extends FormRequest
     public function ensureIsNotRateLimited(): void
     {
         $maxAttempts = (int) config('auth.lockout.max_attempts', 5);
+        $maxIpAttempts = (int) config('auth.lockout.max_ip_attempts', 25);
 
-        if (
-            ! RateLimiter::tooManyAttempts($this->emailThrottleKey(), $maxAttempts)
-            && ! RateLimiter::tooManyAttempts($this->ipThrottleKey(), $maxAttempts)
-        ) {
+        $emailLimited = RateLimiter::tooManyAttempts($this->emailThrottleKey(), $maxAttempts)
+            || RateLimiter::tooManyAttempts($this->ipThrottleKey(), $maxAttempts);
+        $globalIpLimited = RateLimiter::tooManyAttempts($this->globalIpThrottleKey(), $maxIpAttempts);
+
+        if (! $emailLimited && ! $globalIpLimited) {
             return;
         }
 
         event(new Lockout($this));
+
+        if (! $emailLimited && $globalIpLimited) {
+            $seconds = RateLimiter::availableIn($this->globalIpThrottleKey());
+            $duration = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
+
+            throw ValidationException::withMessages([
+                'email' => "Quá nhiều lần đăng nhập sai từ địa chỉ IP này. Vui lòng thử lại sau {$duration}.",
+            ]);
+        }
 
         $seconds = max(
             RateLimiter::availableIn($this->emailThrottleKey()),
@@ -115,6 +126,7 @@ class LoginRequest extends FormRequest
 
         RateLimiter::hit($this->emailThrottleKey(), $decay);
         RateLimiter::hit($this->ipThrottleKey(), $decay);
+        RateLimiter::hit($this->globalIpThrottleKey(), $decay);
     }
 
     public function clearRateLimiters(): void
@@ -132,5 +144,10 @@ class LoginRequest extends FormRequest
     public function ipThrottleKey(): string
     {
         return $this->emailThrottleKey().':ip:'.$this->ip();
+    }
+
+    public function globalIpThrottleKey(): string
+    {
+        return 'login:ip:'.$this->ip();
     }
 }

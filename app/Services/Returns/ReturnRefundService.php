@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\ReturnRequest;
 use App\Models\User;
 use App\Models\VendorOrder;
+use App\Services\NotificationService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -125,6 +126,21 @@ class ReturnRefundService
                 ],
                 'ip' => $ip,
             ]);
+
+            if ($lockedRequest->customer !== null) {
+                app(NotificationService::class)->notify(
+                    $lockedRequest->customer,
+                    'return_refunded',
+                    'Đã xác nhận hoàn tiền',
+                    "Yêu cầu trả hàng #{$lockedRequest->id} đã được hoàn ".number_format($amount, 0, ',', '.')." ₫ (Mã: {$reference}).",
+                    [
+                        'return_request_id' => $lockedRequest->id,
+                        'vendor_order_id' => $vendorOrder->id,
+                        'refund_amount' => $amount,
+                        'reference' => $reference,
+                    ],
+                );
+            }
 
             return $lockedRequest->refresh();
         }, 3);

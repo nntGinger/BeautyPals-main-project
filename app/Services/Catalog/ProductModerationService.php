@@ -50,12 +50,35 @@ class ProductModerationService
                 'entity_id' => $product->id, 'old_values' => $old,
                 'new_values' => $product->only(['status', 'reject_reason', 'moderated_by', 'moderated_at']), 'ip' => $ip]);
 
-            if ($decision === 'approve') {
+            if ($vendor->owner !== null) {
+                [$type, $title, $message] = match ($decision) {
+                    'approve' => [
+                        'product_approved',
+                        'Sản phẩm đã được duyệt',
+                        "Sản phẩm {$product->name} đã được Admin duyệt.",
+                    ],
+                    'reject' => [
+                        'product_rejected',
+                        'Sản phẩm bị từ chối duyệt',
+                        "Sản phẩm {$product->name} bị từ chối: {$reason}",
+                    ],
+                    'hide' => [
+                        'product_hidden',
+                        'Sản phẩm đã bị ẩn',
+                        "Sản phẩm {$product->name} đã bị Admin ẩn: {$reason}",
+                    ],
+                    'restore' => [
+                        'product_restored',
+                        'Sản phẩm đã được hiện lại',
+                        "Sản phẩm {$product->name} đã được Admin khôi phục hiển thị.",
+                    ],
+                };
+
                 app(NotificationService::class)->notify(
                     $vendor->owner,
-                    'product_approved',
-                    'Sản phẩm đã được duyệt',
-                    "Sản phẩm {$product->name} đã được Admin duyệt.",
+                    $type,
+                    $title,
+                    $message,
                     ['product_id' => $product->id],
                 );
             }

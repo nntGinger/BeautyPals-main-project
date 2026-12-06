@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\ReturnStatus;
 use App\Exceptions\InvalidTransitionException;
 use App\Models\Order;
 use App\Models\User;
@@ -33,6 +35,27 @@ class OrderStatusService
             // Lock the parent first, consistently with customer cancellation and auto-completion.
             $order = Order::query()->lockForUpdate()->findOrFail($vendorOrder->order_id);
             $locked = $order->vendorOrders()->lockForUpdate()->findOrFail($vendorOrder->id);
+
+            $this->stateMachine->assertCanTransition(OrderStatus::from($locked->status), $target);
+
+            if (($target === OrderStatus::REJECTED && ($trimmedReason === null || $trimmedReason === ''))
+                || mb_strlen($trimmedReason ?? '') > 255) {
+                throw ValidationException::withMessages(['reason' => 'Vui lòng nhập lý do, tối đa 255 ký tự.']);
+            }
+
+            if ($target === OrderStatus::COMPLETED) {
+                $hasOpenReturn = $locked->returnRequests()
+                    ->whereNotIn('status', [ReturnStatus::REJECTED->value, ReturnStatus::REFUNDED->value])
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($hasOpenReturn) {
+                    throw ValidationException::withMessages([
+                        'return' => 'Không thể hoàn tất đơn hàng khi đang có yêu cầu trả hàng chưa xử lý xong.',
+                    ]);
+                }
+            }
+
             $updated = $this->stateMachine->transition(
                 $locked->id,
                 $target,
@@ -40,11 +63,6 @@ class OrderStatusService
                 $trimmedReason,
                 $target === OrderStatus::CANCELLED ? $trimmedReason : null,
             );
-
-            if (($target === OrderStatus::REJECTED && ($trimmedReason === null || $trimmedReason === ''))
-                || mb_strlen($trimmedReason ?? '') > 255) {
-                throw ValidationException::withMessages(['reason' => 'Vui lòng nhập lý do, tối đa 255 ký tự.']);
-            }
 
             try {
                 if ($target === OrderStatus::SHIPPED) {
@@ -81,6 +99,13 @@ class OrderStatusService
                 throw new AuthorizationException;
             }
 
+            if ($locked->payment_method !== PaymentService::METHOD_COD
+                && $locked->payment_status === PaymentStatus::PAID->value) {
+                throw ValidationException::withMessages([
+                    'order' => 'Đơn hàng đã thanh toán trực tuyến thành công, vui lòng liên hệ hỗ trợ để hủy và hoàn tiền.',
+                ]);
+            }
+
             $vendorOrders = $locked->vendorOrders()->orderBy('id')->lockForUpdate()->get();
 
             foreach ($vendorOrders as $vendorOrder) {
@@ -110,6 +135,19 @@ class OrderStatusService
                     && $statuses->every(fn (string $status): bool => in_array($status, [...$inactive, OrderStatus::COMPLETED->value], true)) => 'completed',
                 default => 'processing',
             };
+
+            if ($locked->status === 'completed'
+                && $locked->payment_method === PaymentService::METHOD_COD
+                && $locked->payment_status !== PaymentStatus::PAID->value) {
+                $locked->payment_status = PaymentStatus::PAID->value;
+                $locked->payments()
+                    ->where('method', PaymentService::METHOD_COD)
+                    ->where('status', '!=', PaymentStatus::PAID->value)
+                    ->update([
+                        'status' => PaymentStatus::PAID->value,
+                        'paid_at' => now(),
+                    ]);
+            }
 
             $locked->save();
             $order->setRawAttributes($locked->getAttributes(), true);

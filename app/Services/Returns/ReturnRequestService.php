@@ -10,6 +10,8 @@ use App\Models\ReturnRequest;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\VendorOrder;
+use App\Services\NotificationService;
+use App\Support\InventoryDate;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -172,6 +174,16 @@ class ReturnRequestService
                 ]);
             }
 
+            if ($lockedOrder->vendor?->owner !== null) {
+                app(NotificationService::class)->notify(
+                    $lockedOrder->vendor->owner,
+                    'return_requested',
+                    'Yêu cầu trả hàng mới',
+                    "Đơn {$lockedOrder->vo_code} có yêu cầu trả hàng #{$returnRequest->id}.",
+                    ['return_request_id' => $returnRequest->id, 'vendor_order_id' => $lockedOrder->id],
+                );
+            }
+
             return $returnRequest->load('items');
         }, 3);
     }
@@ -228,6 +240,18 @@ class ReturnRequestService
                 'handled_by' => $actor->id,
                 'handled_at' => now(),
             ]);
+
+            if ($lockedRequest->customer !== null) {
+                app(NotificationService::class)->notify(
+                    $lockedRequest->customer,
+                    $approve ? 'return_approved' : 'return_rejected',
+                    $approve ? 'Yêu cầu trả hàng được duyệt' : 'Yêu cầu trả hàng bị từ chối',
+                    $approve
+                        ? "Yêu cầu trả hàng #{$lockedRequest->id} đã được cửa hàng chấp nhận."
+                        : "Yêu cầu trả hàng #{$lockedRequest->id} đã bị cửa hàng từ chối.",
+                    ['return_request_id' => $lockedRequest->id, 'vendor_order_id' => $vendorOrder->id],
+                );
+            }
 
             return $lockedRequest->refresh();
 
@@ -409,7 +433,7 @@ class ReturnRequestService
                     if (
                         (int) $batch->sku_id !== (int) $orderItem->sku_id
                         || $batch->status !== 'active'
-                        || ! $batch->exp_date->greaterThan(today())
+                        || $batch->exp_date->toDateString() <= InventoryDate::today()
                     ) {
                         throw ValidationException::withMessages([
                             'items' => 'Batch không đủ điều kiện nhập lại kho.',

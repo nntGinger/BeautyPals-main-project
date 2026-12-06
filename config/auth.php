@@ -31,6 +31,7 @@ return [
 
     'lockout' => [
         'max_attempts' => (int) env('LOGIN_MAX_ATTEMPTS', 5),
+        'max_ip_attempts' => (int) env('LOGIN_MAX_IP_ATTEMPTS', 25),
         'decay_seconds' => (int) env('LOGIN_DECAY_SECONDS', 900),
     ],
 

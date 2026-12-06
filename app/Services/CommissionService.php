@@ -36,7 +36,7 @@ class CommissionService
         int $lineTotal,
         ?CarbonInterface $at = null,
     ): CommissionResult {
-        $at = $at ?? Carbon::today();
+        $at = $at ?? Carbon::today('Asia/Ho_Chi_Minh');
         $dateStr = $at->toDateString();
 
         // 1. Verify category exists
@@ -123,7 +123,7 @@ class CommissionService
     {
         return CommissionRule::where('category_id', $categoryId)
             ->where('is_active', true)
-            ->where('effective_from', '<=', $dateStr)
+            ->whereDate('effective_from', '<=', $dateStr)
             ->orderByDesc('effective_from')
             ->first();
     }
@@ -135,7 +135,7 @@ class CommissionService
     {
         return CommissionRule::whereNull('category_id')
             ->where('is_active', true)
-            ->where('effective_from', '<=', $dateStr)
+            ->whereDate('effective_from', '<=', $dateStr)
             ->orderByDesc('effective_from')
             ->first();
     }
