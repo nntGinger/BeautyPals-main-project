@@ -21,7 +21,7 @@ class VendorController extends Controller
     {
         Gate::authorize('viewAny', Vendor::class);
 
-        $status  = $request->query('status');
+        $status = $request->query('status');
         $vendors = Vendor::with('owner')
             ->when($status, fn ($q) => $q->where('status', $status))
             ->orderByDesc('created_at')
@@ -46,10 +46,10 @@ class VendorController extends Controller
 
         try {
             $this->statusService->transition(
-                vendor:    $vendor,
+                vendor: $vendor,
                 newStatus: $request->targetStatus(),
-                actor:     $request->user(),
-                reason:    $request->input('reason'),
+                actor: $request->user(),
+                reason: $request->input('reason'),
             );
         } catch (\InvalidArgumentException $e) {
             return redirect()->route('admin.vendors.show', $vendor)
@@ -74,8 +74,8 @@ class VendorController extends Controller
             Storage::disk('local')->get($path),
             200,
             [
-                'Content-Type'        => Storage::disk('local')->mimeType($path),
-                'Content-Disposition' => 'attachment; filename="' . basename($path) . '"',
+                'Content-Type' => Storage::disk('local')->mimeType($path),
+                'Content-Disposition' => 'attachment; filename="'.basename($path).'"',
             ]
         );
     }

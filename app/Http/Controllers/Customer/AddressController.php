@@ -185,4 +185,3 @@ class AddressController extends Controller
         ]);
     }
 }
-

@@ -304,13 +304,6 @@
 @endpush
 
 @section('content')
-@php
-    $checkoutReady =
-        \Illuminate\Support\Facades\Route::has('customer.checkout.store')
-        && \Illuminate\Support\Facades\Route::has('customer.orders.show')
-        && class_exists(\App\Services\CheckoutService::class);
-@endphp
-
 <div class="bp-checkout">
 
     <header class="bp-checkout__header">
@@ -400,7 +393,7 @@
         <form
             id="bp-checkout-form"
             method="POST"
-            action="{{ \Illuminate\Support\Facades\Route::has('customer.checkout.store') ? route('customer.checkout.store') : '#' }}"
+            action="{{ route('customer.checkout.store') }}"
         >
             @csrf
 
@@ -577,32 +570,13 @@
                         </p>
                     </div>
 
-                    @if ($checkoutReady)
-
-                        <button
-                            type="submit"
-                            id="bp-checkout-submit"
-                            class="bp-checkout__submit"
-                        >
-                            Đặt hàng COD
-                        </button>
-
-                    @else
-
-                        <button
-                            type="button"
-                            class="bp-checkout__submit"
-                            disabled
-                        >
-                            Đặt hàng COD
-                        </button>
-
-                        <div class="bp-checkout__notice" role="status">
-                            Chức năng đặt hàng đang chờ tích hợp
-                            CheckoutService và trang chi tiết đơn hàng.
-                        </div>
-
-                    @endif
+                    <button
+                        type="submit"
+                        id="bp-checkout-submit"
+                        class="bp-checkout__submit"
+                    >
+                        Đặt hàng COD
+                    </button>
                 </aside>
 
             </div>

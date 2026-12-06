@@ -7,8 +7,8 @@ use App\Models\User;
 use App\Models\Vendor;
 use App\Services\VendorStatusService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class VendorStatusTest extends TestCase
@@ -26,7 +26,7 @@ class VendorStatusTest extends TestCase
         return User::factory()->create(['role' => 'admin']);
     }
 
-    private function postStatus(User $actor, Vendor $vendor, array $data): \Illuminate\Testing\TestResponse
+    private function postStatus(User $actor, Vendor $vendor, array $data): TestResponse
     {
         return $this->actingAs($actor)
             ->post(route('admin.vendors.status', $vendor), $data);
@@ -38,7 +38,7 @@ class VendorStatusTest extends TestCase
 
     public function test_admin_approves_pending_vendor_and_vendor_can_enter_dashboard(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'approve'])
@@ -59,7 +59,7 @@ class VendorStatusTest extends TestCase
 
     public function test_admin_rejects_vendor_with_reason(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'reject', 'reason' => 'Hồ sơ thiếu thông tin.'])
@@ -72,7 +72,7 @@ class VendorStatusTest extends TestCase
 
     public function test_reject_without_reason_fails_validation_and_no_audit(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'reject'])
@@ -89,7 +89,7 @@ class VendorStatusTest extends TestCase
 
     public function test_admin_suspends_approved_vendor_with_reason(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->approved()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'suspend', 'reason' => 'Vi phạm điều khoản.'])
@@ -102,7 +102,7 @@ class VendorStatusTest extends TestCase
 
     public function test_suspend_without_reason_fails_and_no_audit(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->approved()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'suspend'])
@@ -119,7 +119,7 @@ class VendorStatusTest extends TestCase
 
     public function test_admin_unsuspends_vendor(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->suspended()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'unsuspend'])
@@ -136,7 +136,7 @@ class VendorStatusTest extends TestCase
 
     public function test_invalid_transition_is_blocked(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         // 'suspend' is only valid from 'approved'; pending→suspended is invalid
@@ -156,7 +156,7 @@ class VendorStatusTest extends TestCase
     public function test_customer_cannot_change_vendor_status(): void
     {
         $customer = User::factory()->create(['role' => 'customer']);
-        $vendor   = Vendor::factory()->pending()->create();
+        $vendor = Vendor::factory()->pending()->create();
 
         $this->actingAs($customer)
             ->post(route('admin.vendors.status', $vendor), ['action' => 'approve'])
@@ -181,7 +181,7 @@ class VendorStatusTest extends TestCase
 
     public function test_each_successful_transition_writes_exactly_one_audit_log(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'approve']);
@@ -203,7 +203,7 @@ class VendorStatusTest extends TestCase
 
     public function test_reject_audit_contains_reason_in_new_values(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         $this->postStatus($admin, $vendor, ['action' => 'reject', 'reason' => 'Lý do từ chối cụ thể.']);
@@ -219,11 +219,12 @@ class VendorStatusTest extends TestCase
 
     public function test_audit_write_failure_rolls_back_vendor_status(): void
     {
-        $admin  = $this->admin();
+        $admin = $this->admin();
         $vendor = Vendor::factory()->pending()->create();
 
         // Create a subclass of VendorStatusService whose writeAudit throws
-        $failingService = new class extends VendorStatusService {
+        $failingService = new class extends VendorStatusService
+        {
             protected function writeAudit(...$args): void
             {
                 throw new \RuntimeException('Simulated audit failure');

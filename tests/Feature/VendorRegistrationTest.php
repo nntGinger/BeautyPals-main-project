@@ -26,15 +26,15 @@ class VendorRegistrationTest extends TestCase
     private function validPayload(array $overrides = []): array
     {
         return array_merge([
-            'name'                  => 'Nguyen Van A',
-            'email'                 => 'newvendor@example.com',
-            'phone'                 => '0912345678',
-            'password'              => 'Password123!',
+            'name' => 'Nguyen Van A',
+            'email' => 'newvendor@example.com',
+            'phone' => '0912345678',
+            'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
-            'store_name'            => 'My Beauty Shop',
-            'tax_code'              => '1234567890',
-            'address'               => '123 Đường ABC, Quận 1, HCM',
-            'license_file'          => UploadedFile::fake()->create('license.pdf', 1024, 'application/pdf'),
+            'store_name' => 'My Beauty Shop',
+            'tax_code' => '1234567890',
+            'address' => '123 Đường ABC, Quận 1, HCM',
+            'license_file' => UploadedFile::fake()->create('license.pdf', 1024, 'application/pdf'),
         ], $overrides);
     }
 
@@ -109,16 +109,16 @@ class VendorRegistrationTest extends TestCase
     public function test_registration_accepts_jpg_and_png(): void
     {
         $this->post(route('vendor.register.store'), $this->validPayload([
-            'email'        => 'jpgvendor@example.com',
-            'tax_code'     => '9999999991',
-            'store_name'   => 'JPG Shop',
+            'email' => 'jpgvendor@example.com',
+            'tax_code' => '9999999991',
+            'store_name' => 'JPG Shop',
             'license_file' => UploadedFile::fake()->create('license.jpg', 1024, 'image/jpeg'),
         ]))->assertRedirect(route('vendor.pending'));
 
         $this->post(route('vendor.register.store'), $this->validPayload([
-            'email'        => 'pngvendor@example.com',
-            'tax_code'     => '9999999992',
-            'store_name'   => 'PNG Shop',
+            'email' => 'pngvendor@example.com',
+            'tax_code' => '9999999992',
+            'store_name' => 'PNG Shop',
             'license_file' => UploadedFile::fake()->create('license.png', 1024, 'image/png'),
         ]))->assertRedirect(route('vendor.pending'));
     }
@@ -144,7 +144,7 @@ class VendorRegistrationTest extends TestCase
 
     public function test_admin_can_download_license_via_protected_route(): void
     {
-        $admin  = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create(['role' => 'admin']);
         $vendor = Vendor::factory()->pending()->create();
 
         Storage::disk('local')->put($vendor->license_file, 'PDF content');
@@ -158,7 +158,7 @@ class VendorRegistrationTest extends TestCase
     public function test_non_admin_cannot_download_license(): void
     {
         $customer = User::factory()->create(['role' => 'customer']);
-        $vendor   = Vendor::factory()->pending()->create();
+        $vendor = Vendor::factory()->pending()->create();
 
         $this->actingAs($customer)
             ->get(route('admin.vendors.license', $vendor))
@@ -199,4 +199,3 @@ class VendorRegistrationTest extends TestCase
             ->assertRedirect();  // redirected by guest middleware
     }
 }
-

@@ -18,7 +18,7 @@ docker compose up -d --build
 docker compose exec app composer install --optimize-autoloader
 ```
 
-Kiểm tra `.env`: `APP_URL=http://localhost:8081`, `DB_CONNECTION=mysql`, `DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=laravel`, `DB_USERNAME=root`, `DB_PASSWORD=root`. Đây là cấu hình local của compose, không dùng cho triển khai công khai. Session và cache mặc định dùng database.
+Kiểm tra `.env`: `APP_NAME=BeautyPals`, `APP_DEBUG=false` (đổi sang `true` khi cần debug local), `APP_URL=http://localhost:8081`, `DB_CONNECTION=mysql`, `DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=laravel`, `DB_USERNAME=root`, `DB_PASSWORD=root`. Đây là cấu hình local của compose, không dùng cho triển khai công khai. Session và cache mặc định dùng database.
 
 Chỉ khi `APP_KEY` trong `.env` còn trống, tạo khóa một lần:
 
@@ -83,7 +83,14 @@ Chạy `db:seed` trước khi dùng. Mật khẩu chung: `Password123!`.
 | Vendor chờ duyệt | vendor.pending@beautypals.test |
 | Customer bị khóa | locked@beautypals.test |
 
-Khu vực chính: `/admin`, `/vendor`, `/customer`. Vendor chưa duyệt vào `/vendor/pending`; không được vào khu quản lý Vendor. Đăng ký tạo Customer active, không nhận role/status từ trình duyệt. Tài khoản khóa bị từ chối đăng nhập và phiên đang hoạt động bị hủy ở request tiếp theo.
+Khu vực chính:
+- **Công khai (Guest & mọi vai trò):** `/` (Trang chủ), `/products` và `/products/{slug}` (Catalog & Chi tiết sản phẩm kèm thành phần INCI, tồn khả dụng theo lô), `/api/catalog/products` (API tìm kiếm/lọc UC04), `/vendor/register` (Đăng ký mở gian hàng).
+- **Customer (`/customer`):** `/customer/cart` (Giỏ hàng gom theo gian hàng), `/customer/addresses` (Sổ địa chỉ giao hàng), `/customer/checkout` (Đặt hàng COD giữ chỗ FEFO & `idempotency_key`), `/customer/orders` (Theo dõi & hủy đơn), `/customer/return-requests` (Trả hàng), `/customer/payments/simulator` (Mô phỏng cổng thanh toán & callback ký HMAC-SHA256).
+- **Vendor (`/vendor`):** `/vendor/products` (Sản phẩm & INCI), `/vendor/inventory` & `/vendor/inventory/create` (Nhập lô mới, xem & điều chỉnh tồn kho), `/vendor/orders` (Vòng đời xử lý đơn hàng), `/vendor/return-requests` (Duyệt, nhận & kiểm tra hoàn nhập đúng Batch gốc), `/vendor/settlements` (Kỳ đối soát doanh thu). Vendor chưa duyệt vào `/vendor/pending`.
+- **Admin (`/admin`):** `/admin/vendors` (Duyệt gian hàng & tải giấy phép private), `/admin/ingredients` (Thành phần INCI/Alias), `/admin/products` (Duyệt sản phẩm), `/admin/orders` (Giám sát đơn toàn sàn), `/admin/users` (Khóa/mở tài khoản), `/admin/return-requests` (Xác nhận hoàn tiền), `/admin/settlements` (Chốt kỳ & đánh dấu chi trả), `/admin/audit-logs` (Nhật ký kiểm toán).
+- **Chung (đã đăng nhập):** `/notifications` (Thông báo trong ứng dụng).
+
+Đăng ký tạo Customer active, không nhận role/status từ trình duyệt. Tài khoản khóa bị từ chối đăng nhập và phiên đang hoạt động bị hủy ở request tiếp theo. Trang lỗi tùy chỉnh gồm `403`, `404` và `500`.
 
 Đăng nhập sai 5 lần bị chặn 15 phút theo email, kèm bộ đếm email/IP; đăng nhập thành công reset các bộ đếm tương ứng. Cấu hình ở `config/auth.php`. Các ô mật khẩu có nút hiện/ẩn riêng.
 
@@ -104,22 +111,32 @@ Từ chối và ẩn phải có lý do. Gửi duyệt/duyệt/hiện lại kiể
 
 Seeder hiện tạo 22 ingredient, 36 alias, 9 sản phẩm và 12 SKU. Ảnh demo trong seed chỉ có metadata, không kèm đủ file ảnh thật. Một số sản phẩm demo cũng chưa đủ ingredient; cần bổ sung dữ liệu/đăng ảnh thật trước khi gửi duyệt, duyệt hoặc hiện lại. Không coi mọi sản phẩm seed là đã sẵn sàng xuất bản.
 
-## Kiểm tra và xử lý lỗi
+## Kiểm thử, UAT & Tài liệu kỹ thuật
 
 ```powershell
+# Chạy toàn bộ bộ test tự động (PHPUnit)
+docker compose exec app php artisan test
+
+# Kiểm tra code style toàn bộ repo (Laravel Pint)
+docker compose exec app ./vendor/bin/pint --test
+
+# Kiểm tra lịch tác vụ nền (batches:expire & orders:complete, múi giờ Asia/Ho_Chi_Minh)
+docker compose exec app php artisan schedule:list
+
+# Kiểm tra route và log
 docker compose exec app php artisan route:list
-docker compose exec app vendor/bin/pint --test
 docker compose logs --tail=100 app webserver db
 ```
 
-Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không hiển thị, kiểm tra `storage:link`, file trong `storage/app/public` và quyền ghi storage/bootstrap/cache. Sau sửa cấu hình PHP ini, tạo lại app bằng `docker compose up -d --force-recreate app`.
+Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không hiển thị, kiểm tra `storage:link`, file trong `storage/app/public` và quyền ghi `storage/bootstrap/cache`. Sau khi sửa cấu hình PHP ini, tạo lại app bằng `docker compose up -d --force-recreate app`.
 
-Test mặc định của repo dùng SQLite trong bộ nhớ:
-
-```powershell
-docker compose exec app php artisan test
-```
-
-Kết quả SQLite không thay thế nghiệm thu MySQL. B9 đã nghiệm thu trên MySQL 8.0.46 riêng: 107 tests/1270 assertions, 38 kiểm tra HTTP thực và hai ca cạnh tranh. Cấu hình `.env.testing`, `phpunit.local.xml` và helper `.testing-local/` là bộ local ignored, không có sẵn trong clone mới. Chỉ chạy suite MySQL khi đã thiết lập DB/account test riêng và guard chặn DB phát triển; không trỏ test RefreshDatabase vào DB đang làm việc.
-
-Hướng dẫn này đối chiếu với cấu hình hiện tại và kết quả B8/B9 ngày 06/11/2026. Tích hợp code nhóm (B10) và kiểm tra cài đặt từ môi trường sạch (B11) còn là bước nghiệm thu riêng.
+### Trạng thái kiểm chứng hiện tại (nhánh `main`, cập nhật 06/12/2026)
+- **PHPUnit:** `302 passed (2095 assertions), 0 failed` (phủ xác thực/RBAC, duyệt Vendor & giấy phép private, INCI/Catalog/UC04, tồn kho theo lô & FEFO, đặt hàng đa nhà bán & hủy đơn, thanh toán HMAC-SHA256, vòng đời đơn & `orders:complete`, trả hàng/hoàn kho/hoàn tiền, thông báo, đối soát tài chính & Audit Log, Catalog Web UI & Sổ địa chỉ).
+- **Laravel Pint:** `216/216` file PHP đạt chuẩn (`./vendor/bin/pint --test` PASS).
+- **CI GitHub Actions (`.github/workflows/ci.yml`):** chạy tự động Pint, `migrate:fresh --seed`, `catalog:check-schema` và PHPUnit trên **MySQL 8.0** + SQLite.
+- **Lược đồ SQL (`database/schema.sql`):** đã đồng bộ với toàn bộ 13 Laravel migrations (35 bảng, kèm `return_refund_confirmations`, `net_payable`, `stock_movements.reason` và các index tối ưu).
+- **Tài liệu nghiệm thu & kiểm thử chính trong `docs/`:**
+  - `docs/UAT_CHECKLIST.md` — 49 kịch bản kiểm thử chấp nhận người dùng (UAT) cho 4 vai trò.
+  - `docs/reconciliation/S5-11_bien_ban_nghiem_thu.md` & `S5-11_bang_tinh_tay.xlsx` — đối soát hoa hồng & settlement sai số 0 ₫.
+  - `docs/SPRINT_5_M3_CONCURRENCY_REPORT.md` & `tests/Load/` — kiểm thử đồng thời chống oversell & idempotency trên MySQL 8.0.
+  - `docs/UC04_ACCEPTANCE.md`, `docs/SPRINT_3_M2_TEST_GUIDE.md`, `docs/SPRINT_5_M2_CATALOG_INVENTORY.md`.
