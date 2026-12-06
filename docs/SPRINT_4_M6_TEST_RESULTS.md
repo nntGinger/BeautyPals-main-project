@@ -1,5 +1,18 @@
 # S4-12 và S4-13 · Kết quả kiểm thử local
 
+## Xác minh sau khi S4-08 vào main · 06/12/2026
+
+S4-08 đã vào `main` qua PR #10 (`9090ee5`). Nhánh S4 local tích hợp `main` tại `ab5d930` bằng merge commit `5c3b5de`. Lượt chạy dùng commit đó cùng bản chỉnh assertion ngày kỳ trong working tree. Ca đối soát thật đạt với net Vendor A là 669.000 ₫ và Vendor B là 170.000 ₫. Ca cũng xác nhận chạy lại cùng kỳ không ghi trùng và Admin đánh dấu đã chi trả thành công.
+
+Bốn bộ liên quan đạt **54 ca, 417 assertions**, gồm cả 3 ca trong `SettlementAndAdminTest`. Pint đạt cho file test thay đổi. Toàn bộ PHPUnit và CI MySQL trên bản tích hợp chưa được chạy lại trong lượt xác minh này.
+
+```bash
+docker compose exec -T -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e DB_URL= app php artisan test --no-ansi --filter='SettlementAndAdminTest|AdminMonitoringAndSettlementTest|SettlementServiceTest|OrderStatusServiceTest'
+docker compose exec -T app ./vendor/bin/pint --test tests/Feature/SettlementAndAdminTest.php
+```
+
+## Kết quả trước khi tích hợp · 24/11/2026
+
 | Thông tin | Giá trị |
 | --- | --- |
 | Ngày chạy | 24/11/2026 |

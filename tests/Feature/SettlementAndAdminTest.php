@@ -89,10 +89,6 @@ class SettlementAndAdminTest extends TestCase
 
     public function test_real_settlement_matches_three_hand_calculated_orders_and_can_be_paid_by_admin(): void
     {
-        if (! class_exists(SettlementService::class)) {
-            $this->markTestSkipped('S4-08 SettlementService is pending integration into main.');
-        }
-
         $admin = User::factory()->admin()->create();
         $vendorA = Vendor::factory()->approved()->create();
         $vendorB = Vendor::factory()->approved()->create();
@@ -126,7 +122,10 @@ class SettlementAndAdminTest extends TestCase
             $this->assertDatabaseCount('settlement_lines', 3);
             $this->assertDatabaseCount('audit_logs', 2);
             foreach ($expectedSettlements as [$settlement, $gross, $commission, $net]) {
-                $this->assertDatabaseHas('settlements', $period + [
+                $persisted = $settlement->fresh();
+                $this->assertSame($period['period_start'], $persisted->period_start->toDateString());
+                $this->assertSame($period['period_end'], $persisted->period_end->toDateString());
+                $this->assertDatabaseHas('settlements', [
                     'id' => $settlement->id, 'gross_sales' => $gross, 'commission_total' => $commission,
                     'net_payout' => $net, 'net_payable' => $net, 'status' => 'pending',
                 ]);
