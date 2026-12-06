@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\ReturnStatus;
 use App\Models\AuditLog;
 use App\Models\Settlement;
 use App\Models\Vendor;
@@ -20,9 +21,15 @@ class SettlementService
         $end = Carbon::parse($periodEnd)->endOfDay();
 
         return DB::transaction(function () use ($start, $end, $vendorId) {
+            $openReturnFilter = fn (Builder $query): Builder => $query->whereNotIn('status', [
+                ReturnStatus::REJECTED->value,
+                ReturnStatus::REFUNDED->value,
+            ]);
+
             $eligibleOrders = VendorOrder::query()
                 ->where('status', OrderStatus::COMPLETED->value)
                 ->whereBetween('completed_at', [$start, $end])
+                ->whereDoesntHave('returnRequests', $openReturnFilter)
                 ->when($vendorId !== null, fn (Builder $query) => $query->where('vendor_id', $vendorId));
 
             // Serialize generation for each vendor, even when the settlement does not exist yet.
@@ -39,7 +46,11 @@ class SettlementService
                     ->where('vendor_id', $id)
                     ->whereDoesntHave('settlementLine', fn (Builder $query) => $query->lockForUpdate())
                     ->lockForUpdate()
-                    ->get();
+                    ->get()
+                    ->filter(fn (VendorOrder $order): bool => ! $order->returnRequests()
+                        ->whereNotIn('status', [ReturnStatus::REJECTED->value, ReturnStatus::REFUNDED->value])
+                        ->lockForUpdate()
+                        ->exists());
 
                 if ($orders->isEmpty()) {
                     continue;
@@ -62,28 +73,36 @@ class SettlementService
                 }
 
                 foreach ($orders as $order) {
+                    $refund = (int) $order->returnRequests()
+                        ->where('status', ReturnStatus::REFUNDED->value)
+                        ->lockForUpdate()
+                        ->sum('refund_amount');
+
                     $settlement->lines()->create([
                         'vendor_order_id' => $order->id,
                         'gross' => $order->subtotal,
                         'commission' => $order->commission_amount,
-                        'net' => $order->subtotal - $order->commission_amount,
+                        'refund' => $refund,
+                        'net' => $order->subtotal - $order->commission_amount - $refund,
                     ]);
                 }
 
                 $lines = $settlement->lines()->lockForUpdate()->get();
-                $grossSales = $lines->sum('gross');
-                $commissionTotal = $lines->sum('commission');
-                $netPayable = max(0, $grossSales - $commissionTotal);
+                $grossSales = (int) $lines->sum('gross');
+                $commissionTotal = (int) $lines->sum('commission');
+                $refundTotal = (int) $lines->sum('refund');
+                $netPayable = max(0, $grossSales - $commissionTotal - $refundTotal + (int) $settlement->adjustment);
                 $settlement->update([
                     'gross_sales' => $grossSales,
                     'commission_total' => $commissionTotal,
+                    'refund_total' => $refundTotal,
                     'net_payable' => $netPayable,
                     'net_payout' => $netPayable,
                 ]);
 
                 if ($settlement->wasRecentlyCreated) {
                     $this->writeAudit($settlement, 'settlement.generate', null, $settlement->only([
-                        'status', 'vendor_id', 'period_start', 'period_end', 'gross_sales', 'commission_total', 'net_payable',
+                        'status', 'vendor_id', 'period_start', 'period_end', 'gross_sales', 'commission_total', 'refund_total', 'net_payable',
                     ]));
                 }
 

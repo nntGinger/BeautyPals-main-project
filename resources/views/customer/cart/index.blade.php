@@ -322,7 +322,7 @@
             </p>
         </div>
 
-        <a href="{{ route('home') }}"
+        <a href="{{ route('catalog.index') }}"
            class="bp-cart__secondary">
             ← Tiếp tục mua sắm
         </a>
@@ -342,7 +342,7 @@
                 và thêm chúng vào giỏ hàng nhé.
             </p>
 
-            <a href="{{ route('home') }}" class="btn">
+            <a href="{{ route('catalog.index') }}" class="btn">
                 Khám phá sản phẩm
             </a>
         </section>

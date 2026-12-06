@@ -12,6 +12,11 @@ class BatchPolicy
         return $user->isApprovedVendor();
     }
 
+    public function create(User $user): bool
+    {
+        return $user->isApprovedVendor();
+    }
+
     public function view(User $user, Batch $batch): bool
     {
         return $user->isApprovedVendor() && $batch->sku->product->vendor_id === $user->vendor->id;

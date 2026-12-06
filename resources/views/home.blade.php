@@ -9,11 +9,12 @@
             <h1 id="hero-title">Chăm chút vẻ đẹp.<br><em>Theo cách của bạn.</em></h1>
             <p class="hero-copy">Một không gian dành cho những người yêu làm đẹp. Kết nối với các cửa hàng mỹ phẩm và bắt đầu hành trình chăm sóc bản thân cùng BeautyPals.</p>
             <div class="hero-actions">
+                <a class="btn" href="{{ route('catalog.index') }}">Khám phá sản phẩm <span aria-hidden="true">↗</span></a>
                 @guest
-                    <a class="btn" href="{{ route('register') }}">Bắt đầu cùng BeautyPals <span aria-hidden="true">↗</span></a>
+                    <a class="btn btn-ghost" href="{{ route('register') }}">Đăng ký</a>
                     <a class="btn btn-ghost" href="{{ route('login') }}">Đăng nhập</a>
                 @else
-                    <a class="btn" href="{{ auth()->user()->homePath() }}">Vào khu vực của tôi <span aria-hidden="true">↗</span></a>
+                    <a class="btn btn-ghost" href="{{ auth()->user()->homePath() }}">Vào khu vực của tôi</a>
                 @endguest
             </div>
             <p class="hero-note">Một tài khoản. Một hành trình làm đẹp của riêng bạn.</p>

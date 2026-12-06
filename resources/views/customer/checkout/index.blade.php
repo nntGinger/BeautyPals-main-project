@@ -349,26 +349,50 @@
 
     @if ($addresses->isEmpty())
 
-        <section class="card bp-checkout__empty">
+        <section class="card bp-checkout__card">
             <h2>Chưa có địa chỉ nhận hàng</h2>
 
-            <p>
-                Bạn cần có ít nhất một địa chỉ giao hàng
-                trước khi thực hiện thanh toán COD.
+            <p class="bp-checkout__description">
+                Thêm địa chỉ giao hàng bên dưới để tiếp tục đặt hàng COD ngay lập tức.
             </p>
 
-            @if (\Illuminate\Support\Facades\Route::has('customer.addresses.index'))
-                <a
-                    href="{{ route('customer.addresses.index') }}"
-                    class="btn"
-                >
-                    Quản lý địa chỉ
-                </a>
-            @else
-                <p class="bp-checkout__notice" role="status">
-                    Chức năng quản lý địa chỉ đang chờ tích hợp.
-                </p>
-            @endif
+            <form method="POST" action="{{ route('customer.addresses.store') }}">
+                @csrf
+                <input type="hidden" name="redirect_to" value="checkout">
+                <input type="hidden" name="is_default" value="1">
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+                    <div>
+                        <label for="co-receiver" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Người nhận *</label>
+                        <input id="co-receiver" type="text" name="receiver" value="{{ old('receiver', auth()->user()->name) }}" maxlength="120" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                    <div>
+                        <label for="co-phone" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Số điện thoại *</label>
+                        <input id="co-phone" type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" maxlength="20" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                    <div>
+                        <label for="co-line" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Số nhà, tên đường *</label>
+                        <input id="co-line" type="text" name="line" value="{{ old('line') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                    <div>
+                        <label for="co-ward" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Phường / Xã *</label>
+                        <input id="co-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Bến Nghé" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                    <div>
+                        <label for="co-district" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Quận / Huyện *</label>
+                        <input id="co-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                    <div>
+                        <label for="co-city" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Tỉnh / Thành phố *</label>
+                        <input id="co-city" type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                </div>
+
+                <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <button type="submit">Lưu địa chỉ &amp; Tiếp tục đặt hàng</button>
+                    <a href="{{ route('customer.addresses.index') }}" class="bp-checkout__back">Quản lý sổ địa chỉ</a>
+                </div>
+            </form>
         </section>
 
     @else
@@ -391,7 +415,12 @@
                 <div class="bp-checkout__left">
 
                     <section class="card bp-checkout__card">
-                        <h2>01. Địa chỉ nhận hàng</h2>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
+                            <h2 style="margin: 0;">01. Địa chỉ nhận hàng</h2>
+                            <a href="{{ route('customer.addresses.index') }}" style="font-size: 13px; font-weight: 600;">
+                                + Quản lý địa chỉ
+                            </a>
+                        </div>
 
                         <p class="bp-checkout__description">
                             Chọn địa chỉ giao hàng phù hợp với bạn.

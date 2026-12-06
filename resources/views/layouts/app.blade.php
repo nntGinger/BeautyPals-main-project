@@ -210,6 +210,13 @@
         </a>
 
         <nav class="nav" aria-label="Điều hướng chính">
+            <a href="{{ route('catalog.index') }}"
+               @if (request()->routeIs('catalog.*'))
+                   aria-current="page"
+               @endif>
+                Sản phẩm
+            </a>
+
             @auth
                 <span class="nav-user">
                     {{ auth()->user()->name }}
@@ -259,6 +266,13 @@
                            aria-current="page"
                        @endif>
                         Đơn hàng
+                    </a>
+
+                    <a href="{{ route('customer.addresses.index') }}"
+                       @if (request()->routeIs('customer.addresses.*'))
+                           aria-current="page"
+                       @endif>
+                        Địa chỉ
                     </a>
                 @endif
 

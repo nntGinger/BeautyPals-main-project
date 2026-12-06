@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\OrderStatus;
+use App\Enums\ReturnStatus;
 use App\Models\Order;
 use App\Models\VendorOrder;
 use App\Services\OrderStateMachine;
@@ -43,6 +44,16 @@ class CompleteDeliveredOrdersCommand extends Command
                         if ($vendorOrder->status !== OrderStatus::DELIVERED->value
                             || $vendorOrder->delivered_at === null
                             || $vendorOrder->delivered_at->gt($cutoff)) {
+                            return false;
+                        }
+
+                        // Hold auto-completion while an active return request is still being processed.
+                        $hasOpenReturn = $vendorOrder->returnRequests()
+                            ->whereNotIn('status', [ReturnStatus::REJECTED->value, ReturnStatus::REFUNDED->value])
+                            ->lockForUpdate()
+                            ->exists();
+
+                        if ($hasOpenReturn) {
                             return false;
                         }
 

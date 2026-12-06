@@ -4,7 +4,7 @@
 @push('styles')<link rel="stylesheet" href="{{ asset('css/vendor-operations.css') }}">@endpush
 
 @section('content')
-    <div class="operations-heading"><div><p class="eyebrow">Quản lý cửa hàng</p><h1>Tồn kho theo lô</h1><p class="muted">Kiểm tra số lượng thực tế, giữ chỗ và lịch sử điều chỉnh.</p></div><a class="btn btn-ghost" href="{{ route('vendor.orders.index') }}">Đơn hàng</a></div>
+    <div class="operations-heading"><div><p class="eyebrow">Quản lý cửa hàng</p><h1>Tồn kho theo lô</h1><p class="muted">Kiểm tra số lượng thực tế, giữ chỗ và lịch sử điều chỉnh.</p></div><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn" href="{{ route('vendor.inventory.create') }}">+ Nhập lô mới</a><a class="btn btn-ghost" href="{{ route('vendor.orders.index') }}">Đơn hàng</a></div></div>
     <section class="operations-panel"><div class="operations-table-wrap"><table class="operations-table">
         <caption>{{ $batches->total() }} lô hàng · Sắp xếp theo hạn sử dụng gần nhất</caption>
         <thead><tr><th>Lô / Sản phẩm</th><th>Hạn sử dụng</th><th>Thực tế</th><th>Giữ chỗ</th><th>Có thể bán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
