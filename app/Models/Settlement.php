@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Observers\SettlementNotificationObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy(SettlementNotificationObserver::class)]
 class Settlement extends Model
 {
     use HasFactory;
@@ -20,6 +23,7 @@ class Settlement extends Model
         'refund_total',
         'adjustment',
         'net_payout',
+        'net_payable',
         'status',
         'finalized_by',
         'paid_at',
@@ -35,6 +39,7 @@ class Settlement extends Model
             'refund_total' => 'integer',
             'adjustment' => 'integer',
             'net_payout' => 'integer',
+            'net_payable' => 'integer',
             'paid_at' => 'datetime',
         ];
     }

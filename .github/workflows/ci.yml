@@ -41,9 +41,15 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Check code style on Sprint 3 & changed files with Laravel Pint
+      - name: Check code style on changed files with Laravel Pint
         run: |
-          BASE_REF="${{ github.event.pull_request.base.sha || 'HEAD~1' }}"
+          if [ -n "${{ github.event.pull_request.base.sha }}" ]; then
+            BASE_REF="${{ github.event.pull_request.base.sha }}"
+          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            BASE_REF="${{ github.event.before }}"
+          else
+            BASE_REF="HEAD~1"
+          fi
           CHANGED_PHP=$(git diff --name-only --diff-filter=ACMRT "$BASE_REF" HEAD -- '*.php' || true)
           if [ -n "$CHANGED_PHP" ]; then
             ./vendor/bin/pint --test $CHANGED_PHP
@@ -66,6 +72,7 @@ jobs:
           DB_PASSWORD: secret
         run: |
           php artisan migrate:fresh --seed --force
+          php artisan catalog:check-schema
           DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=laravel_test DB_USERNAME=root DB_PASSWORD=secret php artisan test
 
       - name: Run SQLite payment & core suites

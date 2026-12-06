@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Mô phỏng cổng thanh toán (S3-01)')
+@section('title', 'Thanh toán trực tuyến (Mô phỏng) — BeautyPals')
 
 @section('content')
     <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
             <div>
-                <h1>Mô phỏng Cổng thanh toán &amp; Callback (S3-01)</h1>
+                <h1>Thanh toán trực tuyến &amp; Mô phỏng Callback</h1>
                 <p class="muted" style="margin:0;">
                     Kiểm thử khởi tạo phiên thanh toán trực tuyến, callback có chữ ký HMAC-SHA256 và idempotency theo <code>txn_ref</code>. Luồng COD được giữ nguyên vẹn.
                 </p>

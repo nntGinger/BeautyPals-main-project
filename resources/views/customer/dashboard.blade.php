@@ -5,12 +5,15 @@
 @section('content')
     <div class="card">
         <h1>Xin chào, {{ $user->name }}</h1>
-        <p class="muted">Bạn đang ở khu vực Customer. Các URL /admin và /vendor sẽ bị từ chối với trang 403.</p>
+        <p class="muted">Quản lý mua sắm, giỏ hàng, đơn hàng, sổ địa chỉ và yêu cầu trả hàng của bạn tại đây.</p>
 
         <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <a class="btn" href="{{ route('customer.cart.index') }}">Giỏ hàng của tôi (S3-12)</a>
-            <a class="btn btn-ghost" href="{{ route('customer.orders.index') }}">Đơn hàng của tôi (S3-13)</a>
-            <a class="btn btn-ghost" href="{{ route('customer.payments.simulator') }}">Mô phỏng thanh toán &amp; Callback (S3-01)</a>
+            <a class="btn" href="{{ route('catalog.index') }}">Khám phá sản phẩm</a>
+            <a class="btn btn-ghost" href="{{ route('customer.cart.index') }}">Giỏ hàng của tôi</a>
+            <a class="btn btn-ghost" href="{{ route('customer.orders.index') }}">Đơn hàng của tôi</a>
+            <a class="btn btn-ghost" href="{{ route('customer.addresses.index') }}">Sổ địa chỉ</a>
+            <a class="btn btn-ghost" href="{{ route('customer.return-requests.index') }}">Yêu cầu trả hàng</a>
+            <a class="btn btn-ghost" href="{{ route('customer.payments.simulator') }}">Thanh toán trực tuyến (Mô phỏng)</a>
         </div>
     </div>
 @endsection

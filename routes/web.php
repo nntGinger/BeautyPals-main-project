@@ -5,17 +5,22 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\IngredientController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductModerationController;
+use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\SettlementController as AdminSettlementController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Catalog\CatalogController;
+use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentSimulatorController;
+use App\Http\Controllers\Customer\ReturnRequestController;
 use App\Http\Controllers\IngredientLookupController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentCallbackController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\InventoryController;
@@ -23,6 +28,7 @@ use App\Http\Controllers\Vendor\OrderController as VendorOrderController;
 use App\Http\Controllers\Vendor\PendingController as VendorPendingController;
 use App\Http\Controllers\Vendor\ProductController;
 use App\Http\Controllers\Vendor\RegistrationController as VendorRegistrationController;
+use App\Http\Controllers\Vendor\ReturnRequestController as VendorReturnRequestController;
 use App\Http\Controllers\Vendor\SettlementController as VendorSettlementController;
 use App\Http\Controllers\Vendor\SubmitProductController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +36,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/products/{product:slug}', [CatalogController::class, 'show'])->name('catalog.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
@@ -47,6 +56,13 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+Route::middleware('auth')->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+    Route::patch('/{notification}/read', [NotificationController::class, 'markRead'])
+        ->whereNumber('notification')->name('read');
+});
+
 Route::get('/ingredients/lookup', IngredientLookupController::class)
     ->middleware(['auth', 'role:admin,vendor'])->name('ingredients.lookup');
 
@@ -60,6 +76,13 @@ Route::middleware(['auth', 'role:customer'])
     ->group(function () {
         Route::get('/', CustomerDashboardController::class)->name('dashboard');
         Route::get('/dashboard', CustomerDashboardController::class);
+
+        // Customer Shipping Addresses
+        Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');
+        Route::post('/addresses', [AddressController::class, 'store'])->name('addresses.store');
+        Route::put('/addresses/{address}', [AddressController::class, 'update'])->whereNumber('address')->name('addresses.update');
+        Route::post('/addresses/{address}/default', [AddressController::class, 'setDefault'])->whereNumber('address')->name('addresses.default');
+        Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->whereNumber('address')->name('addresses.destroy');
 
         // S3-12: Customer Cart
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -75,6 +98,12 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+
+        Route::post('/vendor-orders/{vendorOrder}/return-requests', [ReturnRequestController::class, 'store'])
+            ->whereNumber('vendorOrder')->name('return-requests.store');
+        Route::get('/return-requests', [ReturnRequestController::class, 'index'])->name('return-requests.index');
+        Route::get('/return-requests/{returnRequest}', [ReturnRequestController::class, 'show'])
+            ->whereNumber('returnRequest')->name('return-requests.show');
 
         // S3-01: Simulated Payment Gateway
         Route::get('/payments/simulator', [PaymentSimulatorController::class, 'index'])->name('payments.simulator');
@@ -98,7 +127,16 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
     Route::get('/orders', [VendorOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{vendorOrder}', [VendorOrderController::class, 'show'])->whereNumber('vendorOrder')->name('orders.show');
     Route::post('/orders/{vendorOrder}/transition', [VendorOrderController::class, 'transition'])->whereNumber('vendorOrder')->name('orders.transition');
+    Route::get('/return-requests', [VendorReturnRequestController::class, 'index'])->name('return-requests.index');
+    Route::prefix('return-requests/{returnRequest}')->where(['returnRequest' => '[0-9]+'])->name('return-requests.')->group(function () {
+        Route::get('/', [VendorReturnRequestController::class, 'show'])->name('show');
+        Route::post('/decision', [VendorReturnRequestController::class, 'decide'])->name('decide');
+        Route::post('/receive', [VendorReturnRequestController::class, 'receive'])->name('receive');
+        Route::post('/inspect', [VendorReturnRequestController::class, 'inspect'])->name('inspect');
+    });
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('/inventory/create', [InventoryController::class, 'create'])->name('inventory.create');
+    Route::post('/inventory', [InventoryController::class, 'store'])->name('inventory.store');
     Route::get('/inventory/{batch}', [InventoryController::class, 'show'])->whereNumber('batch')->name('inventory.show');
     Route::post('/inventory/{batch}/adjust', [InventoryController::class, 'adjust'])->whereNumber('batch')->name('inventory.adjust');
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
@@ -118,6 +156,12 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', AdminDashboardController::class)->name('dashboard');
     Route::get('/dashboard', AdminDashboardController::class);
+
+    Route::get('/return-requests', [RefundController::class, 'index'])->name('return-requests.index');
+    Route::get('/return-requests/{returnRequest}', [RefundController::class, 'show'])
+        ->whereNumber('returnRequest')->name('return-requests.show');
+    Route::post('/return-requests/{returnRequest}/refund', [RefundController::class, 'confirm'])
+        ->whereNumber('returnRequest')->name('return-requests.refund.confirm');
     Route::resource('ingredients', IngredientController::class)->except('show');
     Route::get('/products', [ProductModerationController::class, 'index'])->name('products.index');
     Route::get('/products/{product}', [ProductModerationController::class, 'show'])->whereNumber('product')->name('products.show');

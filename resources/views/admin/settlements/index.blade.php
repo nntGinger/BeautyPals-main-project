@@ -20,7 +20,7 @@
 
         @if (! $settlementServiceReady)
             <div class="flash-error" role="status">
-                Dịch vụ tính đối soát tự động <code>SettlementService</code> (<code>S4-08</code>) đang chờ hoàn tất tích hợp. Giao diện danh sách và chi tiết vẫn sẵn sàng tra cứu.
+                Dịch vụ tính đối soát tự động <code>SettlementService</code> chưa sẵn sàng. Giao diện danh sách và chi tiết vẫn sẵn sàng tra cứu.
             </div>
         @endif
 

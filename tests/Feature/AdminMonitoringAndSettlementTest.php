@@ -9,13 +9,11 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Settlement;
-use App\Models\SettlementLine;
 use App\Models\Sku;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\VendorOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -207,33 +205,38 @@ class AdminMonitoringAndSettlementTest extends TestCase
         ]);
     }
 
-    public function test_admin_and_vendor_settlement_views_enforce_policy_and_handle_missing_service_safely(): void
+    public function test_admin_and_vendor_settlement_views_enforce_policy_and_delegate_to_settlement_service(): void
     {
         $vendorA = Vendor::factory()->approved()->create(['store_name' => 'Shop A']);
         $vendorB = Vendor::factory()->approved()->create(['store_name' => 'Shop B']);
         $voA = $this->createVendorOrder($vendorA, 'completed', 450000, 45000);
+        $voA->update(['completed_at' => '2026-11-15 10:00:00']);
 
-        $settlementA = Settlement::create([
-            'vendor_id' => $vendorA->id,
-            'period_start' => '2026-11-01',
-            'period_end' => '2026-11-30',
-            'gross_sales' => 450000,
-            'commission_total' => 45000,
-            'refund_total' => 0,
-            'adjustment' => 0,
-            'net_payout' => 405000,
-            'status' => 'finalized',
-            'finalized_by' => $this->admin->id,
-        ]);
+        // Validation blocks invalid period ranges.
+        $this->actingAs($this->admin)
+            ->from(route('admin.settlements.index'))
+            ->post(route('admin.settlements.generate'), [
+                'period_start' => '2026-11-30',
+                'period_end' => '2026-11-01',
+            ])
+            ->assertRedirect(route('admin.settlements.index'))
+            ->assertSessionHasErrors('period_end');
 
-        SettlementLine::create([
-            'settlement_id' => $settlementA->id,
-            'vendor_order_id' => $voA->id,
-            'gross' => 450000,
-            'commission' => 45000,
-            'refund' => 0,
-            'net' => 405000,
-        ]);
+        // Admin generates settlements via integrated SettlementService (S4-08).
+        $this->actingAs($this->admin)
+            ->post(route('admin.settlements.generate'), [
+                'period_start' => '2026-11-01',
+                'period_end' => '2026-11-30',
+            ])
+            ->assertRedirect(route('admin.settlements.index'))
+            ->assertSessionHas('success');
+
+        $settlementA = Settlement::query()->where('vendor_id', $vendorA->id)->firstOrFail();
+        $this->assertSame('pending', $settlementA->status);
+        $this->assertSame(450000, $settlementA->gross_sales);
+        $this->assertSame(45000, $settlementA->commission_total);
+        $this->assertSame(405000, $settlementA->net_payout);
+        $this->assertSame(405000, $settlementA->net_payable);
 
         // Vendor A sees own settlement.
         $this->actingAs($vendorA->owner)
@@ -260,7 +263,7 @@ class AdminMonitoringAndSettlementTest extends TestCase
             ->get(route('admin.settlements.index'))
             ->assertForbidden();
 
-        // Admin views settlements list & detail.
+        // Admin views settlements list & detail and marks settlement paid.
         $this->actingAs($this->admin)
             ->get(route('admin.settlements.index'))
             ->assertOk()
@@ -272,62 +275,16 @@ class AdminMonitoringAndSettlementTest extends TestCase
             ->assertOk()
             ->assertSee($voA->vo_code);
 
-        // Before S4-08 SettlementService is merged, generate & markPaid fail gracefully without 500 error.
-        $this->actingAs($this->admin)
-            ->post(route('admin.settlements.generate'), [
-                'period_start' => '2026-11-01',
-                'period_end' => '2026-11-30',
-            ])
-            ->assertRedirect(route('admin.settlements.index'))
-            ->assertSessionHas('error');
-
-        $this->actingAs($this->admin)
-            ->post(route('admin.settlements.pay', $settlementA))
-            ->assertRedirect(route('admin.settlements.show', $settlementA))
-            ->assertSessionHas('error');
-
-        // Validation blocks invalid period ranges.
-        $this->actingAs($this->admin)
-            ->from(route('admin.settlements.index'))
-            ->post(route('admin.settlements.generate'), [
-                'period_start' => '2026-11-30',
-                'period_end' => '2026-11-01',
-            ])
-            ->assertRedirect(route('admin.settlements.index'))
-            ->assertSessionHasErrors('period_end');
-
-        // When SettlementService (S4-08) is bound, generate and markPaid delegate cleanly.
-        app()->instance('App\\Services\\SettlementService', new class($settlementA)
-        {
-            public function __construct(private readonly Settlement $settlement) {}
-
-            public function generate(string $periodStart, string $periodEnd, ?int $vendorId = null): Collection
-            {
-                return collect([$this->settlement]);
-            }
-
-            public function markPaid(Settlement $settlement): Settlement
-            {
-                $settlement->update(['status' => 'paid', 'paid_at' => now()]);
-
-                return $settlement;
-            }
-        });
-
-        $this->actingAs($this->admin)
-            ->post(route('admin.settlements.generate'), [
-                'period_start' => '2026-11-01',
-                'period_end' => '2026-11-30',
-            ])
-            ->assertRedirect(route('admin.settlements.index'))
-            ->assertSessionHas('success');
-
         $this->actingAs($this->admin)
             ->post(route('admin.settlements.pay', $settlementA))
             ->assertRedirect(route('admin.settlements.show', $settlementA))
             ->assertSessionHas('success');
 
         $this->assertSame('paid', $settlementA->fresh()->status);
+        $this->assertNotNull($settlementA->fresh()->paid_at);
+        $notification = $vendorA->owner->userNotifications()->sole();
+        $this->assertSame('settlement_paid', $notification->type);
+        $this->assertSame($settlementA->id, $notification->data['settlement_id']);
     }
 
     public function test_admin_audit_logs_filters_by_actor_action_type_date_and_blocks_non_admin(): void

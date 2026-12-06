@@ -61,9 +61,16 @@ class CheckoutService
                 $addressId,
                 $idempotencyKey,
             ): Order {
+                // Serialize checkouts of the same customer's cart first.
+                // The idempotency lookup below must see an order committed
+                // by another checkout after this row lock is acquired.
+                $cart = Cart::query()
+                    ->where('user_id', $customerId)
+                    ->lockForUpdate()
+                    ->first();
+
                 $existingInTx = Order::query()
                     ->where('idempotency_key', $idempotencyKey)
-                    ->lockForUpdate()
                     ->first();
 
                 if ($existingInTx !== null) {
@@ -86,11 +93,6 @@ class CheckoutService
                         'address_id' => 'Vui lòng chọn địa chỉ giao hàng hợp lệ.',
                     ]);
                 }
-
-                $cart = Cart::query()
-                    ->where('user_id', $customerId)
-                    ->lockForUpdate()
-                    ->first();
 
                 $cartItems = $cart !== null
                     ? CartItem::query()
@@ -243,6 +245,14 @@ class CheckoutService
                     $vendorOrder->update([
                         'commission_amount' => $vendorCommissionTotal,
                     ]);
+
+                    app(NotificationService::class)->notify(
+                        $vendorOrder->vendor->owner,
+                        'order_placed',
+                        'Đơn hàng mới',
+                        "Cửa hàng có đơn hàng mới {$vendorOrder->vo_code}.",
+                        ['vendor_order_id' => $vendorOrder->id],
+                    );
                 }
 
                 Payment::query()->create([

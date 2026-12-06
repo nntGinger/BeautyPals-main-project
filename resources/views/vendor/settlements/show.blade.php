@@ -34,6 +34,10 @@
             <strong class="money">{{ number_format((int) $settlement->commission_total, 0, ',', '.') }} ₫</strong>
         </div>
         <div>
+            <small>Tổng hoàn tiền</small>
+            <strong class="money">{{ number_format((int) $settlement->refund_total, 0, ',', '.') }} ₫</strong>
+        </div>
+        <div>
             <small>Net Payout thực nhận</small>
             <strong class="money">{{ number_format((int) $settlement->net_payout, 0, ',', '.') }} ₫</strong>
         </div>
