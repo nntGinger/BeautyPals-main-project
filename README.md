@@ -40,7 +40,7 @@ Nếu MySQL mới khởi động chưa sẵn sàng, xem `docker compose logs db`
 
 Mở [BeautyPals local](http://localhost:8081). PHP chạy trong container nên không cần chạy `php artisan serve` trên Windows. Kết nối MySQL từ công cụ trên máy host dùng `127.0.0.1:3308`; từ container app dùng `db:3306`.
 
-`setup.bat` / `setup.sh` vẫn có trong repo. Script hiện gọi tạo lại APP_KEY; với môi trường đang dùng nên làm theo các lệnh thủ công trên và giữ khóa hiện tại.
+`setup.bat` (Windows) và `setup.sh` (Linux/macOS) hỗ trợ khởi tạo tự động (giữ nguyên `APP_KEY` nếu đã có, chạy `migrate`, `catalog:check-schema`, `db:seed` và tạo symlink `storage:link`).
 
 ## Chạy hằng ngày và cập nhật mã nguồn
 

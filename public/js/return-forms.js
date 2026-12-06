@@ -20,6 +20,7 @@ document.querySelectorAll('[data-return-form]').forEach((form) => {
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     Accept: 'application/json',
                     'Content-Type': 'application/json',
@@ -28,7 +29,7 @@ document.querySelectorAll('[data-return-form]').forEach((form) => {
                 body: JSON.stringify(payload),
             });
             if (response.ok && !response.redirected) {
-                window.location.assign(response.headers.get('Location') ?? form.dataset.success);
+                window.location.assign(response.headers.get('Location') || form.dataset.success || window.location.href);
                 return;
             }
             const result = await response.json().catch(() => ({}));
