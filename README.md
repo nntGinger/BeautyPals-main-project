@@ -130,13 +130,14 @@ docker compose logs --tail=100 app webserver db
 
 Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không hiển thị, kiểm tra `storage:link`, file trong `storage/app/public` và quyền ghi `storage/bootstrap/cache`. Sau khi sửa cấu hình PHP ini, tạo lại app bằng `docker compose up -d --force-recreate app`.
 
-### Trạng thái kiểm chứng hiện tại (nhánh `main`, cập nhật 06/12/2026)
-- **PHPUnit:** `302 passed (2095 assertions), 0 failed` (phủ xác thực/RBAC, duyệt Vendor & giấy phép private, INCI/Catalog/UC04, tồn kho theo lô & FEFO, đặt hàng đa nhà bán & hủy đơn, thanh toán HMAC-SHA256, vòng đời đơn & `orders:complete`, trả hàng/hoàn kho/hoàn tiền, thông báo, đối soát tài chính & Audit Log, Catalog Web UI & Sổ địa chỉ).
-- **Laravel Pint:** `216/216` file PHP đạt chuẩn (`./vendor/bin/pint --test` PASS).
+### Trạng thái kiểm chứng hiện tại (nền `main` `8cb85e1`, cập nhật 09/12/2026)
+- **PHPUnit:** `309 passed (2152 assertions), 0 failed` (31 test suites trong `tests/Unit` & `tests/Feature`, phủ xác thực/RBAC, duyệt Vendor & giấy phép private, INCI/Catalog/UC04, tồn kho theo lô & FEFO, đặt hàng đa nhà bán & hủy đơn, thanh toán HMAC-SHA256, vòng đời đơn & `orders:complete`, trả hàng/hoàn kho/hoàn tiền, thông báo, đối soát tài chính & Audit Log, Catalog Web UI & Sổ địa chỉ).
+- **Laravel Pint:** `217/217` file PHP đạt chuẩn (`./vendor/bin/pint --test` PASS).
 - **CI GitHub Actions (`.github/workflows/ci.yml`):** chạy tự động Pint, `migrate:fresh --seed`, `catalog:check-schema` và PHPUnit trên **MySQL 8.0** + SQLite.
-- **Lược đồ SQL (`database/schema.sql`):** đã đồng bộ với toàn bộ 13 Laravel migrations (35 bảng, kèm `return_refund_confirmations`, `net_payable`, `stock_movements.reason` và các index tối ưu).
+- **Lược đồ SQL (`database/schema.sql`):** đã đồng bộ với toàn bộ 13 Laravel migrations và kiểm chứng import sạch trực tiếp trên MySQL 8.0 (đủ **35 bảng**, gồm các bảng cốt lõi, các bảng mở rộng `vouchers`, `voucher_redemptions`, `reviews`, `wishlists`, `return_requests`, `return_items`, `return_refund_confirmations`, `notifications`, các cột `net_payable`, `stock_movements.reason` và 4 index tối ưu truy vấn).
 - **Tài liệu nghiệm thu & kiểm thử chính trong `docs/`:**
-  - `docs/UAT_CHECKLIST.md` — 49 kịch bản kiểm thử chấp nhận người dùng (UAT) cho 4 vai trò.
+  - `docs/UAT_CHECKLIST.md` & `docs/UAT_REPORT.md` — 49 kịch bản UAT cho 4 vai trò và báo cáo kết quả kiểm chứng kèm Defect Log (`DEF-01`–`DEF-15`).
   - `docs/reconciliation/S5-11_bien_ban_nghiem_thu.md` & `S5-11_bang_tinh_tay.xlsx` — đối soát hoa hồng & settlement sai số 0 ₫.
   - `docs/SPRINT_5_M3_CONCURRENCY_REPORT.md` & `tests/Load/` — kiểm thử đồng thời chống oversell & idempotency trên MySQL 8.0.
+  - `docs/SPRINT_3_M6_BUG_LOG.md`, `docs/SPRINT_3_M6_AI_DEVELOPMENT_LOG.md` & `docs/SPRINT_5_M3_BUG_LOG.md` — nhật ký lỗi thực tế và nhật ký sử dụng AI.
   - `docs/UC04_ACCEPTANCE.md`, `docs/SPRINT_3_M2_TEST_GUIDE.md`, `docs/SPRINT_5_M2_CATALOG_INVENTORY.md`.
