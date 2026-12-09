@@ -31,9 +31,12 @@
                 <label for="password">Mật khẩu</label>
                 <x-password-input id="password" name="password" />
             </div>
-            <label style="font-weight: 500;">
-                <input type="checkbox" name="remember" value="1" style="width: auto;"> Ghi nhớ đăng nhập
-            </label>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <label style="font-weight: 500; margin: 0;">
+                    <input type="checkbox" name="remember" value="1" style="width: auto;"> Ghi nhớ đăng nhập
+                </label>
+                <a href="{{ route('password.request') }}" style="font-size: 0.88rem; font-weight: 600;">Quên mật khẩu?</a>
+            </div>
             <button type="submit">Đăng nhập</button>
         </form>
         <p class="meta">

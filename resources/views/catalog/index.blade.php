@@ -73,113 +73,8 @@
 
     .bp-catalog__grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
         gap: 1.15rem;
-    }
-
-    .bp-product-card {
-        display: flex;
-        flex-direction: column;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        overflow: hidden;
-        transition: border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .bp-product-card:hover {
-        border-color: var(--accent);
-        transform: translateY(-2px);
-    }
-
-    .bp-product-card__media {
-        aspect-ratio: 4 / 3;
-        background: #fff;
-        border-bottom: 1px solid var(--line);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--accent-dark);
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .bp-product-card__media img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        background: #fff;
-        padding: 0.5rem;
-        box-sizing: border-box;
-        display: block;
-    }
-
-    .bp-product-card__stock {
-        position: absolute;
-        top: 0.65rem;
-        right: 0.65rem;
-        padding: 0.2rem 0.6rem;
-        border-radius: 999px;
-        font-size: 0.75rem;
-        font-weight: 700;
-    }
-
-    .bp-product-card__stock--in {
-        background: #e6f4ec;
-        color: var(--ok);
-    }
-
-    .bp-product-card__stock--out {
-        background: #fdeceb;
-        color: var(--danger);
-    }
-
-    .bp-product-card__body {
-        padding: 1rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.45rem;
-        flex: 1;
-    }
-
-    .bp-product-card__meta {
-        font-size: 0.8rem;
-        color: var(--muted);
-    }
-
-    .bp-product-card__title {
-        margin: 0;
-        font-size: 1rem;
-        line-height: 1.4;
-        color: var(--ink);
-    }
-
-    .bp-product-card__title a {
-        color: inherit;
-    }
-
-    .bp-product-card__store {
-        font-size: 0.84rem;
-        color: var(--muted);
-        margin-top: auto;
-    }
-
-    .bp-product-card__footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.6rem;
-        padding-top: 0.65rem;
-        margin-top: 0.35rem;
-        border-top: 1px solid var(--line);
-    }
-
-    .bp-product-card__price {
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: var(--accent-dark);
     }
 
     .bp-catalog__pagination {
@@ -194,7 +89,38 @@
 @endpush
 
 @section('content')
+@php
+    $activeChips = [];
+    $baseQuery = collect($filters)->except('page')->all();
+    if (! empty($filters['q'])) {
+        $activeChips[] = ['label' => 'Từ khóa: "'.$filters['q'].'"', 'url' => route('catalog.index', collect($baseQuery)->except('q')->all())];
+    }
+    if (! empty($filters['category_id'])) {
+        $catObj = $categories->firstWhere('id', (int) $filters['category_id']);
+        $activeChips[] = ['label' => 'Danh mục: '.($catObj?->name ?? '#'.$filters['category_id']), 'url' => route('catalog.index', collect($baseQuery)->except(['category_id', 'include_descendants'])->all())];
+    }
+    if (! empty($filters['brand_id'])) {
+        $brandObj = $brands->firstWhere('id', (int) $filters['brand_id']);
+        $activeChips[] = ['label' => 'Thương hiệu: '.($brandObj?->name ?? '#'.$filters['brand_id']), 'url' => route('catalog.index', collect($baseQuery)->except('brand_id')->all())];
+    }
+    if (isset($filters['min_price'])) {
+        $activeChips[] = ['label' => 'Giá từ: '.number_format((int) $filters['min_price'], 0, ',', '.').' ₫', 'url' => route('catalog.index', collect($baseQuery)->except('min_price')->all())];
+    }
+    if (isset($filters['max_price'])) {
+        $activeChips[] = ['label' => 'Giá đến: '.number_format((int) $filters['max_price'], 0, ',', '.').' ₫', 'url' => route('catalog.index', collect($baseQuery)->except('max_price')->all())];
+    }
+    if (! empty($filters['in_stock'])) {
+        $activeChips[] = ['label' => 'Chỉ còn hàng', 'url' => route('catalog.index', collect($baseQuery)->except('in_stock')->all())];
+    }
+@endphp
 <div class="bp-catalog">
+    @include('partials.breadcrumbs', [
+        'items' => [
+            ['label' => 'Trang chủ', 'url' => route('home')],
+            ['label' => 'Sản phẩm'],
+        ],
+    ])
+
     <div class="bp-catalog__header">
         <div>
             <p class="eyebrow">Danh mục mỹ phẩm</p>
@@ -203,12 +129,19 @@
                 Hiển thị {{ $products->total() }} sản phẩm chính hãng đã kiểm duyệt từ các gian hàng đối tác.
             </p>
         </div>
-        @auth
-            @if (auth()->user()->isCustomer())
-                <a class="btn btn-ghost" href="{{ route('customer.cart.index') }}">Xem giỏ hàng</a>
-            @endif
-        @endauth
     </div>
+
+    @if (! empty($activeChips))
+        <div class="bp-filter-chips" aria-label="Bộ lọc đang áp dụng">
+            @foreach ($activeChips as $chip)
+                <a class="bp-filter-chip" href="{{ $chip['url'] }}">
+                    <span>{{ $chip['label'] }}</span>
+                    <span aria-hidden="true">×</span>
+                </a>
+            @endforeach
+            <a href="{{ route('catalog.index') }}" style="font-size: 0.84rem; font-weight: 700; margin-left: 0.35rem;">Xóa tất cả</a>
+        </div>
+    @endif
 
     <section class="card">
         <form method="GET" action="{{ route('catalog.index') }}" class="bp-catalog__filters">
@@ -308,45 +241,9 @@
     @else
         <div class="bp-catalog__grid">
             @foreach ($products as $item)
-                @php
-                    $hasImage = ! empty($item->image_path) && \Illuminate\Support\Facades\Storage::disk('public')->exists($item->image_path);
-                    $inStock = (bool) $item->in_stock;
-                @endphp
-                <article class="bp-product-card">
-                    <a class="bp-product-card__media" href="{{ route('catalog.show', $item->slug) }}">
-                        @if ($hasImage)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($item->image_path) }}" alt="{{ $item->name }}">
-                        @else
-                            <span>BEAUTYPALS</span>
-                        @endif
-                        <span class="bp-product-card__stock {{ $inStock ? 'bp-product-card__stock--in' : 'bp-product-card__stock--out' }}">
-                            {{ $inStock ? 'Còn hàng' : 'Hết hàng' }}
-                        </span>
-                    </a>
-
-                    <div class="bp-product-card__body">
-                        <div class="bp-product-card__meta">
-                            {{ $item->brand_name ?: 'BeautyPals' }} · {{ $item->category_name }}
-                        </div>
-
-                        <h2 class="bp-product-card__title">
-                            <a href="{{ route('catalog.show', $item->slug) }}">{{ $item->name }}</a>
-                        </h2>
-
-                        <div class="bp-product-card__store">
-                            Gian hàng: {{ $item->vendor_name }}
-                        </div>
-
-                        <div class="bp-product-card__footer">
-                            <span class="bp-product-card__price">
-                                {{ number_format((int) $item->price, 0, ',', '.') }} ₫
-                            </span>
-                            <a class="btn btn-ghost" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;" href="{{ route('catalog.show', $item->slug) }}">
-                                Chi tiết
-                            </a>
-                        </div>
-                    </div>
-                </article>
+                @include('partials.home-product-card', [
+                    'item' => $item,
+                ])
             @endforeach
         </div>
 
@@ -369,5 +266,9 @@
         @endif
     @endif
 </div>
+
+<script type="application/json" id="bp-quickbuy-catalog">@json($quickBuyCatalog ?? [])</script>
+@include('partials.quick-buy-modal')
+<script src="{{ asset('js/quick-buy-modal.js') }}" defer></script>
 @endsection
 

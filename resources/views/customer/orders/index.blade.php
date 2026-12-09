@@ -340,20 +340,44 @@
                         {{ $order->vendorOrders->count() }} gian hàng
                     </p>
 
-                    <div class="bp-orders__vendors">
+                    <div style="display: grid; gap: 0.75rem;">
                         @forelse ($order->vendorOrders as $vendorOrder)
+                            @php
+                                $voSt = (string) ($vendorOrder->status ?? 'pending');
+                                $isAborted = in_array($voSt, ['cancelled', 'rejected'], true);
+                                $stepIndex = match ($voSt) {
+                                    'pending', 'confirmed' => 0,
+                                    'packed' => 1,
+                                    'shipped' => 2,
+                                    'delivered', 'completed' => 3,
+                                    default => -1,
+                                };
+                                $steps = ['Chờ xác nhận', 'Đóng gói', 'Đang giao', 'Đã giao'];
+                            @endphp
+                            <div class="bp-vo-progress-card">
+                                <div class="bp-vo-progress-head">
+                                    <strong>{{ $vendorOrder->vendor?->store_name ?? 'Gian hàng' }}</strong>
+                                    <span class="muted" style="font-size: 0.78rem;">
+                                        <code>{{ $vendorOrder->vo_code }}</code>
+                                        @if ($isAborted)
+                                            · <strong style="color: var(--danger);">{{ $voSt === 'rejected' ? 'Đã từ chối' : 'Đã hủy' }}</strong>
+                                        @endif
+                                    </span>
+                                </div>
 
-                            <span class="bp-orders__vendor">
-                                🏬
-                                {{ $vendorOrder->vendor?->store_name ?? 'Gian hàng' }}
-                            </span>
-
+                                @if (! $isAborted)
+                                    <ol class="bp-vo-steps" aria-label="Tiến độ kiện hàng {{ $vendorOrder->vo_code }}">
+                                        @foreach ($steps as $idx => $label)
+                                            <li class="bp-vo-step {{ $idx < $stepIndex ? 'is-done' : ($idx === $stepIndex ? 'is-active' : '') }}">
+                                                <span class="bp-vo-step__bar" aria-hidden="true"></span>
+                                                <span>{{ $label }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ol>
+                                @endif
+                            </div>
                         @empty
-
-                            <span class="bp-orders__label">
-                                Chưa có thông tin gian hàng.
-                            </span>
-
+                            <span class="bp-orders__label">Chưa có thông tin gian hàng.</span>
                         @endforelse
                     </div>
 

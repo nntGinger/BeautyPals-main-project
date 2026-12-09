@@ -8,17 +8,21 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Review;
+use App\Services\Catalog\ProductCardEnricher;
 use App\Services\Catalog\ProductSearchService;
 use App\Support\InventoryDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 final class CatalogController extends Controller
 {
-    public function index(Request $request, ProductSearchService $searchService): View|RedirectResponse
+    public function index(Request $request, ProductSearchService $searchService, ProductCardEnricher $cardEnricher): View|RedirectResponse
     {
         $raw = [];
         foreach (['q', 'category_id', 'brand_id', 'min_price', 'max_price', 'in_stock', 'include_descendants', 'sort', 'per_page', 'page'] as $key) {
@@ -60,15 +64,29 @@ final class CatalogController extends Controller
 
         $filters = $validator->validated();
         $products = $searchService->search($filters);
+        $enrichedItems = $cardEnricher->enrich($products->getCollection());
+        $products->setCollection($enrichedItems);
+        $quickBuyCatalog = $cardEnricher->buildQuickBuyCatalog($enrichedItems);
 
         $categories = Category::query()->orderBy('name')->get(['id', 'name', 'parent_id']);
         $brands = Brand::query()->orderBy('name')->get(['id', 'name']);
+
+        $wishlistedIds = [];
+        if (auth()->check() && auth()->user()->isCustomer() && Schema::hasTable('wishlists')) {
+            $wishlistedIds = DB::table('wishlists')
+                ->where('user_id', auth()->id())
+                ->pluck('product_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+        }
 
         return view('catalog.index', [
             'products' => $products,
             'categories' => $categories,
             'brands' => $brands,
             'filters' => $filters,
+            'wishlistedIds' => $wishlistedIds,
+            'quickBuyCatalog' => $quickBuyCatalog,
         ]);
     }
 
@@ -126,10 +144,56 @@ final class CatalogController extends Controller
             $nearestExpiry[$sku->id] = $earliest;
         }
 
+        $reviews = Review::query()
+            ->where('product_id', $product->id)
+            ->where('status', 'visible')
+            ->with('customer:id,name')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(10, ['*'], 'reviews_page')
+            ->withQueryString();
+
+        $distRows = DB::table('reviews')
+            ->where('product_id', $product->id)
+            ->where('status', 'visible')
+            ->groupBy('rating')
+            ->selectRaw('rating, COUNT(*) as cnt')
+            ->get();
+
+        $distribution = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        $totalReviews = 0;
+        $ratingSum = 0;
+        foreach ($distRows as $row) {
+            $star = (int) $row->rating;
+            $cnt = (int) $row->cnt;
+            if (isset($distribution[$star])) {
+                $distribution[$star] = $cnt;
+            }
+            $totalReviews += $cnt;
+            $ratingSum += $star * $cnt;
+        }
+
+        $reviewSummary = [
+            'count' => $totalReviews,
+            'avg' => $totalReviews > 0 ? round($ratingSum / $totalReviews, 1) : 0.0,
+            'distribution' => $distribution,
+        ];
+
+        $isWishlisted = auth()->check()
+            && auth()->user()->isCustomer()
+            && Schema::hasTable('wishlists')
+            && DB::table('wishlists')
+                ->where('user_id', auth()->id())
+                ->where('product_id', $product->id)
+                ->exists();
+
         return view('catalog.show', [
             'product' => $product,
             'skuAvailability' => $skuAvailability,
             'nearestExpiry' => $nearestExpiry,
+            'reviews' => $reviews,
+            'reviewSummary' => $reviewSummary,
+            'isWishlisted' => $isWishlisted,
         ]);
     }
 }

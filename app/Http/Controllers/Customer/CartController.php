@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Customer;
 
 use App\Exceptions\CartException;
 use App\Http\Controllers\Controller;
+use App\Models\CartItem;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -36,7 +38,7 @@ class CartController extends Controller
     public function store(
         Request $request,
         CartService $cartService
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $validated = $request->validate([
             'sku_id' => ['required', 'integer', 'min:1'],
             'qty' => [
@@ -52,9 +54,11 @@ class CartController extends Controller
             'qty.max' => 'Số lượng vượt giới hạn cho phép.',
         ]);
 
+        $userId = (int) $request->user()->id;
+
         try {
             $cartService->addItem(
-                (int) $request->user()->id,
+                $userId,
                 (int) $validated['sku_id'],
                 (int) $validated['qty']
             );
@@ -62,6 +66,24 @@ class CartController extends Controller
             throw ValidationException::withMessages([
                 'sku_id' => $exception->getMessage(),
             ]);
+        }
+
+        if ($request->ajax() && $request->expectsJson() && ! $request->boolean('buy_now')) {
+            $cartCount = (int) CartItem::query()
+                ->whereHas('cart', fn ($query) => $query->where('user_id', $userId))
+                ->sum('qty');
+
+            return response()->json([
+                'ok' => true,
+                'cart_count' => $cartCount,
+                'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
+            ]);
+        }
+
+        if ($request->boolean('buy_now')) {
+            return redirect()
+                ->route('customer.checkout.index', ['sku_ids' => [(int) $validated['sku_id']]])
+                ->with('status', 'Đã chọn sản phẩm. Vui lòng xác nhận thông tin đặt hàng.');
         }
 
         return redirect()

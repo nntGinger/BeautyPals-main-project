@@ -44,7 +44,8 @@ class OrderController extends Controller
 
         $order->load([
             'vendorOrders.vendor',
-            'vendorOrders.items',
+            'vendorOrders.items.review',
+            'vendorOrders.items.sku.product',
             'vendorOrders.statusHistories' => function (
                 HasMany $query
             ): void {

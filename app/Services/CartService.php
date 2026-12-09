@@ -166,9 +166,13 @@ final class CartService
      * Return cart items grouped by vendor.
      *
      * Prices are read from the current SKU records.
+     * When $onlySkuIds is provided and non-empty, only matching cart items are included.
+     *
+     * @param  array<int, int|string>|null  $onlySkuIds
      */
     public function getCartGroupedByVendor(
-        int $userId
+        int $userId,
+        ?array $onlySkuIds = null,
     ): array {
         $cart = Cart::query()
             ->where('user_id', $userId)
@@ -183,10 +187,22 @@ final class CartService
             ];
         }
 
-        $items = $cart->items()
-            ->with('sku.product.vendor')
-            ->orderBy('id')
-            ->get();
+        $itemsQuery = $cart->items()
+            ->with(['sku.product.vendor', 'sku.product.images'])
+            ->orderBy('id');
+
+        if ($onlySkuIds !== null) {
+            $filteredSkuIds = array_values(array_unique(array_filter(
+                array_map('intval', $onlySkuIds),
+                static fn (int $id): bool => $id > 0,
+            )));
+
+            if ($filteredSkuIds !== []) {
+                $itemsQuery->whereIn('sku_id', $filteredSkuIds);
+            }
+        }
+
+        $items = $itemsQuery->get();
 
         $groups = [];
         $grandTotal = 0;
@@ -212,12 +228,19 @@ final class CartService
                 ];
             }
 
+            $primaryImage = $product->images
+                ->sortBy([['sort', 'asc'], ['id', 'asc']])
+                ->first();
+
             $groups[$vendorId]['items'][] = [
                 'cart_item_id' => (int) $item->id,
                 'sku_id' => (int) $sku->id,
                 'sku_code' => $sku->sku_code,
                 'product_id' => (int) $product->id,
                 'product_name' => $product->name,
+                'product_slug' => $product->slug,
+                'image_path' => $primaryImage?->path,
+                'vendor_id' => $vendorId,
                 'variant_name' => $sku->variant_name,
                 'unit_price' => $unitPrice,
                 'qty' => $quantity,

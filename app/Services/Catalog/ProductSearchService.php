@@ -114,13 +114,42 @@ final class ProductSearchService
             // SQLite tests and MySQL runtime, unlike driver-dependent backslashes.
             $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
             $pattern = '%'.$escaped.'%';
-            $query->where(static function (Builder $where) use ($pattern): void {
+            $canSearchIngredients = Schema::hasTable('product_ingredients')
+                && Schema::hasTable('ingredients');
+            $canSearchAliases = $canSearchIngredients && Schema::hasTable('ingredient_aliases');
+
+            $query->where(static function (Builder $where) use ($pattern, $canSearchIngredients, $canSearchAliases): void {
                 foreach (['p.name', 'p.description', 'p.slug', 'b.name', 'c.name'] as $column) {
                     $where->orWhereRaw($column." LIKE ? ESCAPE '!'", [$pattern]);
+                }
+
+                if ($canSearchIngredients) {
+                    $where->orWhereExists(static function (Builder $sub) use ($pattern, $canSearchAliases): void {
+                        $sub->selectRaw('1')
+                            ->from('product_ingredients as pi')
+                            ->join('ingredients as ing', 'ing.id', '=', 'pi.ingredient_id')
+                            ->whereColumn('pi.product_id', 'p.id');
+
+                        if ($canSearchAliases) {
+                            $sub->leftJoin('ingredient_aliases as ia', 'ia.ingredient_id', '=', 'ing.id');
+                        }
+
+                        $sub->where(static function (Builder $ingWhere) use ($pattern, $canSearchAliases): void {
+                            $ingWhere->whereRaw("ing.display_name LIKE ? ESCAPE '!'", [$pattern])
+                                ->orWhereRaw("ing.inci_name LIKE ? ESCAPE '!'", [$pattern]);
+
+                            if ($canSearchAliases) {
+                                $ingWhere->orWhereRaw("ia.alias LIKE ? ESCAPE '!'", [$pattern]);
+                            }
+                        });
+                    });
                 }
             });
         }
 
+        if (isset($filters['vendor_id'])) {
+            $query->where('p.vendor_id', (int) $filters['vendor_id']);
+        }
         if (isset($filters['brand_id'])) {
             $query->where('p.brand_id', (int) $filters['brand_id']);
         }

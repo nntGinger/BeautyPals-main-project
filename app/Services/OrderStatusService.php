@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ReturnStatus;
 use App\Exceptions\InvalidTransitionException;
+use App\Mail\OrderStatusChangedMail;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\VendorOrder;
@@ -13,6 +14,7 @@ use App\Services\Inventory\InventoryException;
 use App\Services\Inventory\InventoryService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class OrderStatusService
@@ -84,6 +86,13 @@ class OrderStatusService
                     "Đơn {$updated->vo_code}: {$target->label()}.",
                     ['order_id' => $order->id, 'vendor_order_id' => $updated->id, 'status' => $target->value],
                 );
+
+                $customerEmail = $order->customer?->email;
+                if ($customerEmail) {
+                    DB::afterCommit(function () use ($customerEmail, $order, $updated, $target): void {
+                        Mail::to($customerEmail)->queue(new OrderStatusChangedMail($order, $updated, $target));
+                    });
+                }
             }
 
             return $updated;
@@ -117,6 +126,8 @@ class OrderStatusService
             foreach ($vendorOrders as $vendorOrder) {
                 $this->transition($vendorOrder, OrderStatus::CANCELLED, $customer, $reason);
             }
+
+            app(VoucherService::class)->releaseForOrder($locked);
         });
     }
 
@@ -150,6 +161,11 @@ class OrderStatusService
             }
 
             $locked->save();
+
+            if ($locked->status === 'cancelled') {
+                app(VoucherService::class)->releaseForOrder($locked);
+            }
+
             $order->setRawAttributes($locked->getAttributes(), true);
         });
     }
