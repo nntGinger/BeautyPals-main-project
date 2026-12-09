@@ -8,7 +8,9 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Sku;
 use App\Support\InventoryDate;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 final class CartService
 {
@@ -167,9 +169,8 @@ final class CartService
      *
      * Prices are read from the current SKU records.
      */
-    public function getCartGroupedByVendor(
-        int $userId
-    ): array {
+    public function getCartGroupedByVendor(int $userId, ?array $itemIds = null): array
+    {
         $cart = Cart::query()
             ->where('user_id', $userId)
             ->first();
@@ -184,10 +185,34 @@ final class CartService
         }
 
         $items = $cart->items()
-            ->with('sku.product.vendor')
+            ->when($itemIds !== null, fn ($query) => $query->whereKey($itemIds))
+            ->with('sku.product.vendor', 'sku.product.images')
             ->orderBy('id')
             ->get();
 
+        return $this->groupItems($items, $cart->id);
+    }
+
+    public function buyNowItem(int $skuId, int $quantity): CartItem
+    {
+        $this->assertPositiveQuantity($quantity);
+        $sku = $this->findSellableSku($skuId);
+        $this->assertEnoughStock($skuId, $quantity);
+        $item = new CartItem(['sku_id' => $skuId, 'qty' => $quantity]);
+
+        return $item->setRelation('sku', $sku);
+    }
+
+    public function getBuyNowSummary(int $skuId, int $quantity): array
+    {
+        $item = $this->buyNowItem($skuId, $quantity);
+        $item->sku->product->load('images');
+
+        return $this->groupItems(collect([$item]), null);
+    }
+
+    private function groupItems(Collection $items, ?int $cartId): array
+    {
         $groups = [];
         $grandTotal = 0;
         $totalQuantity = 0;
@@ -202,6 +227,8 @@ final class CartService
             $quantity = (int) $item->qty;
 
             $lineTotal = $unitPrice * $quantity;
+            $disk = Storage::disk('public');
+            $image = $product->images->first(fn ($image) => $image->path && $disk->exists($image->path));
 
             if (! isset($groups[$vendorId])) {
                 $groups[$vendorId] = [
@@ -218,6 +245,7 @@ final class CartService
                 'sku_code' => $sku->sku_code,
                 'product_id' => (int) $product->id,
                 'product_name' => $product->name,
+                'image_url' => $image === null ? null : $disk->url($image->path),
                 'variant_name' => $sku->variant_name,
                 'unit_price' => $unitPrice,
                 'qty' => $quantity,
@@ -231,7 +259,7 @@ final class CartService
         }
 
         return [
-            'cart_id' => (int) $cart->id,
+            'cart_id' => $cartId,
             'vendors' => array_values($groups),
             'grand_total' => $grandTotal,
             'total_quantity' => $totalQuantity,

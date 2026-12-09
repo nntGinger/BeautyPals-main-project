@@ -17,6 +17,7 @@ use App\Services\CheckoutService;
 use App\Services\Inventory\InventoryException;
 use App\Services\Inventory\InventoryService;
 use App\Services\OrderStatusService;
+use Database\Seeders\PromotionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -126,6 +127,142 @@ class CheckoutAndFefoTest extends TestCase
         $this->assertDatabaseCount('stock_movements', 3);
         $this->assertSame([1, 2, 1], Batch::query()->orderBy('id')->pluck('qty_reserved')->all());
         $this->assertDatabaseCount('notifications', 3);
+    }
+
+    public function test_partial_checkout_only_consumes_selected_items_and_redeems_a_voucher_once(): void
+    {
+        $this->seed(PromotionSeeder::class);
+        $customer = User::factory()->customer()->create();
+        $other = User::factory()->customer()->create();
+        $address = $this->createAddress($customer);
+        $cart = app(CartService::class);
+        $first = $cart->addItem($customer->id, $this->createSellableSku(350000, 5)->id, 1);
+        $second = $cart->addItem($customer->id, $this->createSellableSku(410000, 5)->id, 1);
+        $unselected = $cart->addItem($customer->id, $this->createSellableSku(80000, 5)->id, 1);
+        $foreign = $cart->addItem($other->id, $first->sku_id, 1);
+        $selection = ['cart_selection' => '1', 'item_ids' => [$first->id, $second->id]];
+        $payload = $selection + [
+            'address_id' => $address->id,
+            'idempotency_key' => (string) Str::uuid(),
+            'voucher_code' => 'WELCOME50',
+        ];
+
+        $this->actingAs($customer)
+            ->get(route('customer.checkout.index', $selection))
+            ->assertOk()->assertSee('Thanh toán một phần');
+        $this->postJson(route('customer.checkout.voucher'), $selection + ['voucher_code' => 'BEAUTY10'])
+            ->assertOk()->assertJson(['subtotal' => 760000, 'discount' => 76000, 'total' => 684000]);
+        $this->postJson(route('customer.checkout.voucher'), $selection + ['voucher_code' => 'EXPIRED20'])
+            ->assertUnprocessable()->assertJsonValidationErrors('voucher_code');
+        $this->postJson(route('customer.checkout.store'), array_replace($payload, ['item_ids' => [$foreign->id]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('cart');
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('voucher_redemptions', 0);
+
+        $response = $this->post(route('customer.checkout.store'), $payload);
+        $order = Order::query()->sole();
+        $response->assertRedirect(route('customer.orders.show', $order));
+        $this->assertSame(710000, $order->grand_total);
+        $this->assertSame(50000, $order->discount_total);
+        $this->assertEquals(50000, $order->vendorOrders()->sum('discount'));
+        $this->assertEquals(710000, $order->vendorOrders()->sum('total'));
+        $this->assertSame(710000, $order->payments()->sole()->amount);
+        $this->assertDatabaseHas('voucher_redemptions', ['order_id' => $order->id, 'amount' => 50000]);
+        $this->assertDatabaseHas('vouchers', ['code' => 'WELCOME50', 'used_count' => 16]);
+        $this->assertDatabaseHas('cart_items', ['id' => $unselected->id, 'qty' => 1]);
+        $this->assertDatabaseHas('cart_items', ['id' => $foreign->id, 'qty' => 1]);
+        $this->assertDatabaseCount('cart_items', 2);
+
+        $this->post(route('customer.checkout.store'), $payload)->assertRedirect(route('customer.orders.show', $order));
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('voucher_redemptions', 1);
+        $this->assertDatabaseHas('vouchers', ['code' => 'WELCOME50', 'used_count' => 16]);
+    }
+
+    public function test_buy_now_has_its_own_quantity_and_online_order_cannot_ship_before_payment(): void
+    {
+        $customer = User::factory()->customer()->create();
+        $address = $this->createAddress($customer);
+        $sku = $this->createSellableSku(450000, 8);
+        $cartItem = app(CartService::class)->addItem($customer->id, $sku->id, 3);
+        $selection = ['buy_now_sku' => $sku->id, 'buy_now_qty' => 1];
+
+        $this->actingAs($customer)->post(route('customer.cart.store'), [
+            'sku_id' => $sku->id, 'qty' => 1, 'intent' => 'buy_now',
+        ])->assertRedirect(route('customer.checkout.index', $selection));
+
+        $payload = $selection + [
+            'address_id' => $address->id,
+            'idempotency_key' => (string) Str::uuid(),
+            'payment_method' => 'vnpay',
+        ];
+        $response = $this->post(route('customer.checkout.store'), $payload);
+        $order = Order::query()->sole();
+        $payment = $order->payments()->sole();
+        $response->assertRedirect(route('customer.payments.gateway', $payment));
+        $this->post(route('customer.checkout.store'), $payload)->assertRedirect(route('customer.payments.gateway', $payment));
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertSame('vnpay', $payment->method);
+        $this->assertSame(450000, $payment->amount);
+        $this->assertDatabaseHas('cart_items', ['id' => $cartItem->id, 'qty' => 3]);
+
+        $vendorOrder = $order->vendorOrders()->sole();
+        $vendor = $vendorOrder->vendor->owner;
+        $this->actingAs($vendor);
+        foreach (['confirmed', 'packed'] as $status) {
+            $this->post(route('vendor.orders.transition', $vendorOrder), compact('status'))->assertSessionHasNoErrors();
+        }
+        $allocation = $vendorOrder->items()->sole()->allocations()->sole();
+        $this->post(route('vendor.orders.transition', $vendorOrder), ['status' => 'shipped'])
+            ->assertSessionHasErrors('payment');
+        $this->assertSame('packed', $vendorOrder->fresh()->status);
+        $this->assertSame('held', $allocation->fresh()->status);
+
+        $this->actingAs($customer)->post(route('customer.payments.simulate', $payment), ['outcome' => 'paid'])
+            ->assertRedirect(route('customer.payments.gateway', $payment));
+        $this->assertSame('paid', $payment->fresh()->status);
+        $this->actingAs($vendor)->post(route('vendor.orders.transition', $vendorOrder), ['status' => 'shipped'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('shipped', $vendorOrder->fresh()->status);
+        $this->assertSame('committed', $allocation->fresh()->status);
+    }
+
+    public function test_customer_review_requires_ownership_a_delivered_item_and_a_valid_rating(): void
+    {
+        $customer = User::factory()->customer()->create();
+        $other = User::factory()->customer()->create();
+        $sku = $this->createSellableSku(120000, 8);
+        $cart = app(CartService::class);
+        $checkout = app(CheckoutService::class);
+        $cart->addItem($customer->id, $sku->id, 1);
+        $order = $checkout->place($customer->id, $this->createAddress($customer)->id, (string) Str::uuid());
+        $cart->addItem($other->id, $sku->id, 1);
+        $otherOrder = $checkout->place($other->id, $this->createAddress($other)->id, (string) Str::uuid());
+        $vendorOrder = $order->vendorOrders()->sole();
+        $item = $vendorOrder->items()->sole();
+        $otherItem = $otherOrder->vendorOrders()->sole()->items()->sole();
+        $route = route('customer.orders.items.review', [$order, $item]);
+
+        $this->actingAs($other)->postJson($route, ['rating' => 5])->assertForbidden();
+        $this->actingAs($customer)
+            ->postJson(route('customer.orders.items.review', [$order, $otherItem]), ['rating' => 5])
+            ->assertNotFound();
+        $this->postJson($route, ['rating' => 5])->assertForbidden();
+        $vendorOrder->update(['status' => 'delivered', 'delivered_at' => now()]);
+        $this->postJson($route, ['rating' => 6])->assertUnprocessable()->assertJsonValidationErrors('rating');
+        $this->assertDatabaseCount('reviews', 0);
+
+        foreach ([5, 4] as $rating) {
+            $this->post($route, compact('rating'))->assertRedirect(route('customer.orders.show', $order));
+            $this->assertDatabaseHas('reviews', [
+                'order_item_id' => $item->id,
+                'customer_id' => $customer->id,
+                'product_id' => $sku->product_id,
+                'rating' => $rating,
+            ]);
+        }
+        $this->assertDatabaseCount('reviews', 1);
     }
 
     public function test_fefo_allocates_100_and_50_from_batches_100_and_200_and_skips_expired_via_checkout(): void

@@ -5,13 +5,14 @@ namespace App\Services;
 use App\Exceptions\CartException;
 use App\Models\Address;
 use App\Models\Cart;
-use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\VendorOrder;
+use App\Models\VoucherRedemption;
 use App\Services\Inventory\ReservationService;
+use Brick\Math\BigInteger;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,7 +26,7 @@ class CheckoutService
     ) {}
 
     /**
-     * Place a multi-vendor COD order from the customer's cart inside a single transaction.
+     * Place an order from the full cart, a cart selection or an immediate purchase.
      *
      * Idempotent by $idempotencyKey: submitting the same key returns the existing Order.
      */
@@ -33,6 +34,10 @@ class CheckoutService
         int $customerId,
         int $addressId,
         string $idempotencyKey,
+        ?array $itemIds = null,
+        ?array $buyNow = null,
+        string $paymentMethod = PaymentService::METHOD_COD,
+        ?string $voucherCode = null,
     ): Order {
         $idempotencyKey = trim($idempotencyKey);
         if ($idempotencyKey === '' || strlen($idempotencyKey) > 36) {
@@ -60,6 +65,10 @@ class CheckoutService
                 $customerId,
                 $addressId,
                 $idempotencyKey,
+                $itemIds,
+                $buyNow,
+                $paymentMethod,
+                $voucherCode,
             ): Order {
                 // Serialize checkouts of the same customer's cart first.
                 // The idempotency lookup below must see an order committed
@@ -94,14 +103,20 @@ class CheckoutService
                     ]);
                 }
 
-                $cartItems = $cart !== null
-                    ? CartItem::query()
-                        ->where('cart_id', $cart->id)
+                $cartItems = $buyNow !== null
+                    ? collect([app(CartService::class)->buyNowItem($buyNow['buy_now_sku'], $buyNow['buy_now_qty'])])
+                    : ($cart?->items()
+                        ->when($itemIds !== null, fn ($query) => $query->whereKey($itemIds))
                         ->with('sku.product.vendor.owner')
-                        ->orderBy('sku_id', 'asc')
+                        ->orderBy('sku_id')
                         ->lockForUpdate()
-                        ->get()
-                    : collect();
+                        ->get() ?? collect());
+
+                if ($itemIds !== null && $cartItems->count() !== count($itemIds)) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Các sản phẩm đã chọn không còn đầy đủ trong giỏ hàng.',
+                    ]);
+                }
 
                 if ($cartItems->isEmpty()) {
                     throw ValidationException::withMessages([
@@ -161,6 +176,10 @@ class CheckoutService
                 }
 
                 ksort($vendorGroups);
+                $voucherService = app(CheckoutVoucher::class);
+                $voucher = $voucherCode !== null ? $voucherService->find($voucherCode, lock: true) : null;
+                $discount = $voucher === null ? 0 : $voucherService->discount($voucher, $orderSubtotal);
+                $grandTotal = $orderSubtotal - $discount;
 
                 $addressText = implode(', ', array_filter([
                     $address->line,
@@ -177,17 +196,25 @@ class CheckoutService
                     'address_text' => $addressText,
                     'subtotal' => $orderSubtotal,
                     'shipping_total' => 0,
-                    'discount_total' => 0,
-                    'grand_total' => $orderSubtotal,
-                    'payment_method' => 'cod',
+                    'discount_total' => $discount,
+                    'grand_total' => $grandTotal,
+                    'payment_method' => $paymentMethod,
                     'payment_status' => 'pending',
                     'status' => 'pending',
-                    'voucher_id' => null,
+                    'voucher_id' => $voucher?->id,
                     'idempotency_key' => $idempotencyKey,
                     'placed_at' => now(),
                 ]);
 
+                $runningSubtotal = 0;
+                $allocatedDiscount = 0;
                 foreach ($vendorGroups as $vendorId => $group) {
+                    $runningSubtotal += $group['subtotal'];
+                    $discountThrough = $discount === 0 ? 0
+                        : BigInteger::of($runningSubtotal)->multipliedBy($discount)->quotient($orderSubtotal)->toInt();
+                    $vendorDiscount = $discountThrough - $allocatedDiscount;
+                    $allocatedDiscount = $discountThrough;
+
                     $vendorOrder = VendorOrder::query()->create([
                         'order_id' => $order->id,
                         'vendor_id' => $vendorId,
@@ -195,8 +222,8 @@ class CheckoutService
                         'status' => 'pending',
                         'subtotal' => $group['subtotal'],
                         'shipping_fee' => 0,
-                        'discount' => 0,
-                        'total' => $group['subtotal'],
+                        'discount' => $vendorDiscount,
+                        'total' => $group['subtotal'] - $vendorDiscount,
                         'commission_amount' => 0,
                     ]);
 
@@ -205,7 +232,8 @@ class CheckoutService
                         'from_status' => null,
                         'to_status' => 'pending',
                         'changed_by' => $customerId,
-                        'note' => 'Khách hàng đặt đơn COD',
+                        'note' => $paymentMethod === PaymentService::METHOD_COD
+                            ? 'Khách hàng đặt đơn COD' : 'Khách hàng đặt đơn thanh toán trực tuyến',
                     ]);
 
                     $vendorCommissionTotal = 0;
@@ -255,18 +283,32 @@ class CheckoutService
                     );
                 }
 
-                Payment::query()->create([
-                    'order_id' => $order->id,
-                    'method' => 'cod',
-                    'amount' => $orderSubtotal,
-                    'status' => 'pending',
-                    'txn_ref' => 'COD-'.$order->order_code,
-                    'paid_at' => null,
-                ]);
+                if ($voucher !== null) {
+                    VoucherRedemption::query()->create([
+                        'voucher_id' => $voucher->id,
+                        'user_id' => $customerId,
+                        'order_id' => $order->id,
+                        'amount' => $discount,
+                    ]);
+                    $voucher->increment('used_count');
+                }
 
-                CartItem::query()
-                    ->where('cart_id', $cart->id)
-                    ->delete();
+                if ($paymentMethod === PaymentService::METHOD_COD) {
+                    Payment::query()->create([
+                        'order_id' => $order->id,
+                        'method' => PaymentService::METHOD_COD,
+                        'amount' => $grandTotal,
+                        'status' => 'pending',
+                        'txn_ref' => 'COD-'.$order->order_code,
+                        'paid_at' => null,
+                    ]);
+                } else {
+                    app(PaymentService::class)->initiate($order, $paymentMethod, $customerId);
+                }
+
+                if ($buyNow === null) {
+                    $cart->items()->whereKey($cartItems->modelKeys())->delete();
+                }
 
                 return $order->load(['vendorOrders.items.allocations', 'payments']);
             }, 3);

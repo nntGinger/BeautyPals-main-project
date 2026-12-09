@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Thanh toán COD - BeautyPals')
+@section('title', 'Thanh toán - BeautyPals')
 
 @push('styles')
 <style>
@@ -246,6 +246,13 @@
         margin: 0;
     }
 
+    .bp-checkout__payment label { display: flex; gap: .5rem; align-items: center; }
+    .bp-checkout__payment input[type="radio"] { width: auto; accent-color: var(--accent-dark); }
+    .bp-checkout__voucher { display: grid; gap: .35rem; margin-bottom: 1rem; }
+    .bp-checkout__voucher-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .bp-checkout__voucher-row input { flex: 1 1 9rem; min-width: 0; }
+    .bp-checkout__voucher-message { margin: 0; overflow-wrap: anywhere; }
+
     .bp-checkout__submit {
         display: block;
         width: 100%;
@@ -304,6 +311,16 @@
 @endpush
 
 @section('content')
+@php
+    $methods = [
+        'cod' => ['COD', 'Đặt hàng COD'],
+        'mock_gateway' => ['Cổng mô phỏng', 'Thanh toán qua cổng mô phỏng'],
+        'vnpay' => ['VNPay', 'Thanh toán qua VNPay'],
+        'momo' => ['MoMo', 'Thanh toán qua MoMo'],
+    ];
+    $selectedMethod = old('payment_method', 'cod');
+    $paymentLabel = $methods[$selectedMethod][1] ?? $methods['cod'][1];
+@endphp
 <div class="bp-checkout">
 
     <header class="bp-checkout__header">
@@ -315,8 +332,7 @@
             <h1>Xác nhận đặt hàng</h1>
 
             <p class="bp-checkout__subtitle">
-                Kiểm tra sản phẩm, chọn địa chỉ nhận hàng
-                và thanh toán khi nhận hàng (COD).
+                Kiểm tra sản phẩm, chọn địa chỉ nhận hàng và phương thức thanh toán.
             </p>
         </div>
 
@@ -327,6 +343,12 @@
             ← Quay lại giỏ hàng
         </a>
     </header>
+
+    @if ($partialCheckout)
+        <p class="bp-checkout__notice" role="status" data-partial-checkout>
+            Thanh toán một phần. Đơn hàng chỉ gồm các sản phẩm bạn đã chọn.
+        </p>
+    @endif
 
     @error('cart')
         <div class="flash-error" role="alert">
@@ -346,12 +368,13 @@
             <h2>Chưa có địa chỉ nhận hàng</h2>
 
             <p class="bp-checkout__description">
-                Thêm địa chỉ giao hàng bên dưới để tiếp tục đặt hàng COD ngay lập tức.
+                Thêm địa chỉ giao hàng bên dưới để tiếp tục đặt hàng.
             </p>
 
             <form method="POST" action="{{ route('customer.addresses.store') }}">
                 @csrf
                 <input type="hidden" name="redirect_to" value="checkout">
+                @include('customer.checkout.selection')
                 <input type="hidden" name="is_default" value="1">
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
@@ -392,10 +415,13 @@
 
         <form
             id="bp-checkout-form"
+            data-voucher-url="{{ route('customer.checkout.voucher') }}"
+            data-subtotal="{{ $cartData['grand_total'] }}"
             method="POST"
             action="{{ route('customer.checkout.store') }}"
         >
             @csrf
+            @include('customer.checkout.selection')
 
             <input
                 type="hidden"
@@ -557,25 +583,43 @@
                         </strong>
                     </div>
 
-                    <p class="bp-checkout__description">
-                        Tổng tiền sản phẩm chưa bao gồm các điều chỉnh
-                        phí vận chuyển hoặc ưu đãi khi xử lý đơn hàng.
-                    </p>
-
-                    <div class="bp-checkout__payment">
-                        <strong>Thanh toán khi nhận hàng (COD)</strong>
-
-                        <p>
-                            Bạn sẽ thanh toán khi nhận được đơn hàng.
-                        </p>
+                    <div class="bp-checkout__voucher">
+                        <label for="bp-voucher">Mã giảm giá</label>
+                        <div class="bp-checkout__voucher-row">
+                            <input id="bp-voucher" name="voucher_code" maxlength="50" value="{{ old('voucher_code') }}"
+                                   aria-describedby="bp-voucher-message" autocomplete="off">
+                            <button type="button" class="btn-ghost" data-voucher-apply>Áp dụng</button>
+                        </div>
+                        <p id="bp-voucher-message" class="bp-checkout__voucher-message" aria-live="polite">@error('voucher_code'){{ $message }}@enderror</p>
                     </div>
+                    <div class="bp-checkout__summary-row">
+                        <span>Giảm giá</span>
+                        <strong data-voucher-discount>0 ₫</strong>
+                    </div>
+                    <div class="bp-checkout__summary-row bp-checkout__total">
+                        <span>Tổng thanh toán</span>
+                        <strong data-checkout-total>{{ number_format($cartData['grand_total'], 0, ',', '.') }} ₫</strong>
+                    </div>
+
+                    <fieldset class="bp-checkout__payment">
+                        <legend>Phương thức thanh toán</legend>
+                        @foreach ($methods as $value => [$label, $buttonLabel])
+                            <label>
+                                <input type="radio" name="payment_method" value="{{ $value }}"
+                                       data-submit-label="{{ $buttonLabel }}" @checked($selectedMethod === $value) required>
+                                {{ $label }}
+                            </label>
+                        @endforeach
+                        <p>VNPay và MoMo sử dụng cổng giả lập.</p>
+                        @error('payment_method') <p class="error" role="alert">{{ $message }}</p> @enderror
+                    </fieldset>
 
                     <button
                         type="submit"
                         id="bp-checkout-submit"
                         class="bp-checkout__submit"
                     >
-                        Đặt hàng COD
+                        {{ $paymentLabel }}
                     </button>
                 </aside>
 
@@ -588,37 +632,5 @@
 @endsection
 
 @push('scripts')
-<script>
-    (() => {
-        const form = document.getElementById('bp-checkout-form');
-        const button = document.getElementById('bp-checkout-submit');
-
-        if (!form || !button) {
-            return;
-        }
-
-        const originalLabel = button.textContent.trim();
-
-        form.addEventListener('submit', (event) => {
-            if (form.dataset.submitting === 'true') {
-                event.preventDefault();
-                return;
-            }
-
-            if (!form.checkValidity()) {
-                return;
-            }
-
-            form.dataset.submitting = 'true';
-            button.disabled = true;
-            button.textContent = 'Đang xử lý đơn hàng...';
-        });
-
-        window.addEventListener('pageshow', () => {
-            form.dataset.submitting = 'false';
-            button.disabled = false;
-            button.textContent = originalLabel;
-        });
-    })();
-</script>
+<script src="{{ asset('js/customer-checkout.js') }}" defer></script>
 @endpush

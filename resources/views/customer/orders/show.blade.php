@@ -161,6 +161,39 @@
         font-weight: 700;
     }
 
+    .bp-detail__progress {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .45rem;
+        padding: 0;
+        margin: 0 0 1rem;
+        list-style: none;
+    }
+
+    .bp-detail__progress li {
+        border-top: 4px solid var(--line);
+        padding-top: .4rem;
+        font-size: .85rem;
+        color: var(--muted);
+    }
+
+    .bp-detail__progress .is-reached { border-color: var(--accent-dark); }
+    .bp-detail__progress [aria-current="step"] { color: var(--accent-dark); font-weight: 700; }
+    .bp-detail__review { margin: .7rem 0; }
+    .bp-detail__review form { display: grid; gap: .5rem; margin-top: .5rem; }
+    .bp-detail__review textarea { width: 100%; font: inherit; }
+    .bp-detail__review fieldset { min-width: 0; padding: .4rem .65rem; }
+    .bp-detail__stars { display: flex; flex-wrap: wrap; gap: .25rem .45rem; }
+    .bp-detail__stars label {
+        display: inline-flex;
+        align-items: center;
+        gap: .15rem;
+        margin: 0;
+        color: var(--accent-dark);
+        font-size: .9rem;
+    }
+    .bp-detail__stars input { width: auto; accent-color: var(--accent-dark); }
+
     .bp-detail__timeline {
         margin: 14px 0 0 6px;
         padding: 0 0 0 25px;
@@ -433,6 +466,14 @@
     @forelse ($order->vendorOrders as $vendorOrder)
         @php
             $vendorStatus = $vendorOrder->status ?? 'pending';
+            $progress = match ($vendorStatus) {
+                'pending' => 0,
+                'confirmed', 'packed' => 1,
+                'shipped' => 2,
+                'delivered', 'completed' => 3,
+                default => null,
+            };
+            $steps = ['Đặt hàng', 'Đã xác nhận', 'Đang giao', 'Đã giao'];
         @endphp
 
         <section class="bp-detail__panel">
@@ -452,6 +493,16 @@
                 </span>
             </div>
 
+            @if ($progress !== null)
+                <ol class="bp-detail__progress" aria-label="Tiến trình đơn {{ $vendorOrder->vo_code }}">
+                    @foreach ($steps as $step => $label)
+                        <li @class(['is-reached' => $step <= $progress]) @if ($step === $progress) aria-current="step" @endif>
+                            {{ $label }}
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
+
             <div class="bp-detail__items">
                 @forelse ($vendorOrder->items as $item)
                     <div class="bp-detail__item">
@@ -467,6 +518,45 @@
                                     × {{ $money($item->unit_price) }}
                                 </div>
                             </div>
+
+                            @if (in_array($vendorStatus, ['delivered', 'completed'], true))
+                                @php $editingItem = (int) old('review_item_id') === $item->id; @endphp
+                                <details class="bp-detail__review" @if ($editingItem && $errors->any()) open @endif>
+                                    <summary>
+                                        @if ($item->review)
+                                            Sửa đánh giá ({{ $item->review->rating }}/5 sao)
+                                        @else
+                                            Đánh giá sản phẩm
+                                        @endif
+                                    </summary>
+                                    <form method="POST" action="{{ route('customer.orders.items.review', [$order, $item]) }}">
+                                        @csrf
+                                        <input type="hidden" name="review_item_id" value="{{ $item->id }}">
+                                        <fieldset>
+                                            <legend>Số sao</legend>
+                                            <div class="bp-detail__stars">
+                                                @for ($rating = 1; $rating <= 5; $rating++)
+                                                    <label>
+                                                        <input type="radio" name="rating" value="{{ $rating }}" required
+                                                               aria-label="{{ $rating }} sao"
+                                                               @checked((int) ($editingItem ? old('rating') : $item->review?->rating) === $rating)>
+                                                        <span aria-hidden="true">{{ $rating }} ★</span>
+                                                    </label>
+                                                @endfor
+                                            </div>
+                                            @if ($editingItem)
+                                                @error('rating') <p class="error" role="alert">{{ $message }}</p> @enderror
+                                            @endif
+                                        </fieldset>
+                                        <label for="review-comment-{{ $item->id }}">Nhận xét (không bắt buộc)</label>
+                                        <textarea id="review-comment-{{ $item->id }}" name="comment" maxlength="1000" rows="2">{{ $editingItem ? old('comment') : $item->review?->comment }}</textarea>
+                                        @if ($editingItem)
+                                            @error('comment') <p class="error" role="alert">{{ $message }}</p> @enderror
+                                        @endif
+                                        <button type="submit">Lưu đánh giá</button>
+                                    </form>
+                                </details>
+                            @endif
                         </div>
 
                         <div class="bp-detail__price">

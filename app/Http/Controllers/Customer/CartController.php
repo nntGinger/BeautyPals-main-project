@@ -39,6 +39,7 @@ class CartController extends Controller
     ): RedirectResponse {
         $validated = $request->validate([
             'sku_id' => ['required', 'integer', 'min:1'],
+            'intent' => ['nullable', 'in:buy_now'],
             'qty' => [
                 'required',
                 'integer',
@@ -53,6 +54,15 @@ class CartController extends Controller
         ]);
 
         try {
+            if (($validated['intent'] ?? null) === 'buy_now') {
+                $cartService->buyNowItem((int) $validated['sku_id'], (int) $validated['qty']);
+
+                return to_route('customer.checkout.index', [
+                    'buy_now_sku' => $validated['sku_id'],
+                    'buy_now_qty' => $validated['qty'],
+                ]);
+            }
+
             $cartService->addItem(
                 (int) $request->user()->id,
                 (int) $validated['sku_id'],

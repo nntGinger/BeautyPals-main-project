@@ -10,6 +10,36 @@
         gap: 22px;
     }
 
+    .bp-cart__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, .42fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .bp-cart__shops { display: grid; gap: 18px; min-width: 0; }
+    .bp-cart__select { display: flex; align-items: center; gap: .5rem; margin: 0; }
+    .bp-cart__select input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent-dark); }
+    .bp-cart__product input[data-select-item] {
+        flex: 0 0 1.1rem;
+        width: 1.1rem;
+        height: 1.1rem;
+        margin: .25rem 0 0;
+        accent-color: var(--accent-dark);
+    }
+
+    .bp-cart__photo { flex: 0 0 64px; width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
+    .bp-cart__grand-total strong { white-space: nowrap; }
+    .bp-cart__checkout { width: 100%; }
+    .bp-cart__stepper { display: flex; align-items: center; gap: .25rem; }
+    .bp-cart__stepper input { width: 4.5rem; }
+    .bp-cart__stepper button { min-width: 38px; min-height: 38px; padding: 0; }
+    .bp-cart__actions { min-width: 0; }
+
+    @@media (max-width: 900px) {
+        .bp-cart__layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
     .bp-cart__header {
         display: flex;
         justify-content: space-between;
@@ -354,30 +384,44 @@
             từ {{ count($cartData['vendors']) }} gian hàng
         </div>
 
+        <form id="bp-cart-selection" method="GET" action="{{ route('customer.checkout.index') }}">
+            <input type="hidden" name="cart_selection" value="1">
+        </form>
+        <div class="bp-cart__layout" data-cart-selection="{{ $cartData['cart_id'] }}">
+        <div class="bp-cart__shops">
+            <label class="bp-cart__select">
+                <input type="checkbox" data-select-all checked>
+                Chọn tất cả sản phẩm
+            </label>
+
         @foreach ($cartData['vendors'] as $group)
 
             <section class="card bp-cart__vendor"
-                     aria-labelledby="vendor-{{ $group['vendor_id'] }}">
+                     aria-labelledby="vendor-{{ $group['vendor_id'] }}" data-cart-shop>
 
                 <header class="bp-cart__vendor-header">
                     <h2 id="vendor-{{ $group['vendor_id'] }}">
                         🏬 {{ $group['vendor_name'] }}
                     </h2>
 
-                    <span class="bp-cart__tag">
-                        Gian hàng
-                    </span>
+                    <label class="bp-cart__select">
+                        <input type="checkbox" data-select-shop checked>
+                        Chọn cả shop
+                    </label>
                 </header>
 
                 @foreach ($group['items'] as $item)
 
-                    <article class="bp-cart__item">
+                    <article class="bp-cart__item" data-line-total="{{ $item['line_total'] }}" data-quantity="{{ $item['qty'] }}">
 
                         <div class="bp-cart__product">
-                            <div class="bp-cart__placeholder"
-                                 aria-hidden="true">
-                                BP
-                            </div>
+                            <input type="checkbox" name="item_ids[]" form="bp-cart-selection" value="{{ $item['cart_item_id'] }}"
+                                   data-select-item aria-label="Chọn {{ $item['product_name'] }}" checked>
+                            @if ($item['image_url'])
+                                <img class="bp-cart__photo" src="{{ $item['image_url'] }}" alt="{{ $item['product_name'] }}">
+                            @else
+                                <div class="bp-cart__placeholder" aria-hidden="true">BP</div>
+                            @endif
 
                             <div>
                                 <h3>
@@ -412,6 +456,8 @@
                                     Số lượng
                                 </label>
 
+                                <div class="bp-cart__stepper">
+                                    <button type="button" class="btn-ghost" data-step="-1" aria-label="Giảm số lượng" @disabled($item['qty'] <= 1)>−</button>
                                 <input
                                     type="number"
                                     id="qty-{{ $item['cart_item_id'] }}"
@@ -422,6 +468,8 @@
                                     step="1"
                                     required
                                 >
+                                    <button type="button" class="btn-ghost" data-step="1" aria-label="Tăng số lượng">+</button>
+                                </div>
 
                                 <button type="submit"
                                         class="bp-cart__small-button">
@@ -455,27 +503,28 @@
                 <footer class="bp-cart__vendor-footer">
                     <span>Tạm tính gian hàng</span>
 
-                    <strong>
+                    <strong data-shop-total>
                         {{ number_format($group['subtotal'], 0, ',', '.') }} ₫
                     </strong>
                 </footer>
             </section>
 
         @endforeach
+        </div>
 
         <section class="card bp-cart__summary">
             <h2>Tổng kết giỏ hàng</h2>
 
             <div class="bp-cart__summary-row">
                 <span>Số lượng sản phẩm</span>
-                <strong>
+                <strong data-selected-quantity>
                     {{ $cartData['total_quantity'] }}
                 </strong>
             </div>
 
             <div class="bp-cart__summary-row">
                 <span>Số gian hàng</span>
-                <strong>
+                <strong data-selected-shops>
                     {{ count($cartData['vendors']) }}
                 </strong>
             </div>
@@ -483,19 +532,22 @@
             <div class="bp-cart__summary-row bp-cart__grand-total">
                 <span>Tổng tiền sản phẩm</span>
 
-                <strong>
+                <strong data-selected-total aria-live="polite">
                     {{ number_format($cartData['grand_total'], 0, ',', '.') }} ₫
                 </strong>
             </div>
 
-            <a href="{{ route('customer.checkout.index') }}"
-               class="btn bp-cart__checkout">
-                Tiến hành đặt hàng COD
-            </a>
-
+            <button type="submit" form="bp-cart-selection" class="btn bp-cart__checkout" data-cart-checkout>
+                Tiến hành thanh toán
+            </button>
         </section>
+        </div>
 
     @endif
 
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/customer-cart.js') }}" defer></script>
+@endpush

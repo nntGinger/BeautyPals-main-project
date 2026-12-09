@@ -93,11 +93,14 @@ Route::middleware(['auth', 'role:customer'])
         // S3-12: COD Checkout
         Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
         Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+        Route::post('/checkout/voucher', [CheckoutController::class, 'quote'])->name('checkout.voucher');
 
         // S3-13: Customer Orders
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+        Route::post('/orders/{order}/items/{item}/review', [OrderController::class, 'review'])
+            ->whereNumber(['order', 'item'])->name('orders.items.review');
 
         Route::post('/vendor-orders/{vendorOrder}/return-requests', [ReturnRequestController::class, 'store'])
             ->whereNumber('vendorOrder')->name('return-requests.store');

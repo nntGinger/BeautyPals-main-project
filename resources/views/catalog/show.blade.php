@@ -6,8 +6,12 @@
 <style>
     .bp-pdp {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
         gap: 1.5rem;
     }
+
+    .bp-pdp__hero > *, .bp-pdp__gallery { min-width: 0; }
 
     .bp-pdp__hero {
         display: grid;
@@ -150,7 +154,7 @@
 
     @@media (max-width: 760px) {
         .bp-pdp__hero {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 </style>
@@ -268,6 +272,7 @@
                                                 required
                                             >
                                             <button type="submit">Thêm vào giỏ</button>
+                                            <button type="submit" name="intent" value="buy_now" class="btn-ghost">Mua ngay</button>
                                         </form>
                                     @else
                                         <button type="button" disabled style="opacity: 0.55; cursor: not-allowed;">Tạm hết hàng</button>

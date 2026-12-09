@@ -43,6 +43,14 @@ class OrderStatusService
                 throw ValidationException::withMessages(['reason' => 'Vui lòng nhập lý do, tối đa 255 ký tự.']);
             }
 
+            if ($target === OrderStatus::SHIPPED
+                && $order->payment_method !== PaymentService::METHOD_COD
+                && $order->payment_status !== PaymentStatus::PAID->value) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Đơn hàng chưa thanh toán. Chỉ bàn giao vận chuyển sau khi đã thanh toán thành công.',
+                ]);
+            }
+
             if ($target === OrderStatus::COMPLETED) {
                 $hasOpenReturn = $locked->returnRequests()
                     ->whereNotIn('status', [ReturnStatus::REJECTED->value, ReturnStatus::REFUNDED->value])

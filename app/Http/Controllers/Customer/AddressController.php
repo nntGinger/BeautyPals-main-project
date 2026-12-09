@@ -62,7 +62,7 @@ class AddressController extends Controller
         }, 3);
 
         if ($request->input('redirect_to') === 'checkout') {
-            return to_route('customer.checkout.index')
+            return to_route('customer.checkout.index', $request->only(['cart_selection', 'item_ids', 'buy_now_sku', 'buy_now_qty']))
                 ->with('status', 'Đã thêm địa chỉ giao hàng.');
         }
 

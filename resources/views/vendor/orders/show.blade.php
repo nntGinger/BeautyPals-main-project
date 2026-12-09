@@ -31,6 +31,7 @@
     <section class="operations-panel">
         <h2>Xử lý đơn hàng</h2>
         @error('status')<p class="error" role="alert">{{ $message }}</p>@enderror
+        @error('payment')<p class="error" role="alert">{{ $message }}</p>@enderror
         @error('reason')<p class="error" role="alert">{{ $message }}</p>@enderror
         @can('updateStatus', $vendorOrder)
             @forelse ($transitions as $target)

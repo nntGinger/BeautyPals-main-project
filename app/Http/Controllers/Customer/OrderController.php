@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Exceptions\InvalidTransitionException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Services\OrderStatusService;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +45,7 @@ class OrderController extends Controller
 
         $order->load([
             'vendorOrders.vendor',
-            'vendorOrders.items',
+            'vendorOrders.items.review',
             'vendorOrders.statusHistories' => function (
                 HasMany $query
             ): void {
@@ -60,6 +61,32 @@ class OrderController extends Controller
             'order' => $order,
             'canCancel' => $canCancel,
         ]);
+    }
+
+    public function review(Request $request, Order $order, OrderItem $item): RedirectResponse
+    {
+        Gate::authorize('view', $order);
+        $item->loadMissing('vendorOrder', 'sku');
+        abort_unless((int) $item->vendorOrder->order_id === (int) $order->id, 404);
+        abort_unless(in_array($item->vendorOrder->status, ['delivered', 'completed'], true), 403);
+
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'rating.required' => 'Vui lòng chọn số sao.',
+            'rating.between' => 'Số sao phải từ 1 đến 5.',
+        ]);
+
+        $item->review()->updateOrCreate([
+            'customer_id' => $request->user()->id,
+        ], [
+            'product_id' => $item->sku->product_id,
+            'rating' => $validated['rating'],
+            'comment' => $validated['comment'] ?? null,
+        ]);
+
+        return to_route('customer.orders.show', $order)->with('status', 'Đã lưu đánh giá sản phẩm.');
     }
 
     /**
