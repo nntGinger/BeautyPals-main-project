@@ -88,10 +88,15 @@ class Fe2AuthProfileAddressTest extends TestCase
         $this->assertSame(0, substr_count($invalidForgotHtml, 'class="flash-error"'));
         $this->assertSame(1, substr_count($invalidForgotHtml, 'Địa chỉ email không đúng định dạng.'));
 
-        // 3. Requesting reset link with mixed-case/padded email dispatches ResetPassword notification with valid token.
-        $this->post(route('password.email'), ['email' => '  FE2-RESET@BeautyPals.TEST  '])
-            ->assertRedirect()
-            ->assertSessionHas('status');
+        // 3. Requesting reset link with mixed-case/padded email dispatches ResetPassword notification AND exposes direct button in local/testing log mailer.
+        $forgotResponse = $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => '  FE2-RESET@BeautyPals.TEST  ']);
+
+        $forgotResponse->assertRedirect(route('password.request'))
+            ->assertSessionHas('status')
+            ->assertSessionHas('demo_reset_url');
+
+        $demoResetUrl = (string) session('demo_reset_url');
 
         $capturedToken = null;
         Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use (&$capturedToken): bool {
@@ -100,9 +105,20 @@ class Fe2AuthProfileAddressTest extends TestCase
             return is_string($capturedToken) && $capturedToken !== '';
         });
         $this->assertNotNull($capturedToken);
+        $this->assertSame(route('password.reset', ['token' => $capturedToken, 'email' => $user->email]), $demoResetUrl);
 
-        // 4. Reset page renders 200 with email prefilled and new-password inputs.
-        $this->get(route('password.reset', ['token' => $capturedToken, 'email' => $user->email]))
+        // 3b. Following redirect renders the clickable button directly on /forgot-password (no log file needed).
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Đặt lại mật khẩu ngay →');
+
+        // 3c. Unknown email must NOT expose any reset button.
+        $this->post(route('password.email'), ['email' => 'unknown-user@beautypals.test'])
+            ->assertRedirect()
+            ->assertSessionMissing('demo_reset_url');
+
+        // 4. Clicking the direct button URL renders 200 with email prefilled and new-password inputs.
+        $this->get($demoResetUrl)
             ->assertOk()
             ->assertSee('Đặt lại mật khẩu mới')
             ->assertSee($user->email)
@@ -369,4 +385,3 @@ class Fe2AuthProfileAddressTest extends TestCase
         );
     }
 }
-
