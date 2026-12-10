@@ -32,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $navUnreadNotifications = 0;
             $navCartItemCount = 0;
+            $navWishlistCount = 0;
 
             if ($user instanceof User) {
                 $navUnreadNotifications = $user->userNotifications()
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
                     ->count();
 
                 if ($user->isCustomer()) {
+                    $navWishlistCount = $user->wishlistProducts()->count();
                     $navCartItemCount = (int) CartItem::query()
                         ->whereHas('cart', fn ($query) => $query->where('user_id', $user->id))
                         ->sum('qty');
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with([
                 'navUnreadNotifications' => $navUnreadNotifications,
                 'navCartItemCount' => $navCartItemCount,
+                'navWishlistCount' => $navWishlistCount,
             ]);
         });
     }

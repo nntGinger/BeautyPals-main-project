@@ -260,6 +260,15 @@
 
                 {{-- Menu Customer --}}
                 @if (auth()->user()->isCustomer())
+                    <a class="nav-link-badge" href="{{ route('customer.wishlist.index') }}"
+                       @if (request()->routeIs('customer.wishlist.*')) aria-current="page" @endif>
+                        <span>Yêu thích</span>
+                        <span class="nav-badge" aria-live="polite" data-wishlist-count
+                              aria-label="{{ $navWishlistCount }} sản phẩm yêu thích" @if ($navWishlistCount === 0) hidden @endif>
+                            {{ $navWishlistCount > 99 ? '99+' : $navWishlistCount }}
+                        </span>
+                    </a>
+
                     <a class="nav-link-badge"
                        href="{{ route('customer.cart.index') }}"
                        @if (request()->routeIs('customer.cart.*'))
