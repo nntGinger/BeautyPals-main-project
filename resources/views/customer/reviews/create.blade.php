@@ -15,7 +15,7 @@
             <select id="rating" name="rating" required>
                 <option value="">Chọn số sao</option>
                 @foreach (range(5, 1) as $stars)
-                    <option value="{{ $stars }}" @selected((string) old('rating') === (string) $stars)>{{ $stars }} sao</option>
+                    <option value="{{ $stars }}" @selected((string) old('rating') === (string) $stars)>{{ $stars }} sao · {{ str_repeat('★', $stars) }}{{ str_repeat('☆', 5 - $stars) }}</option>
                 @endforeach
             </select>
             @error('rating') <p class="error" role="alert">{{ $message }}</p> @enderror

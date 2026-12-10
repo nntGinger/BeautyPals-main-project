@@ -46,6 +46,7 @@ main > .card.card--wide { max-width: 100%; }
 }
 .product-review { border-top: 1px solid var(--line); padding: .75rem 0; }
 .product-review p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rating-stars { color: #8a5a12; white-space: nowrap; }
 .product-review-form select,
 .product-review-form textarea {
     display: block;

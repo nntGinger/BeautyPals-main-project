@@ -468,7 +468,7 @@
                                 </div>
                             </div>
                             @if ($item->review)
-                                <p class="muted">Đã đánh giá · {{ $item->review->rating }}/5 sao</p>
+                                <p class="muted">Đã đánh giá · <x-rating-stars :rating="$item->review->rating" /> {{ $item->review->rating }}/5 sao</p>
                             @else
                                 @can('create', [\App\Models\Review::class, $item])
                                     <a href="{{ route('customer.reviews.create', $item) }}">Viết đánh giá</a>

@@ -24,7 +24,7 @@ class ReviewAndWishlistTest extends TestCase
         $storeUrl = route('customer.reviews.store', $item);
 
         $this->actingAs($buyer)->get($orderUrl)->assertOk()->assertSee($createUrl);
-        $this->get($createUrl)->assertOk()->assertSee('Gửi đánh giá');
+        $this->get($createUrl)->assertOk()->assertSee('Gửi đánh giá')->assertSee('3 sao · ★★★☆☆');
         $this->postJson($storeUrl, ['rating' => 6])->assertUnprocessable()->assertJsonValidationErrors('rating');
         $this->post($storeUrl, [
             'rating' => 5,
@@ -43,10 +43,10 @@ class ReviewAndWishlistTest extends TestCase
         ]);
         $this->post($storeUrl, ['rating' => 1])->assertRedirect($orderUrl)->assertSessionHas('error');
         $this->assertDatabaseCount('reviews', 1);
-        $this->get($orderUrl)->assertOk()->assertSee('Đã đánh giá')->assertDontSee($createUrl);
+        $this->get($orderUrl)->assertOk()->assertSee('Đã đánh giá')->assertSee('★★★★★')->assertDontSee($createUrl);
 
         $this->get(route('catalog.show', $product->slug))->assertOk()
-            ->assertSee('Đã mua hàng')->assertSee('5,0 / 5 sao')
+            ->assertSee('Đã mua hàng')->assertSee('5,0 / 5 sao')->assertSee('★★★★★')
             ->assertSee('<b>Đáng mua</b>')->assertDontSee('<b>Đáng mua</b>', false);
 
         $item->review()->update(['status' => 'hidden']);

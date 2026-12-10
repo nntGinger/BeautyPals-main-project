@@ -336,7 +336,7 @@
             <article class="product-review">
                 <strong>{{ $review->customer->name }}</strong>
                 <span class="muted">· Đã mua hàng · {{ $review->created_at->format('d/m/Y') }}</span>
-                <div><span aria-hidden="true">★</span> {{ $review->rating }}/5 sao</div>
+                <div><x-rating-stars :rating="$review->rating" /> {{ $review->rating }}/5 sao</div>
                 @if ($review->comment)
                     <p>{{ $review->comment }}</p>
                 @endif
