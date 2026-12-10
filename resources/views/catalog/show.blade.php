@@ -200,6 +200,9 @@
                 {{ $product->brand?->name ?: 'BeautyPals' }} · {{ $product->category?->name }}
             </p>
             <h1 style="margin: 0 0 0.5rem;">{{ $product->name }}</h1>
+            @if (auth()->user()?->isCustomer())
+                <x-wishlist-button :product-id="$product->id" :product-name="$product->name" :saved="$saved" />
+            @endif
             <p class="muted" style="margin: 0;">
                 Gian hàng: <strong>{{ $product->vendor?->store_name }}</strong>
             </p>
@@ -319,6 +322,28 @@
                 </table>
             </div>
         @endif
+    </section>
+
+    <section id="reviews" class="card">
+        <h2>Đánh giá sản phẩm</h2>
+        @if ($reviews->total() > 0)
+            <p><strong>{{ number_format((float) $averageRating, 1, ',', '.') }} / 5 sao</strong> · {{ $reviews->total() }} đánh giá</p>
+        @else
+            <p class="muted">Sản phẩm chưa có đánh giá.</p>
+        @endif
+
+        @foreach ($reviews as $review)
+            <article class="product-review">
+                <strong>{{ $review->customer->name }}</strong>
+                <span class="muted">· Đã mua hàng · {{ $review->created_at->format('d/m/Y') }}</span>
+                <div><span aria-hidden="true">★</span> {{ $review->rating }}/5 sao</div>
+                @if ($review->comment)
+                    <p>{{ $review->comment }}</p>
+                @endif
+            </article>
+        @endforeach
+
+        @include('vendor.partials.pagination', ['paginator' => $reviews])
     </section>
 </div>
 @endsection

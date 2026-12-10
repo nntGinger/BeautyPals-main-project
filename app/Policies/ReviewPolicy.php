@@ -2,6 +2,8 @@
 
 namespace App\Policies;
 
+use App\Enums\OrderStatus;
+use App\Models\OrderItem;
 use App\Models\Review;
 use App\Models\User;
 
@@ -25,9 +27,13 @@ class ReviewPolicy
         return $user->isAdmin() || $review->customer_id === $user->id;
     }
 
-    public function create(User $user): bool
+    public function create(User $user, OrderItem $item): bool
     {
-        return $user->isCustomer();
+        $vendorOrder = $item->vendorOrder;
+
+        return $user->isCustomer()
+            && $vendorOrder->order->customer_id === $user->id
+            && in_array($vendorOrder->status, [OrderStatus::DELIVERED->value, OrderStatus::COMPLETED->value], true);
     }
 
     public function update(User $user, Review $review): bool

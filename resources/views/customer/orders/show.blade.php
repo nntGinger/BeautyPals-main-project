@@ -467,6 +467,13 @@
                                     × {{ $money($item->unit_price) }}
                                 </div>
                             </div>
+                            @if ($item->review)
+                                <p class="muted">Đã đánh giá · {{ $item->review->rating }}/5 sao</p>
+                            @else
+                                @can('create', [\App\Models\Review::class, $item])
+                                    <a href="{{ route('customer.reviews.create', $item) }}">Viết đánh giá</a>
+                                @endcan
+                            @endif
                         </div>
 
                         <div class="bp-detail__price">

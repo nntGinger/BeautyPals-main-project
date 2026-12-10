@@ -60,6 +60,12 @@ final class CatalogController extends Controller
 
         $filters = $validator->validated();
         $products = $searchService->search($filters);
+        $savedIds = collect();
+        if ($request->user()?->isCustomer()) {
+            $savedIds = $request->user()->wishlistProducts()
+                ->whereIn('products.id', $products->pluck('id'))
+                ->pluck('products.id')->flip();
+        }
 
         $categories = Category::query()->orderBy('name')->get(['id', 'name', 'parent_id']);
         $brands = Brand::query()->orderBy('name')->get(['id', 'name']);
@@ -69,10 +75,11 @@ final class CatalogController extends Controller
             'categories' => $categories,
             'brands' => $brands,
             'filters' => $filters,
+            'savedIds' => $savedIds,
         ]);
     }
 
-    public function show(Product $product): View
+    public function show(Request $request, Product $product): View
     {
         $minimumExpiry = InventoryDate::tomorrow();
 
@@ -126,10 +133,19 @@ final class CatalogController extends Controller
             $nearestExpiry[$sku->id] = $earliest;
         }
 
+        $visibleReviews = $product->reviews()->visible();
+        $averageRating = (clone $visibleReviews)->avg('rating');
+        $reviews = $visibleReviews->with('customer:id,name')
+            ->latest('id')->paginate(8, ['*'], 'reviews_page')->fragment('reviews');
+
         return view('catalog.show', [
             'product' => $product,
             'skuAvailability' => $skuAvailability,
             'nearestExpiry' => $nearestExpiry,
+            'reviews' => $reviews,
+            'averageRating' => $averageRating,
+            'saved' => $request->user()?->isCustomer()
+                && $request->user()->wishlistProducts()->whereKey($product->id)->exists(),
         ]);
     }
 }

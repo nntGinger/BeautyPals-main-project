@@ -19,6 +19,8 @@ use App\Http\Controllers\Customer\DashboardController as CustomerDashboardContro
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentSimulatorController;
 use App\Http\Controllers\Customer\ReturnRequestController;
+use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Controllers\IngredientLookupController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentCallbackController;
@@ -98,6 +100,17 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
+
+        Route::get('/order-items/{orderItem}/review', [ReviewController::class, 'create'])
+            ->whereNumber('orderItem')->name('reviews.create');
+        Route::post('/order-items/{orderItem}/review', [ReviewController::class, 'store'])
+            ->whereNumber('orderItem')->name('reviews.store');
+
+        Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+        Route::put('/wishlist/{product}', [WishlistController::class, 'store'])
+            ->whereNumber('product')->name('wishlist.store');
+        Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])
+            ->whereNumber('product')->name('wishlist.destroy');
 
         Route::post('/vendor-orders/{vendorOrder}/return-requests', [ReturnRequestController::class, 'store'])
             ->whereNumber('vendorOrder')->name('return-requests.store');
