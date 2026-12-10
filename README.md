@@ -1,46 +1,66 @@
 # BeautyPals — Đồ án Lập trình ứng dụng Web
 
-Ứng dụng Laravel, chạy bằng Docker với Nginx, PHP 8.4-FPM và MySQL 8.0. Hướng dẫn dưới đây dành cho môi trường phát triển local.
+BeautyPals là sàn thương mại điện tử mỹ phẩm đa nhà bán. Môi trường local chạy Laravel với Nginx, PHP 8.4-FPM và MySQL 8.0 qua Docker Compose.
 
 ## Yêu cầu
 
-- Git và Docker Desktop đang chạy (Windows nên bật WSL2).
-- Cổng 8081 cho website, 3308 cho MySQL chưa bị ứng dụng khác chiếm.
-- Node.js phù hợp Vite 8 nếu cần build frontend; máy nghiệm thu dùng Node 24.22.2. Không cần cài PHP/MySQL riêng trên Windows.
+- Git và Docker Desktop đang chạy với Linux containers. Trên Windows, dùng WSL 2 và mở PowerShell tại thư mục chứa bản clone.
+- Cổng máy host `8081` cho ứng dụng và `3308` cho MySQL. Lần cài đầu cần tải image và các gói Composer.
+- PHP, Composer và MySQL chạy trong container. Node.js chỉ cần cho bước build frontend tùy chọn ở dưới.
 
 ## Cài đặt lần đầu bằng PowerShell
 
-Mở terminal tại thư mục `BeautyPals-main-project` của bản clone. Chỉ sao chép cấu hình nếu chưa có `.env`:
+### 1. Clone repo và tạo cấu hình
 
 ```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-docker compose up -d --build
-docker compose exec app composer install --optimize-autoloader
+git clone https://github.com/nntGinger/BeautyPals-main-project.git
+Set-Location BeautyPals-main-project
+Copy-Item .env.example .env
 ```
 
-Kiểm tra `.env`: `APP_NAME=BeautyPals`, `APP_DEBUG=false` (đổi sang `true` khi cần debug local), `APP_URL=http://localhost:8081`, `DB_CONNECTION=mysql`, `DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=laravel`, `DB_USERNAME=root`, `DB_PASSWORD=root`. Đây là cấu hình local của compose, không dùng cho triển khai công khai. Session và cache mặc định dùng database.
+Với cấu hình Compose mặc định, `.env.example` đã đặt `APP_URL=http://localhost:8081` và `DB_CONNECTION=mysql`. Ứng dụng kết nối đến `db:3306`, database `laravel`, với tài khoản `root` và mật khẩu local `root`. Công cụ MySQL trên máy host kết nối qua `127.0.0.1:3308`. Session và cache dùng database.
 
-Chỉ khi `APP_KEY` trong `.env` còn trống, tạo khóa một lần:
+### 2. Khởi động PHP và MySQL, cài dependency
 
 ```powershell
-docker compose exec app php artisan key:generate
+docker compose up -d --build db app
+docker compose exec -T -e COMPOSER_PROCESS_TIMEOUT=0 app composer install --no-interaction --prefer-dist --optimize-autoloader
+docker compose exec -T app php artisan key:generate
+docker compose exec -T app sh -c 'chown -R www-data:www-data storage bootstrap/cache && chmod -R ug+rwx storage bootstrap/cache'
 ```
 
-Tiếp tục:
+Tạo `APP_KEY` một lần trên bản cài mới. Với bản cài đã có dữ liệu, giữ `.env` và khóa hiện có. Đợi MySQL sẵn sàng trước bước 3. Có thể theo dõi bằng `docker compose logs --tail=30 db` hoặc chạy lệnh sau và đợi kết quả `1`.
 
 ```powershell
-docker compose exec app php artisan config:clear
-docker compose exec app php artisan migrate
-docker compose exec app php artisan catalog:check-schema
-docker compose exec app php artisan db:seed
-docker compose exec app php artisan storage:link
+docker compose exec -T db sh -c 'echo SELECT 1 | MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -uroot -D laravel -N'
 ```
 
-Nếu MySQL mới khởi động chưa sẵn sàng, xem `docker compose logs db`, đợi thông báo sẵn sàng rồi chạy lại migration. Nếu link đã tồn tại, không cần tạo lại.
+### 3. Tạo bảng, nạp dữ liệu mẫu và mở ứng dụng
 
-Mở [BeautyPals local](http://localhost:8081). PHP chạy trong container nên không cần chạy `php artisan serve` trên Windows. Kết nối MySQL từ công cụ trên máy host dùng `127.0.0.1:3308`; từ container app dùng `db:3306`.
+```powershell
+docker compose exec -T app php artisan config:clear
+docker compose exec -T app php artisan migrate
+docker compose exec -T app php artisan catalog:check-schema
+docker compose exec -T app php artisan db:seed
+docker compose exec -T app php artisan storage:link
+docker compose up -d webserver scheduler
+docker compose ps
+```
 
-`setup.bat` (Windows) và `setup.sh` (Linux/macOS) hỗ trợ khởi tạo tự động (giữ nguyên `APP_KEY` nếu đã có, chạy `migrate`, `catalog:check-schema`, `db:seed` và tạo symlink `storage:link`).
+Mở [BeautyPals local](http://localhost:8081), vào [catalog](http://localhost:8081/products) để kiểm tra ảnh mẫu và đăng nhập bằng một [tài khoản demo](#tài-khoản-demo). Nếu đã có liên kết `public/storage` đúng đích, có thể bỏ qua bước `storage:link` khi chạy lại. Nếu Compose báo cổng đang bận, dừng dịch vụ đang dùng cổng đó hoặc chỉnh cổng host rồi cập nhật `APP_URL` theo cổng web mới.
+
+Có thể dùng `setup.bat` trên Windows hoặc `bash setup.sh` trên Linux/macOS từ thư mục repo để tự động hóa các bước khởi tạo.
+
+## Import lược đồ MySQL độc lập
+
+Luồng cài ứng dụng ở trên dùng Laravel migrations để tạo cả bảng nghiệp vụ và bảng hạ tầng. [`database/schema.sql`](database/schema.sql) chứa DDL của 35 bảng nghiệp vụ, dùng để xem hoặc kiểm tra lược đồ trên một database trống riêng. File SQL chỉ tạo cấu trúc và không nạp tài khoản demo. Laravel migrations quản lý thêm các bảng phiên, cache, hàng đợi, đặt lại mật khẩu và lịch sử migration.
+
+Ví dụ import vào database `beautypals_schema_preview` trong MySQL của Compose. Nếu database đó đã tồn tại, chọn tên mới. Giữ `DB_DATABASE=laravel` cho ứng dụng cài bằng migrations.
+
+```powershell
+docker compose cp database/schema.sql db:/tmp/beautypals-schema.sql
+docker compose exec -T db sh -ec 'export MYSQL_PWD=$MYSQL_ROOT_PASSWORD; echo CREATE DATABASE beautypals_schema_preview | mysql -uroot && mysql -uroot beautypals_schema_preview < /tmp/beautypals-schema.sql'
+```
 
 ## Chạy hằng ngày và cập nhật mã nguồn
 
@@ -128,15 +148,18 @@ docker compose exec app php artisan route:list
 docker compose logs --tail=100 app webserver db
 ```
 
-Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không hiển thị, kiểm tra `storage:link`, file trong `storage/app/public` và quyền ghi `storage/bootstrap/cache`. Sau khi sửa cấu hình PHP ini, tạo lại app bằng `docker compose up -d --force-recreate app`.
+Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không hiển thị, kiểm tra liên kết `public/storage`, file trong `storage/app/public` và quyền ghi `storage` cùng `bootstrap/cache`. Sau khi sửa cấu hình PHP ini, tạo lại app bằng `docker compose up -d --force-recreate app`.
 
-### Trạng thái kiểm chứng hiện tại (nhánh `main`, cập nhật 06/12/2026)
-- **PHPUnit:** `302 passed (2095 assertions), 0 failed` (phủ xác thực/RBAC, duyệt Vendor & giấy phép private, INCI/Catalog/UC04, tồn kho theo lô & FEFO, đặt hàng đa nhà bán & hủy đơn, thanh toán HMAC-SHA256, vòng đời đơn & `orders:complete`, trả hàng/hoàn kho/hoàn tiền, thông báo, đối soát tài chính & Audit Log, Catalog Web UI & Sổ địa chỉ).
-- **Laravel Pint:** `216/216` file PHP đạt chuẩn (`./vendor/bin/pint --test` PASS).
-- **CI GitHub Actions (`.github/workflows/ci.yml`):** chạy tự động Pint, `migrate:fresh --seed`, `catalog:check-schema` và PHPUnit trên **MySQL 8.0** + SQLite.
-- **Lược đồ SQL (`database/schema.sql`):** đã đồng bộ với toàn bộ 13 Laravel migrations (35 bảng, kèm `return_refund_confirmations`, `net_payable`, `stock_movements.reason` và các index tối ưu).
-- **Tài liệu nghiệm thu & kiểm thử chính trong `docs/`:**
-  - `docs/UAT_CHECKLIST.md` — 49 kịch bản kiểm thử chấp nhận người dùng (UAT) cho 4 vai trò.
-  - `docs/reconciliation/S5-11_bien_ban_nghiem_thu.md` & `S5-11_bang_tinh_tay.xlsx` — đối soát hoa hồng & settlement sai số 0 ₫.
-  - `docs/SPRINT_5_M3_CONCURRENCY_REPORT.md` & `tests/Load/` — kiểm thử đồng thời chống oversell & idempotency trên MySQL 8.0.
-  - `docs/UC04_ACCEPTANCE.md`, `docs/SPRINT_3_M2_TEST_GUIDE.md`, `docs/SPRINT_5_M2_CATALOG_INVENTORY.md`.
+### Kiểm chứng bàn giao Sprint 6
+
+Ngày 10/12/2026, bản clone từ `8cb85e1` chạy với Docker Compose, PHP 8.4.28, MySQL 8.0.46 và volume mới. Cả 13 migrations, seed demo và `catalog:check-schema` đều chạy thành công. Trang chủ, catalog và cả 10 ảnh sản phẩm mẫu trả HTTP 200. Ba tài khoản Admin, Vendor và Customer đăng nhập được và vào đúng trang theo vai trò.
+
+Import `database/schema.sql` trên một database MySQL trống riêng tạo đủ **35 bảng nghiệp vụ**. Định nghĩa bảng, index và ràng buộc khớp với bản chạy migrations sau khi chuẩn hóa bộ đếm `AUTO_INCREMENT` và cách MySQL hiển thị charset. Metadata của **301 cột** khớp, gồm kiểu dữ liệu, giá trị mặc định, khả năng nhận `NULL`, charset và collation. Laravel tạo thêm **8 bảng hạ tầng** khi chạy migrations.
+
+Lượt chạy lại toàn bộ PHPUnit trên bản clone với SQLite `:memory:` đạt **309 tests, 2.152 assertions**, exit code 0.
+
+### Hồ sơ kiểm thử
+
+- Hồ sơ S5-17 ghi lần chạy ngày 09/12/2026 trên `8cb85e1` đạt **309 tests, 2.152 assertions, 0 failed** với Docker PHP 8.4 và SQLite `:memory:`. Pint ghi nhận 217/217 file đạt. [Phụ lục Sprint 6 của Trang](docs/SPRINT_6_M6_TEST_APPENDIX.md)
+- GitHub Actions kiểm tra Pint, dựng và seed schema trên MySQL 8.0, chạy toàn bộ PHPUnit trên MySQL và chạy một nhóm test lõi trên SQLite. [CI workflow](.github/workflows/ci.yml)
+- Hồ sơ nghiệm thu và kiểm thử liên quan. [Checklist UAT](docs/UAT_CHECKLIST.md) · [Báo cáo UAT](docs/UAT_REPORT.md) · [Đối soát S5-11](docs/reconciliation/S5-11_bien_ban_nghiem_thu.md) · [Kiểm thử đồng thời](docs/SPRINT_5_M3_CONCURRENCY_REPORT.md) · [Kiểm thử UC04](docs/UC04_ACCEPTANCE.md)
