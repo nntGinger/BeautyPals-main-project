@@ -41,29 +41,29 @@
 <p class="muted">Các trường có dấu * là bắt buộc. Giá bán nhập bằng số nguyên VND, không dùng dấu phân cách hàng nghìn.</p>
 <h2>Thông tin sản phẩm</h2>
 <label for="product-name">Tên sản phẩm *</label>
-<input id="product-name" name="name" value="{{ $field('name', $product?->name) }}" maxlength="200" required>
-@error('name')<p class="error">{{ $message }}</p>@enderror
+<input id="product-name" @error('name') aria-invalid="true" aria-describedby="product-name-error" @enderror name="name" value="{{ $field('name', $product?->name) }}" maxlength="200" required>
+@error('name')<p class="error" id="product-name-error">{{ $message }}</p>@enderror
 <div class="product-fields">
     <div>
         <label for="product-category">Danh mục *</label>
-        <select id="product-category" name="category_id" required>
+        <select id="product-category" @error('category_id') aria-invalid="true" aria-describedby="product-category-error" @enderror name="category_id" required>
             <option value="">Chọn danh mục</option>
             @foreach ($categories as $category)<option value="{{ $category->id }}" @selected($field('category_id', $product?->category_id) == $category->id)>{{ $category->name }}</option>@endforeach
         </select>
-        @error('category_id')<p class="error">{{ $message }}</p>@enderror
+        @error('category_id')<p class="error" id="product-category-error">{{ $message }}</p>@enderror
     </div>
     <div>
         <label for="product-brand">Thương hiệu</label>
-        <select id="product-brand" name="brand_id">
+        <select id="product-brand" @error('brand_id') aria-invalid="true" aria-describedby="product-brand-error" @enderror name="brand_id">
             <option value="">Chưa chọn thương hiệu</option>
             @foreach ($brands as $brand)<option value="{{ $brand->id }}" @selected($field('brand_id', $product?->brand_id) == $brand->id)>{{ $brand->name }}</option>@endforeach
         </select>
-        @error('brand_id')<p class="error">{{ $message }}</p>@enderror
+        @error('brand_id')<p class="error" id="product-brand-error">{{ $message }}</p>@enderror
     </div>
 </div>
 <label for="product-description">Mô tả</label>
-<textarea id="product-description" name="description" maxlength="10000">{{ $field('description', $product?->description) }}</textarea>
-@error('description')<p class="error">{{ $message }}</p>@enderror
+<textarea id="product-description" @error('description') aria-invalid="true" aria-describedby="product-description-error" @enderror name="description" maxlength="10000">{{ $field('description', $product?->description) }}</textarea>
+@error('description')<p class="error" id="product-description-error">{{ $message }}</p>@enderror
 <h2>Ảnh sản phẩm</h2>
 <p class="muted">Chọn ảnh JPEG, PNG hoặc WebP, tối đa 5 MiB mỗi ảnh và 8 ảnh mỗi sản phẩm. Ảnh đầu tiên là ảnh chính.</p>
 @if ($product && $product->images->isNotEmpty())

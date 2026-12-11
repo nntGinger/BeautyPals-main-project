@@ -2,6 +2,16 @@
 
 @section('title', 'Thanh toán trực tuyến (Mô phỏng) — BeautyPals')
 
+@push('styles')
+    <style>
+        .payment-gateway-link {
+            margin-left: .35rem;
+            text-decoration: underline;
+            text-underline-offset: .15em;
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="card card--wide">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
@@ -46,7 +56,7 @@
                                             <code>{{ $payment->txn_ref }}</code>
                                             ({{ strtoupper($payment->method) }} — <strong>{{ $payment->status }}</strong>)
                                             @if ($payment->method !== 'cod')
-                                                <a href="{{ route('customer.payments.gateway', $payment) }}" style="margin-left:0.35rem;">Mở cổng</a>
+                                                <a class="payment-gateway-link" href="{{ route('customer.payments.gateway', $payment) }}">Mở cổng</a>
                                             @endif
                                         </div>
                                     @empty
@@ -63,11 +73,14 @@
                                     @else
                                         <form method="POST" action="{{ route('customer.payments.initiate', $order) }}" style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
                                             @csrf
-                                            <select name="method" style="padding:0.4rem 0.6rem;border:1px solid var(--line);border-radius:8px;">
-                                                @foreach ($gatewayMethods as $method)
-                                                    <option value="{{ $method }}" @selected($order->payment_method === $method)>{{ strtoupper($method) }}</option>
-                                                @endforeach
-                                            </select>
+                                            <div>
+                                                <label for="payment-method-{{ $order->id }}" style="margin:0 0 .25rem;">Phương thức thanh toán cho đơn {{ $order->order_code }}</label>
+                                                <select id="payment-method-{{ $order->id }}" name="method" style="padding:0.4rem 0.6rem;border:1px solid var(--line);border-radius:8px;">
+                                                    @foreach ($gatewayMethods as $method)
+                                                        <option value="{{ $method }}" @selected($order->payment_method === $method)>{{ strtoupper($method) }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
                                             <button type="submit" style="padding:0.45rem 0.85rem;font-size:0.88rem;">Tạo phiên / Mở cổng</button>
                                         </form>
                                     @endif

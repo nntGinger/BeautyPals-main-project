@@ -28,13 +28,13 @@
             @csrf
             <div>
                 <label for="period_start">Từ ngày (Period Start)</label>
-                <input id="period_start" type="date" name="period_start" value="{{ old('period_start', now()->startOfMonth()->toDateString()) }}" required>
-                @error('period_start') <p class="error">{{ $message }}</p> @enderror
+                <input id="period_start" @error('period_start') aria-invalid="true" aria-describedby="period_start-error" @enderror type="date" name="period_start" value="{{ old('period_start', now()->startOfMonth()->toDateString()) }}" required>
+                @error('period_start') <p class="error" id="period_start-error">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="period_end">Đến ngày (Period End)</label>
-                <input id="period_end" type="date" name="period_end" value="{{ old('period_end', now()->toDateString()) }}" required>
-                @error('period_end') <p class="error">{{ $message }}</p> @enderror
+                <input id="period_end" @error('period_end') aria-invalid="true" aria-describedby="period_end-error" @enderror type="date" name="period_end" value="{{ old('period_end', now()->toDateString()) }}" required>
+                @error('period_end') <p class="error" id="period_end-error">{{ $message }}</p> @enderror
             </div>
             <button type="submit">Chốt kỳ đối soát</button>
         </form>
@@ -55,7 +55,7 @@
             <a href="{{ route('admin.settlements.index') }}">Đặt lại</a>
         </form>
 
-        <div class="operations-table-wrap">
+        <div class="operations-table-wrap" data-scroll-region role="region" aria-label="Bảng đối soát Admin">
             <table class="operations-table">
                 <thead>
                     <tr>

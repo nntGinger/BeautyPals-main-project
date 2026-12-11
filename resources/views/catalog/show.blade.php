@@ -7,6 +7,7 @@
     .bp-pdp {
         display: grid;
         gap: 1.5rem;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .bp-pdp__hero {
@@ -64,7 +65,7 @@
 
     .bp-pdp__thumb-btn.is-active,
     .bp-pdp__thumb-btn:hover {
-        border-color: var(--accent);
+        border-color: var(--accent-dark);
     }
 
     .bp-pdp__thumbs img {
@@ -100,6 +101,8 @@
     .bp-pdp__sku {
         border: 1px solid var(--line);
         border-radius: 14px;
+        min-width: 0;
+        overflow-wrap: anywhere;
         padding: 1rem 1.15rem;
         display: flex;
         justify-content: space-between;
@@ -121,6 +124,8 @@
         gap: 0.6rem;
         flex-wrap: wrap;
     }
+
+    .bp-pdp__cart-form label { margin: 0; }
 
     .bp-pdp__cart-form input[type="number"] {
         width: 78px;
@@ -150,7 +155,7 @@
 
     @@media (max-width: 760px) {
         .bp-pdp__hero {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 </style>
@@ -186,6 +191,7 @@
                             type="button"
                             class="bp-pdp__thumb-btn {{ $index === 0 ? 'is-active' : '' }}"
                             data-bp-gallery-src="{{ $imgUrl }}"
+                            aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
                             aria-label="Xem ảnh {{ $index + 1 }} của {{ $product->name }}"
                         >
                             <img src="{{ $imgUrl }}" alt="{{ $product->name }}">
@@ -259,7 +265,7 @@
                                         <form method="POST" action="{{ route('customer.cart.store') }}" class="bp-pdp__cart-form">
                                             @csrf
                                             <input type="hidden" name="sku_id" value="{{ $sku->id }}">
-                                            <label for="qty-sku-{{ $sku->id }}" hidden>Số lượng</label>
+                                            <label for="qty-sku-{{ $sku->id }}">Số lượng</label>
                                             <input
                                                 id="qty-sku-{{ $sku->id }}"
                                                 type="number"
@@ -293,7 +299,7 @@
         @if ($product->ingredients->isEmpty())
             <p class="muted" style="margin-bottom: 0;">Sản phẩm chưa cập nhật danh sách thành phần chi tiết.</p>
         @else
-            <div class="bp-pdp__table-wrap">
+            <div class="bp-pdp__table-wrap" data-scroll-region role="region" aria-label="Bảng thành phần sản phẩm">
                 <table class="bp-pdp__table">
                     <thead>
                         <tr>
@@ -357,8 +363,11 @@ document.addEventListener('DOMContentLoaded', function () {
     thumbBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
             mainImg.src = btn.getAttribute('data-bp-gallery-src');
-            thumbBtns.forEach(function (b) { b.classList.remove('is-active'); });
-            btn.classList.add('is-active');
+            thumbBtns.forEach(function (thumbnail) {
+                const active = thumbnail === btn;
+                thumbnail.classList.toggle('is-active', active);
+                thumbnail.setAttribute('aria-pressed', String(active));
+            });
         });
     });
 });

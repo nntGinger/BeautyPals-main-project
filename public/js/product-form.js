@@ -21,12 +21,16 @@
         if (rows.querySelectorAll('[data-sku-row]').length >= 20) return;
         rows.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', String(nextIndex++)));
         refresh();
+        rows.lastElementChild.querySelector('input:not([type=hidden])').focus();
     });
     rows.addEventListener('click', event => {
         const remove = event.target.closest('[data-remove-sku]');
         if (!remove || rows.querySelectorAll('[data-sku-row]').length <= 1) return;
-        remove.closest('[data-sku-row]').remove();
+        const row = remove.closest('[data-sku-row]');
+        const adjacent = row.nextElementSibling || row.previousElementSibling;
+        row.remove();
         refresh();
+        adjacent.querySelector('input:not([type=hidden])').focus();
     });
     refresh();
 

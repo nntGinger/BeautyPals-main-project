@@ -13,7 +13,7 @@
 @endif
 
 @if ($errors->any() && ! \Illuminate\Support\Facades\View::hasSection('suppress_global_errors'))
-    <div class="flash-error" role="alert">
+    <div id="validation-errors" class="flash-error" role="alert" tabindex="-1" data-validation-summary>
         <ul style="margin:0;padding-left:1.2rem;">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>

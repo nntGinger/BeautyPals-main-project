@@ -1,0 +1,838 @@
+{
+  "route": "/customer/payments/simulator",
+  "wcag": "1.4.1",
+  "before": {
+    "browser": "158.0.8127.108",
+    "axe": "4.14.1",
+    "rows": [
+      {
+        "width": 375,
+        "body": 375,
+        "axe": {
+          "violations": []
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      },
+      {
+        "width": 768,
+        "body": 768,
+        "axe": {
+          "violations": [
+            {
+              "id": "link-in-text-block",
+              "nodes": [
+                {
+                  "target": [
+                    "tr:nth-child(3) > td:nth-child(5) > div > a"
+                  ],
+                  "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.62:1 with the surrounding text. (Minimum contrast is 3:1, link text: #a34452, surrounding text: #2b211c)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                },
+                {
+                  "target": [
+                    "tr:nth-child(4) > td:nth-child(5) > div > a"
+                  ],
+                  "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.62:1 with the surrounding text. (Minimum contrast is 3:1, link text: #a34452, surrounding text: #2b211c)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                }
+              ]
+            }
+          ]
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "body": 1280,
+        "axe": {
+          "violations": [
+            {
+              "id": "link-in-text-block",
+              "nodes": [
+                {
+                  "target": [
+                    "tr:nth-child(3) > td:nth-child(5) > div > a"
+                  ],
+                  "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.62:1 with the surrounding text. (Minimum contrast is 3:1, link text: #a34452, surrounding text: #2b211c)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                },
+                {
+                  "target": [
+                    "tr:nth-child(4) > td:nth-child(5) > div > a"
+                  ],
+                  "summary": "Fix any of the following:\n  The link has insufficient color contrast of 2.62:1 with the surrounding text. (Minimum contrast is 3:1, link text: #a34452, surrounding text: #2b211c)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+                }
+              ]
+            }
+          ]
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "body": 320,
+        "axe": {
+          "violations": []
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "none",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "after": {
+    "browser": "158.0.8127.108",
+    "axe": "4.14.1",
+    "rows": [
+      {
+        "width": 375,
+        "body": 375,
+        "axe": {
+          "violations": []
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      },
+      {
+        "width": 768,
+        "body": 768,
+        "axe": {
+          "violations": []
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "body": 1280,
+        "axe": {
+          "violations": []
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "body": 320,
+        "axe": {
+          "violations": []
+        },
+        "links": [
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/3/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/3/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          },
+          {
+            "default": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "hover": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": true,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            },
+            "focus": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": true,
+              "outline": "solid 3px rgb(163, 68, 82)"
+            },
+            "gateway": "/customer/payments/2/gateway",
+            "returned": {
+              "name": "Mở cổng",
+              "href": "/customer/payments/2/gateway",
+              "color": "rgb(163, 68, 82)",
+              "bodyText": "rgb(43, 33, 28)",
+              "decoration": "underline",
+              "hover": false,
+              "focus": false,
+              "outline": "none 3px rgb(163, 68, 82)"
+            }
+          }
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "nvda": {
+    "nvda": "2026.3.2",
+    "browser": "158.0.8127.108",
+    "checks": [
+      {
+        "href": "/customer/payments/3/gateway",
+        "focused": true,
+        "lines": [
+          "Speaking [LangChangeCommand ('en_US'), 'main landmark', 'table', 'with 6 rows and 6 columns', 'row 4', 'Giao dịch (Payments)', 'column 5', 'Vietnamese (not supported)', LangChangeCommand ('vi'), 'Mở cổng', LangChangeCommand ('en_US'), 'link']",
+          "Speaking [LangChangeCommand ('en_US'), 'row 4', 'Giao dịch (Payments)', 'column 5', LangChangeCommand ('vi'), 'Mở cổng', LangChangeCommand ('en_US'), 'link']"
+        ],
+        "observed": true
+      },
+      {
+        "href": "/customer/payments/2/gateway",
+        "focused": true,
+        "lines": [
+          "Speaking [LangChangeCommand ('en_US'), 'row 5', LangChangeCommand ('vi'), 'Mở cổng', LangChangeCommand ('en_US'), 'link']",
+          "Speaking [LangChangeCommand ('en_US'), 'row 5', 'Giao dịch (Payments)', 'column 5', LangChangeCommand ('vi'), 'Mở cổng', LangChangeCommand ('en_US'), 'link']"
+        ],
+        "observed": true
+      }
+    ]
+  }
+}

@@ -39,6 +39,7 @@ document.querySelectorAll('[data-return-form]').forEach((form) => {
             error.textContent = 'Kết nối bị gián đoạn. Vui lòng thử lại.';
         } finally {
             button.disabled = false;
+            if (error.textContent) error.focus();
         }
     });
 });

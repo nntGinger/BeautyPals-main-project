@@ -128,7 +128,7 @@
 
     .bp-product-card__stock--in {
         background: #e6f4ec;
-        color: var(--ok);
+        color: #28754f;
     }
 
     .bp-product-card__stock--out {
@@ -288,7 +288,7 @@
 
             <div>
                 <label class="bp-catalog__check">
-                    <input type="checkbox" name="in_stock" value="1" @checked(! empty($filters['in_stock']))>
+                    <input id="catalog-in-stock" type="checkbox" name="in_stock" value="1" @checked(! empty($filters['in_stock']))>
                     <span>Chỉ sản phẩm còn hàng</span>
                 </label>
             </div>

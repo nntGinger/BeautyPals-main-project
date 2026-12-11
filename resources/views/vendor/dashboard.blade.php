@@ -93,8 +93,8 @@
 
         .vendor-dashboard .kpi-box--primary {
             color: #fff;
-            background: linear-gradient(135deg, #ad5576, #743850);
-            border-color: #ad5576;
+            background: linear-gradient(135deg, #a14b6a, #743850);
+            border-color: #a14b6a;
         }
 
         .vendor-dashboard .kpi-box__label {

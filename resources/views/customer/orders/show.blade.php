@@ -34,7 +34,7 @@
     }
 
     .bp-detail__subtitle {
-        color: #826e78;
+        color: #7c6772;
         font-size: 14px;
         line-height: 1.6;
     }
@@ -86,7 +86,7 @@
     }
 
     .bp-detail__label {
-        color: #907d85;
+        color: #78666e;
         font-size: 13px;
         margin-bottom: 4px;
     }
@@ -115,7 +115,7 @@
     }
 
     .bp-detail__vendor-code {
-        color: #907d85;
+        color: #78666e;
         font-size: 13px;
         margin-top: 5px;
     }
@@ -141,7 +141,7 @@
     }
 
     .bp-detail__item-meta {
-        color: #907d85;
+        color: #78666e;
         font-size: 13px;
         line-height: 1.7;
     }
@@ -196,7 +196,7 @@
     }
 
     .bp-detail__event-time {
-        color: #907d85;
+        color: #78666e;
         font-size: 12px;
         margin-top: 5px;
     }
@@ -500,13 +500,13 @@
                         @csrf
                         @foreach ($vendorOrder->items as $item)
                             <label>{{ $item->product_name }} · {{ $item->sku_code }}
-                                <input type="number" min="0" max="{{ $item->qty }}" value="0" required data-order-item="{{ $item->id }}">
+                                <input id="return-qty-{{ $item->id }}" type="number" min="0" max="{{ $item->qty }}" value="0" required data-order-item="{{ $item->id }}">
                             </label>
                         @endforeach
-                        <label>Lý do trả hàng
-                            <input name="reason" required maxlength="500">
+                        <label for="return-reason-{{ $vendorOrder->id }}">Lý do trả hàng *
+                            <input id="return-reason-{{ $vendorOrder->id }}" name="reason" required maxlength="500">
                         </label>
-                        <p class="error" role="alert" data-return-error></p>
+                        <p class="error" role="alert" tabindex="-1" data-return-error></p>
                         <button>Gửi yêu cầu</button>
                     </form>
                 </details>

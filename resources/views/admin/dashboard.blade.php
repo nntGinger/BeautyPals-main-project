@@ -36,7 +36,7 @@
             background: linear-gradient(
                 125deg,
                 var(--accent-dark),
-                var(--accent)
+                var(--accent-action)
             );
             color: #fff;
         }
@@ -48,7 +48,7 @@
             bottom: -125px;
             width: 280px;
             height: 280px;
-            border: 1px solid rgba(255, 255, 255, .25);
+            border: 1px solid rgba(255, 255, 255, .05);
             border-radius: 50%;
             pointer-events: none;
         }
@@ -63,7 +63,6 @@
             display: block;
             margin-bottom: .6rem;
             color: #fff;
-            opacity: .85;
             font-size: .76rem;
             font-weight: 700;
             letter-spacing: .1em;
@@ -81,7 +80,6 @@
             max-width: 610px;
             margin: 0;
             color: #fff;
-            opacity: .94;
             line-height: 1.7;
         }
 
@@ -112,8 +110,12 @@
             border-color: var(--card);
         }
 
+        .bp-admin-dashboard .admin-hero__link:focus-visible {
+            outline-color: #fff;
+        }
+
         .bp-admin-dashboard .admin-hero__link:hover {
-            background: rgba(255, 255, 255, .2);
+            background: rgba(43, 33, 28, .16);
             color: #fff;
             text-decoration: none;
         }
@@ -182,7 +184,7 @@
         .bp-admin-dashboard .kpi-box--primary {
             background: linear-gradient(
                 135deg,
-                var(--accent),
+                var(--accent-action),
                 var(--accent-dark)
             );
             border-color: var(--accent);
@@ -223,7 +225,7 @@
         }
 
         .bp-admin-dashboard .kpi-box--primary .kpi-box__symbol {
-            background: rgba(255, 255, 255, .18);
+            background: rgba(255, 255, 255, .05);
             color: #fff;
         }
 

@@ -357,27 +357,33 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
                     <div>
                         <label for="co-receiver" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Người nhận *</label>
-                        <input id="co-receiver" type="text" name="receiver" value="{{ old('receiver', auth()->user()->name) }}" maxlength="120" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <input id="co-receiver" @error('receiver') aria-invalid="true" aria-describedby="co-receiver-error" @enderror type="text" name="receiver" value="{{ old('receiver', auth()->user()->name) }}" maxlength="120" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        @error('receiver') <p class="error" id="co-receiver-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="co-phone" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Số điện thoại *</label>
-                        <input id="co-phone" type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" maxlength="20" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <input id="co-phone" @error('phone') aria-invalid="true" aria-describedby="co-phone-error" @enderror type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" maxlength="20" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        @error('phone') <p class="error" id="co-phone-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="co-line" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Số nhà, tên đường *</label>
-                        <input id="co-line" type="text" name="line" value="{{ old('line') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <input id="co-line" @error('line') aria-invalid="true" aria-describedby="co-line-error" @enderror type="text" name="line" value="{{ old('line') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        @error('line') <p class="error" id="co-line-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="co-ward" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Phường / Xã *</label>
-                        <input id="co-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Bến Nghé" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <input id="co-ward" @error('ward') aria-invalid="true" aria-describedby="co-ward-error" @enderror type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Bến Nghé" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        @error('ward') <p class="error" id="co-ward-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="co-district" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Quận / Huyện *</label>
-                        <input id="co-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <input id="co-district" @error('district') aria-invalid="true" aria-describedby="co-district-error" @enderror type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        @error('district') <p class="error" id="co-district-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="co-city" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Tỉnh / Thành phố *</label>
-                        <input id="co-city" type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <input id="co-city" @error('city') aria-invalid="true" aria-describedby="co-city-error" @enderror type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        @error('city') <p class="error" id="co-city-error">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -409,7 +415,7 @@
 
                     <section class="card bp-checkout__card">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
-                            <h2 style="margin: 0;">01. Địa chỉ nhận hàng</h2>
+                            <h2 id="checkout-address-heading" style="margin: 0;">01. Địa chỉ nhận hàng</h2>
                             <a href="{{ route('customer.addresses.index') }}" style="font-size: 13px; font-weight: 600;">
                                 + Quản lý địa chỉ
                             </a>
@@ -427,16 +433,19 @@
 
                         <fieldset
                             class="bp-checkout__addresses"
-                            aria-label="Chọn địa chỉ nhận hàng"
+                            aria-labelledby="checkout-address-heading"
+                            @error('address_id') aria-describedby="address-error" @enderror
                         >
 
                             @foreach ($addresses as $address)
 
-                                <label class="bp-checkout__address">
+                                <label class="bp-checkout__address" for="checkout-address-{{ $address->id }}">
 
                                     <input
+                                        id="checkout-address-{{ $address->id }}"
                                         type="radio"
                                         name="address_id"
+                                        @error('address_id') aria-invalid="true" aria-describedby="address-error" @enderror
                                         value="{{ $address->id }}"
                                         @checked(
                                             (string) old('address_id', $addresses->first()->id)

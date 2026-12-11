@@ -10,7 +10,7 @@
 @include('partials.flash')
 
 @php
-    $statusColor = ['pending'=>'#b78a00','approved'=>'var(--ok)','rejected'=>'var(--danger)','suspended'=>'#555'];
+    $statusColor = ['pending'=>'#8b6600','approved'=>'var(--ok)','rejected'=>'var(--danger)','suspended'=>'#555'];
 @endphp
 
 <div class="card" style="margin-bottom:1.2rem;">
@@ -71,9 +71,9 @@
                 <label for="reason_{{ $action }}" style="margin-top:0;">
                     Lý do <span style="color:var(--danger);">*</span>
                 </label>
-                <input id="reason_{{ $action }}" type="text" name="reason"
+                <input id="reason_{{ $action }}" @error('reason') aria-invalid="true" aria-describedby="reason_{{ $action }}-error" @enderror type="text" name="reason"
                        placeholder="Nhập lý do..." required>
-                @error('reason') <p class="error">{{ $message }}</p> @enderror
+                @error('reason') <p class="error" id="reason_{{ $action }}-error">{{ $message }}</p> @enderror
             </div>
             @endif
             <button type="submit" style="background:{{ $cfg['color'] }};white-space:nowrap;">

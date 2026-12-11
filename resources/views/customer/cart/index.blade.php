@@ -442,7 +442,7 @@
 
                                 <button type="submit"
                                         class="bp-cart__remove"
-                                        aria-label="Xóa {{ $item['product_name'] }} khỏi giỏ hàng">
+                                        aria-label="Xóa sản phẩm {{ $item['product_name'] }} khỏi giỏ hàng">
                                     Xóa sản phẩm
                                 </button>
                             </form>
