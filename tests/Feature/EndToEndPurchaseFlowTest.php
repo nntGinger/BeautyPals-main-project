@@ -182,7 +182,7 @@ class EndToEndPurchaseFlowTest extends TestCase
         $this->get(route('catalog.show', $product->slug))
             ->assertOk()
             ->assertSee('Rất mịn da và đóng gói cẩn thận!')
-            ->assertSee('5.0 / 5');
+            ->assertSee('5,0 / 5 sao');
 
         // 8. Customer places Order #2 with voucher E2ECANCEL, then cancels -> stock & voucher restored
         $this->actingAs($customer)
