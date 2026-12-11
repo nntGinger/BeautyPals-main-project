@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +36,16 @@ class Product extends Model
     public function vendor(): BelongsTo
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->where('products.status', 'approved')
+            ->whereHas('vendor', fn (Builder $vendor) => $vendor
+                ->where('status', 'approved')
+                ->whereHas('owner', fn (Builder $owner) => $owner->where('status', 'active')))
+            ->whereHas('skus', fn (Builder $skus) => $skus->where('is_active', true));
     }
 
     public function brand(): BelongsTo

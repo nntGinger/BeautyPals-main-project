@@ -43,8 +43,10 @@ class OrderController extends Controller
         Gate::authorize('view', $order);
 
         $order->load([
+            'vendorOrders' => fn (HasMany $query) => $query->chaperone('order'),
             'vendorOrders.vendor',
-            'vendorOrders.items',
+            'vendorOrders.items' => fn (HasMany $query) => $query->chaperone('vendorOrder'),
+            'vendorOrders.items.review',
             'vendorOrders.statusHistories' => function (
                 HasMany $query
             ): void {

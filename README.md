@@ -154,12 +154,14 @@ Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không 
 
 Ngày 10/12/2026, bản clone từ `8cb85e1` chạy với Docker Compose, PHP 8.4.28, MySQL 8.0.46 và volume mới. Cả 13 migrations, seed demo và `catalog:check-schema` đều chạy thành công. Trang chủ, catalog và cả 10 ảnh sản phẩm mẫu trả HTTP 200. Ba tài khoản Admin, Vendor và Customer đăng nhập được và vào đúng trang theo vai trò.
 
-Import `database/schema.sql` trên một database MySQL trống riêng tạo đủ **35 bảng nghiệp vụ**. Định nghĩa bảng, index và ràng buộc khớp với bản chạy migrations sau khi chuẩn hóa bộ đếm `AUTO_INCREMENT` và cách MySQL hiển thị charset. Metadata của **301 cột** khớp, gồm kiểu dữ liệu, giá trị mặc định, khả năng nhận `NULL`, charset và collation. Laravel tạo thêm **8 bảng hạ tầng** khi chạy migrations.
+Import `database/schema.sql` trên một database MySQL trống riêng tạo đủ **35 bảng nghiệp vụ**. Định nghĩa bảng, index và ràng buộc khớp với bản chạy migrations sau khi chuẩn hóa bộ đếm `AUTO_INCREMENT` và cách MySQL hiển thị charset. Các mục đối chiếu gồm bảng `return_refund_confirmations`, các cột `settlements.net_payable` và `stock_movements.reason`, cùng bốn index từ S5-04. Metadata của **301 cột** khớp, gồm kiểu dữ liệu, giá trị mặc định, khả năng nhận `NULL`, charset và collation. Laravel tạo thêm **8 bảng hạ tầng** khi chạy migrations.
 
 Lượt chạy lại toàn bộ PHPUnit trên bản clone với SQLite `:memory:` đạt **309 tests, 2.152 assertions**, exit code 0.
 
 ### Hồ sơ kiểm thử
 
-- Hồ sơ S5-17 ghi lần chạy ngày 09/12/2026 trên `8cb85e1` đạt **309 tests, 2.152 assertions, 0 failed** với Docker PHP 8.4 và SQLite `:memory:`. Pint ghi nhận 217/217 file đạt. [Phụ lục Sprint 6 của Trang](docs/SPRINT_6_M6_TEST_APPENDIX.md)
+- Hồ sơ S5-17 ghi lần chạy ngày 09/12/2026 trên `8cb85e1` đạt **309 tests, 2.152 assertions, 0 failed** với Docker PHP 8.4 và SQLite `:memory:`. Pint ghi nhận 217/217 file đạt. [Hồ sơ S5-17](docs/SPRINT_5_M6_TEST_BUG_AI_LOG.md) · [Phụ lục Sprint 6 của Trang](docs/SPRINT_6_M6_TEST_APPENDIX.md)
 - GitHub Actions kiểm tra Pint, dựng và seed schema trên MySQL 8.0, chạy toàn bộ PHPUnit trên MySQL và chạy một nhóm test lõi trên SQLite. [CI workflow](.github/workflows/ci.yml)
-- Hồ sơ nghiệm thu và kiểm thử liên quan. [Checklist UAT](docs/UAT_CHECKLIST.md) · [Báo cáo UAT](docs/UAT_REPORT.md) · [Đối soát S5-11](docs/reconciliation/S5-11_bien_ban_nghiem_thu.md) · [Kiểm thử đồng thời](docs/SPRINT_5_M3_CONCURRENCY_REPORT.md) · [Kiểm thử UC04](docs/UC04_ACCEPTANCE.md)
+- Hồ sơ của 49 kịch bản UAT. [Checklist UAT](docs/UAT_CHECKLIST.md) · [Báo cáo UAT và Defect Log](docs/UAT_REPORT.md)
+- Bằng chứng kiểm thử chuyên đề. [Đối soát S5-11](docs/reconciliation/S5-11_bien_ban_nghiem_thu.md) · [Bảng đối soát tính tay](docs/reconciliation/S5-11_bang_tinh_tay.xlsx) · [Kiểm thử đồng thời](docs/SPRINT_5_M3_CONCURRENCY_REPORT.md) · [Kiểm thử UC04](docs/UC04_ACCEPTANCE.md) · [Catalog và tồn kho S5](docs/SPRINT_5_M2_CATALOG_INVENTORY.md)
+- Nhật ký lỗi và sử dụng AI theo sprint. [Bug Log S3](docs/SPRINT_3_M6_BUG_LOG.md) · [AI Development Log S3](docs/SPRINT_3_M6_AI_DEVELOPMENT_LOG.md) · [Bug Log S5](docs/SPRINT_5_M3_BUG_LOG.md)

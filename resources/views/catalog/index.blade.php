@@ -167,6 +167,7 @@
     }
 
     .bp-product-card__footer {
+        flex-wrap: wrap;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -344,6 +345,9 @@
                             <a class="btn btn-ghost" style="padding: 0.4rem 0.75rem; font-size: 0.85rem;" href="{{ route('catalog.show', $item->slug) }}">
                                 Chi tiết
                             </a>
+                            @if (auth()->user()?->isCustomer())
+                                <x-wishlist-button :product-id="$item->id" :product-name="$item->name" :saved="$savedIds->has($item->id)" />
+                            @endif
                         </div>
                     </div>
                 </article>
