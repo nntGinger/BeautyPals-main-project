@@ -269,6 +269,269 @@ class ProductSeeder extends Seeder
         $this->createSkus($p9, [
             ['code' => 'ANM-VITC-PENDING', 'name' => 'Lọ 30ml', 'price' => 420000, 'size' => '30ml'],
         ]);
+
+        // 10. Paula's Choice 2% BHA Liquid Exfoliant (Vendor 1)
+        $brandPaulasChoice = Brand::where('name', "Paula's Choice")->first();
+
+        $p10 = Product::query()->firstOrCreate(
+            ['slug' => 'dung-dich-paulas-choice-skin-perfecting-2-bha-liquid'],
+            [
+                'vendor_id' => $vendor1->id,
+                'brand_id' => $brandPaulasChoice?->id,
+                'category_id' => $catToner->id,
+                'name' => "Dung Dịch Tẩy Tế Bào Chết Paula's Choice Skin Perfecting 2% BHA Liquid Exfoliant",
+                'description' => 'Công thức chứa 2% Salicylic Acid (BHA) kết hợp chiết xuất trà xanh giúp làm sạch sâu lỗ chân lông, giảm mụn đầu đen, điều tiết dầu thừa và cải thiện bề mặt da mịn màng.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p10, ['Da dầu', 'Da mụn', 'Da hỗn hợp']);
+        $this->attachIngredients($p10, [
+            ['inci' => 'Salicylic Acid', 'pos' => 1, 'conc' => 2.00],
+            ['inci' => 'Camellia Sinensis Leaf Extract', 'pos' => 2, 'conc' => 1.00],
+            ['inci' => 'Glycerin', 'pos' => 3, 'conc' => 3.00],
+        ]);
+        $this->createImages($p10, [
+            ['path' => 'products/paulas_choice_bha_1.webp', 'sort' => 1],
+        ]);
+        $this->createSkus($p10, [
+            ['code' => 'PC-BHA-30ML', 'name' => 'Chai 30ml (Mini)', 'price' => 339000, 'size' => '30ml'],
+            ['code' => 'PC-BHA-118ML', 'name' => 'Chai 118ml (Fullsize)', 'price' => 899000, 'size' => '118ml'],
+        ]);
+
+        // 11. La Roche-Posay Toleriane Micellar Water Ultra (Vendor 1)
+        $catMakeupRemover = Category::where('slug', 'tay-trang')->first();
+
+        $p11 = Product::query()->firstOrCreate(
+            ['slug' => 'nuoc-tay-trang-la-roche-posay-toleriane-micellar-water-ultra'],
+            [
+                'vendor_id' => $vendor1->id,
+                'brand_id' => $brandLRP?->id,
+                'category_id' => $catMakeupRemover->id,
+                'name' => 'Nước Tẩy Trang La Roche-Posay Toleriane Micellar Water Ultra Làm Dịu Da Nhạy Cảm',
+                'description' => 'Công nghệ Glyco Micellar làm sạch tới 99% lớp trang điểm, bụi mịn PM2.5 và bã nhờn mà không cần rửa lại với nước, không cồn, dịu nhẹ cho cả vùng mắt và môi.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p11, ['Da nhạy cảm', 'Da thường', 'Da khô']);
+        $this->attachIngredients($p11, [
+            ['inci' => 'Aqua', 'pos' => 1, 'conc' => 85.00],
+            ['inci' => 'Glycerin', 'pos' => 2, 'conc' => 5.00],
+            ['inci' => 'Allantoin', 'pos' => 3, 'conc' => 0.50],
+        ]);
+        $this->createImages($p11, [
+            ['path' => 'products/lrp_micellar_water_1.webp', 'sort' => 1],
+        ]);
+        $this->createSkus($p11, [
+            ['code' => 'LRP-MIC-200ML', 'name' => 'Chai 200ml', 'price' => 345000, 'size' => '200ml'],
+            ['code' => 'LRP-MIC-400ML', 'name' => 'Chai lớn 400ml', 'price' => 465000, 'size' => '400ml'],
+        ]);
+
+        // 12. CeraVe Moisturising Lotion (Vendor 1)
+        $catBodyLotion = Category::where('slug', 'sua-tam-duong-the')->first();
+
+        $p12 = Product::query()->firstOrCreate(
+            ['slug' => 'sua-duong-the-cerave-moisturising-lotion-cho-da-kho'],
+            [
+                'vendor_id' => $vendor1->id,
+                'brand_id' => $brandCeraVe?->id,
+                'category_id' => $catBodyLotion->id,
+                'name' => 'Sữa Dưỡng Thể & Mặt CeraVe Moisturising Lotion Phục Hồi Da Khô',
+                'description' => 'Công nghệ MVE phóng thích dưỡng chất liên tục 24 giờ cùng 3 loại Ceramide thiết yếu và Hyaluronic Acid giúp cấp ẩm sâu, phục hồi màng ẩm tự nhiên mà không gây bết dính.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p12, ['Da khô', 'Da nhạy cảm', 'Da thường']);
+        $this->attachIngredients($p12, [
+            ['inci' => 'Ceramide NP', 'pos' => 1, 'conc' => 2.00],
+            ['inci' => 'Sodium Hyaluronate', 'pos' => 2, 'conc' => 1.50],
+            ['inci' => 'Glycerin', 'pos' => 3, 'conc' => 6.00],
+        ]);
+        $this->createImages($p12, [
+            ['path' => 'products/cerave_moisturising_lotion_1.jpg', 'sort' => 1],
+        ]);
+        $this->createSkus($p12, [
+            ['code' => 'CRV-LOT-236ML', 'name' => 'Chai 236ml', 'price' => 320000, 'size' => '236ml'],
+            ['code' => 'CRV-LOT-473ML', 'name' => 'Chai vòi 473ml', 'price' => 495000, 'size' => '473ml'],
+        ]);
+
+        // 13. Innisfree No-Sebum Mineral Powder (Vendor 1)
+        $catFoundation = Category::where('slug', 'phan-nen-cushion')->first();
+
+        $p13 = Product::query()->firstOrCreate(
+            ['slug' => 'phan-phu-kiem-dau-innisfree-no-sebum-mineral-powder'],
+            [
+                'vendor_id' => $vendor1->id,
+                'brand_id' => $brandInnisfree?->id,
+                'category_id' => $catFoundation->id,
+                'name' => 'Phấn Phủ Kiềm Dầu Dạng Bột Innisfree No-Sebum Mineral Powder 5g',
+                'description' => 'Hạt phấn khoáng tự nhiên Jeju siêu mịn giúp hấp thụ bã nhờn dư thừa tức thì, cố định lớp nền mịn lì khô thoáng suốt nhiều giờ mà không gây bí da.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p13, ['Da dầu', 'Da hỗn hợp', 'Da thường']);
+        $this->attachIngredients($p13, [
+            ['inci' => 'Camellia Sinensis Leaf Extract', 'pos' => 1, 'conc' => 2.00],
+            ['inci' => 'Dimethicone', 'pos' => 2, 'conc' => 3.00],
+        ]);
+        $this->createImages($p13, [
+            ['path' => 'products/innisfree_nosebum_powder_1.jpg', 'sort' => 1],
+        ]);
+        $this->createSkus($p13, [
+            ['code' => 'INN-NSP-5G', 'name' => 'Hộp 5g (Trong suốt)', 'price' => 165000, 'size' => '5g'],
+        ]);
+
+        // 14. La Roche-Posay Cicaplast Baume B5+ (Vendor 1)
+        $p14 = Product::query()->firstOrCreate(
+            ['slug' => 'kem-duong-phuc-hoi-la-roche-posay-cicaplast-baume-b5-plus'],
+            [
+                'vendor_id' => $vendor1->id,
+                'brand_id' => $brandLRP?->id,
+                'category_id' => $catMoisturizer->id,
+                'name' => 'Kem Dưỡng Phục Hồi Làm Dịu Da La Roche-Posay Cicaplast Baume B5+',
+                'description' => 'Phiên bản nâng cấp B5+ chứa 5% Panthenol, chiết xuất rau má Madecassoside và phức hợp lợi khuẩn Tribioma giúp làm dịu nhanh da kích ứng, phục hồi da sau mụn và treatment.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p14, ['Da nhạy cảm', 'Da khô', 'Da mụn']);
+        $this->attachIngredients($p14, [
+            ['inci' => 'Panthenol', 'pos' => 1, 'conc' => 5.00],
+            ['inci' => 'Centella Asiatica Extract', 'pos' => 2, 'conc' => 3.00],
+            ['inci' => 'Zinc Oxide', 'pos' => 3, 'conc' => 1.50],
+        ]);
+        $this->createImages($p14, [
+            ['path' => 'products/lrp_cicaplast_b5_1.webp', 'sort' => 1],
+        ]);
+        $this->createSkus($p14, [
+            ['code' => 'LRP-B5-40ML', 'name' => 'Tuýp 40ml', 'price' => 360000, 'size' => '40ml'],
+            ['code' => 'LRP-B5-100ML', 'name' => 'Tuýp lớn 100ml', 'price' => 635000, 'size' => '100ml'],
+        ]);
+
+        // 15. The Ordinary AHA 30% + BHA 2% Peeling Solution (Vendor 2)
+        $p15 = Product::query()->firstOrCreate(
+            ['slug' => 'tinh-chat-peel-da-the-ordinary-aha-30-bha-2-peeling-solution'],
+            [
+                'vendor_id' => $vendor2->id,
+                'brand_id' => $brandTO?->id,
+                'category_id' => $catSerum->id,
+                'name' => 'Tinh Chất Tẩy Tế Bào Chết The Ordinary AHA 30% + BHA 2% Peeling Solution 30ml',
+                'description' => 'Dung dịch tẩy tế bào chết hóa học chuyên sâu 10 phút giúp loại bỏ lớp sừng xỉn màu, thông thoáng lỗ chân lông, hỗ trợ mờ thâm mụn và tái tạo kết cấu da sáng mịn.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p15, ['Da dầu', 'Da hỗn hợp', 'Da mụn']);
+        $this->attachIngredients($p15, [
+            ['inci' => 'Glycolic Acid', 'pos' => 1, 'conc' => 30.00],
+            ['inci' => 'Salicylic Acid', 'pos' => 2, 'conc' => 2.00],
+            ['inci' => 'Sodium Hyaluronate', 'pos' => 3, 'conc' => 1.00],
+        ]);
+        $this->createImages($p15, [
+            ['path' => 'products/the_ordinary_aha_bha_1.png', 'sort' => 1],
+        ]);
+        $this->createSkus($p15, [
+            ['code' => 'TO-AHA-30ML', 'name' => 'Lọ 30ml', 'price' => 295000, 'size' => '30ml'],
+        ]);
+
+        // 16. MAC Retro Matte Lipstick - Ruby Woo (Vendor 2)
+        $p16 = Product::query()->firstOrCreate(
+            ['slug' => 'son-thoi-mac-retro-matte-lipstick-ruby-woo'],
+            [
+                'vendor_id' => $vendor2->id,
+                'brand_id' => $brandMAC?->id,
+                'category_id' => $catLipstick->id,
+                'name' => 'Son Thỏi MAC Retro Matte Lipstick - Màu 707 Ruby Woo Đỏ Thuần',
+                'description' => 'Sắc đỏ cổ điển pha ánh xanh giúp trắng răng và tôn mọi tông da; kết cấu siêu lì Retro Matte bám màu bền bỉ suốt 8 giờ không lem trôi.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p16, ['Da thường']);
+        $this->attachIngredients($p16, [
+            ['inci' => 'Dimethicone', 'pos' => 1, 'conc' => 5.00],
+            ['inci' => 'Tocopherol', 'pos' => 2, 'conc' => 0.50],
+        ]);
+        $this->createImages($p16, [
+            ['path' => 'products/mac_ruby_woo_1.jpg', 'sort' => 1],
+        ]);
+        $this->createSkus($p16, [
+            ['code' => 'MAC-LIP-RUBYWOO', 'name' => 'Thỏi 3g - Màu 707 Ruby Woo', 'price' => 620000, 'size' => '3g'],
+        ]);
+
+        // 17. Klairs Gentle Black Deep Cleansing Oil (Vendor 2)
+        $p17 = Product::query()->firstOrCreate(
+            ['slug' => 'dau-tay-trang-klairs-gentle-black-deep-cleansing-oil'],
+            [
+                'vendor_id' => $vendor2->id,
+                'brand_id' => $brandKlairs?->id,
+                'category_id' => $catMakeupRemover->id,
+                'name' => 'Dầu Tẩy Trang Klairs Gentle Black Deep Cleansing Oil Làm Sạch Sâu 150ml',
+                'description' => 'Chiết xuất dầu đậu đen, dầu mè đen và dầu hạt nho tự nhiên hòa tan sạch lớp trang điểm chống nước và bã nhờn, nhũ hóa nhanh, giữ da ẩm mịn không khô căng.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p17, ['Da khô', 'Da nhạy cảm', 'Da hỗn hợp']);
+        $this->attachIngredients($p17, [
+            ['inci' => 'Squalane', 'pos' => 1, 'conc' => 4.00],
+            ['inci' => 'Tocopherol', 'pos' => 2, 'conc' => 1.00],
+            ['inci' => 'Glycerin', 'pos' => 3, 'conc' => 2.00],
+        ]);
+        $this->createImages($p17, [
+            ['path' => 'products/klairs_cleansing_oil_1.jpg', 'sort' => 1],
+        ]);
+        $this->createSkus($p17, [
+            ['code' => 'KLA-OIL-150ML', 'name' => 'Chai 150ml', 'price' => 375000, 'size' => '150ml'],
+        ]);
+
+        // 18. MAC Studio Fix Fluid SPF15 Foundation (Vendor 2)
+        $p18 = Product::query()->firstOrCreate(
+            ['slug' => 'kem-nen-mac-studio-fix-fluid-spf15-foundation'],
+            [
+                'vendor_id' => $vendor2->id,
+                'brand_id' => $brandMAC?->id,
+                'category_id' => $catFoundation->id,
+                'name' => 'Kem Nền Kiềm Dầu MAC Studio Fix Fluid SPF15/PA++ Foundation 30ml',
+                'description' => 'Kem nền che phủ trung bình đến cao mang lại lớp nền lì tự nhiên lâu trôi đến 24 giờ, kiềm dầu hiệu quả và tích hợp chỉ số chống nắng SPF15/PA++.',
+                'status' => 'approved',
+                'moderated_by' => $admin?->id,
+                'moderated_at' => now(),
+            ],
+        );
+
+        $this->attachSkinTypes($p18, ['Da dầu', 'Da hỗn hợp', 'Da thường']);
+        $this->attachIngredients($p18, [
+            ['inci' => 'Titanium Dioxide', 'pos' => 1, 'conc' => 4.00],
+            ['inci' => 'Dimethicone', 'pos' => 2, 'conc' => 6.00],
+            ['inci' => 'Tocopherol', 'pos' => 3, 'conc' => 0.50],
+        ]);
+        $this->createImages($p18, [
+            ['path' => 'products/mac_studio_fix_fluid_1.jpg', 'sort' => 1],
+        ]);
+        $this->createSkus($p18, [
+            ['code' => 'MAC-SFF-NC20', 'name' => 'Chai 30ml - Tone NC20 (Sáng vừa)', 'price' => 980000, 'size' => '30ml'],
+            ['code' => 'MAC-SFF-NC25', 'name' => 'Chai 30ml - Tone NC25 (Tự nhiên)', 'price' => 980000, 'size' => '30ml'],
+        ]);
     }
 
     private function attachSkinTypes(Product $product, array $skinTypeNames): void

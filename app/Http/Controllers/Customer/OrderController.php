@@ -47,6 +47,7 @@ class OrderController extends Controller
             'vendorOrders.vendor',
             'vendorOrders.items' => fn (HasMany $query) => $query->chaperone('vendorOrder'),
             'vendorOrders.items.review',
+            'vendorOrders.items.sku.product',
             'vendorOrders.statusHistories' => function (
                 HasMany $query
             ): void {

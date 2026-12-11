@@ -6,24 +6,32 @@ use App\Http\Controllers\Admin\IngredientController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductModerationController;
 use App\Http\Controllers\Admin\RefundController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\SettlementController as AdminSettlementController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Catalog\CatalogController;
+use App\Http\Controllers\Catalog\SearchSuggestController;
+use App\Http\Controllers\Catalog\StoreController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentSimulatorController;
+use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ReturnRequestController;
-use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Customer\ReviewController as CustomerReviewController;
 use App\Http\Controllers\Customer\WishlistController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IngredientLookupController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\InventoryController;
 use App\Http\Controllers\Vendor\OrderController as VendorOrderController;
@@ -35,12 +43,15 @@ use App\Http\Controllers\Vendor\SettlementController as VendorSettlementControll
 use App\Http\Controllers\Vendor\SubmitProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/products/{product:slug}', [CatalogController::class, 'show'])->name('catalog.show');
+Route::get('/stores/{vendor}', [StoreController::class, 'show'])->whereNumber('vendor')->name('stores.show');
+Route::get('/search/suggest', SearchSuggestController::class)
+    ->middleware('throttle:60,1')
+    ->name('search.suggest');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
@@ -48,6 +59,13 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:6,1')->name('password.store');
 
     // A-12: Vendor registration (new user + vendor in one step, guest only)
     Route::get('/vendor/register', [VendorRegistrationController::class, 'create'])->name('vendor.register.form');
@@ -78,6 +96,9 @@ Route::middleware(['auth', 'role:customer'])
     ->group(function () {
         Route::get('/', CustomerDashboardController::class)->name('dashboard');
         Route::get('/dashboard', CustomerDashboardController::class);
+        Route::get('/profile', CustomerDashboardController::class)->name('profile.show');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
         // Customer Shipping Addresses
         Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');
@@ -92,21 +113,26 @@ Route::middleware(['auth', 'role:customer'])
         Route::put('/cart/items/{skuId}', [CartController::class, 'update'])->whereNumber('skuId')->name('cart.update');
         Route::delete('/cart/items/{skuId}', [CartController::class, 'destroy'])->whereNumber('skuId')->name('cart.destroy');
 
-        // S3-12: COD Checkout
+        // S3-12: Checkout (COD + Simulated Online + Voucher)
         Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+        Route::post('/checkout/voucher-preview', [CheckoutController::class, 'previewVoucher'])->name('checkout.voucher-preview');
         Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
         // S3-13: Customer Orders
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
-
-        Route::get('/order-items/{orderItem}/review', [ReviewController::class, 'create'])
+        Route::post('/order-items/{orderItem}/review', [CustomerReviewController::class, 'store'])
+            ->whereNumber('orderItem')->name('order-items.review.store');
+        Route::get('/order-items/{orderItem}/review', [CustomerReviewController::class, 'create'])
             ->whereNumber('orderItem')->name('reviews.create');
-        Route::post('/order-items/{orderItem}/review', [ReviewController::class, 'store'])
+        Route::post('/order-items/{orderItem}/reviews', [CustomerReviewController::class, 'store'])
             ->whereNumber('orderItem')->name('reviews.store');
 
+        // Wishlist
         Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+        Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])
+            ->whereNumber('product')->name('wishlist.toggle');
         Route::put('/wishlist/{product}', [WishlistController::class, 'store'])
             ->whereNumber('product')->name('wishlist.store');
         Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])
@@ -164,6 +190,7 @@ Route::middleware(['auth', 'role:vendor', 'vendor.approved'])->prefix('vendor')-
     // S4-11: Vendor settlements
     Route::get('/settlements', [VendorSettlementController::class, 'index'])->name('settlements.index');
     Route::get('/settlements/{settlement}', [VendorSettlementController::class, 'show'])->whereNumber('settlement')->name('settlements.show');
+    Route::get('/settlements/{settlement}/export', [VendorSettlementController::class, 'export'])->whereNumber('settlement')->name('settlements.export');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -178,6 +205,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('ingredients', IngredientController::class)->except('show');
     Route::get('/products', [ProductModerationController::class, 'index'])->name('products.index');
     Route::get('/products/{product}', [ProductModerationController::class, 'show'])->whereNumber('product')->name('products.show');
+    Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::post('/reviews/{review}/toggle', [AdminReviewController::class, 'toggle'])
+        ->whereNumber('review')->name('reviews.toggle');
     foreach (['approve', 'reject', 'hide', 'restore'] as $decision) {
         Route::post('/products/{product}/'.$decision, [ProductModerationController::class, 'decide'])
             ->whereNumber('product')->defaults('decision', $decision)->name('products.'.$decision);

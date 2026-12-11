@@ -21,6 +21,7 @@ use App\Services\SettlementService;
 use App\Support\InventoryDate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -189,19 +190,33 @@ class StorefrontAndOperationsPolishTest extends TestCase
         $customerA = User::factory()->customer()->create();
         $customerB = User::factory()->customer()->create();
 
-        // First address automatically becomes default.
+        // Address book form uses post-merger 2-tier fields (no Quận / Huyện) + pre-merger address note.
+        $this->actingAs($customerA)->get(route('customer.addresses.index'))
+            ->assertOk()
+            ->assertSee('Địa chỉ mới:')
+            ->assertSee('Địa chỉ trước khi sáp nhập')
+            ->assertDontSee('Quận / Huyện');
+
+        // First address automatically becomes default (submitted without district, with pre-merger address).
         $this->actingAs($customerA)->post(route('customer.addresses.store'), [
             'receiver' => 'Nguyễn A',
             'phone' => '0900000011',
             'line' => '1 Đường 1',
-            'ward' => 'Phường 1',
-            'district' => 'Quận 1',
+            'ward' => 'Phường Sài Gòn',
             'city' => 'TP.HCM',
+            'pre_merger_address' => '1 Đường 1, Phường Bến Nghé, Quận 1, TP.HCM',
         ])->assertRedirect(route('customer.addresses.index'));
 
         $first = Address::query()->where('user_id', $customerA->id)->firstOrFail();
         $this->assertTrue($first->is_default);
         $this->assertSame($customerA->id, (int) $first->default_user_id);
+        $this->assertNull($first->district);
+        $this->assertSame('1 Đường 1, Phường Bến Nghé, Quận 1, TP.HCM', $first->pre_merger_address);
+        $this->assertSame('1 Đường 1, Phường Sài Gòn, TP.HCM', $first->formattedAddress());
+        $this->assertSame(
+            '1 Đường 1, Phường Sài Gòn, TP.HCM (Trước sáp nhập: 1 Đường 1, Phường Bến Nghé, Quận 1, TP.HCM)',
+            $first->fullSnapshot(),
+        );
 
         // Second address marked default replaces first atomically.
         $this->actingAs($customerA)->post(route('customer.addresses.store'), [
@@ -209,7 +224,6 @@ class StorefrontAndOperationsPolishTest extends TestCase
             'phone' => '0900000022',
             'line' => '2 Đường 2',
             'ward' => 'Phường 2',
-            'district' => 'Quận 3',
             'city' => 'TP.HCM',
             'is_default' => '1',
         ])->assertRedirect(route('customer.addresses.index'));
@@ -225,7 +239,6 @@ class StorefrontAndOperationsPolishTest extends TestCase
             'phone' => '0909999999',
             'line' => 'X',
             'ward' => 'X',
-            'district' => 'X',
             'city' => 'X',
         ])->assertForbidden();
         $this->actingAs($customerB)->post(route('customer.addresses.default', $first))->assertForbidden();
@@ -236,13 +249,14 @@ class StorefrontAndOperationsPolishTest extends TestCase
             'receiver' => 'Nguyễn A Updated',
             'phone' => '0900000099',
             'line' => '11 Đường 1',
-            'ward' => 'Phường 1',
-            'district' => 'Quận 1',
+            'ward' => 'Phường Sài Gòn',
             'city' => 'TP.HCM',
+            'pre_merger_address' => '11 Đường 1, Phường 1, Quận 1, TP.HCM',
             'is_default' => '1',
         ])->assertRedirect(route('customer.addresses.index'));
 
         $this->assertTrue($first->fresh()->is_default);
+        $this->assertSame('11 Đường 1, Phường 1, Quận 1, TP.HCM', $first->fresh()->pre_merger_address);
         $this->assertFalse($second->fresh()->is_default);
 
         // Deleting current default promotes the remaining address to default.
@@ -507,5 +521,192 @@ class StorefrontAndOperationsPolishTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="1 thông báo chưa đọc"', false)
             ->assertSee('aria-label="3 sản phẩm trong giỏ"', false);
+    }
+
+    public function test_customer_profile_page_displays_summary_and_updates_info_and_password_safely(): void
+    {
+        $customer = User::factory()->customer()->create([
+            'name' => 'Nguyễn Thu Hà',
+            'email' => 'thuha@beautypals.test',
+            'phone' => '0901112222',
+            'password' => 'OldPass123!',
+        ]);
+
+        Address::query()->create([
+            'user_id' => $customer->id,
+            'receiver' => 'Nguyễn Thu Hà',
+            'phone' => '0901112222',
+            'line' => '12 Lê Lợi',
+            'ward' => 'Phường Bến Nghé',
+            'district' => 'Quận 1',
+            'city' => 'TP. Hồ Chí Minh',
+            'is_default' => true,
+            'default_user_id' => $customer->id,
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('Thông tin cá nhân')
+            ->assertSee('Bảo mật &amp; Đổi mật khẩu', false)
+            ->assertSee('12 Lê Lợi')
+            ->assertSee('thuha@beautypals.test');
+
+        // Update name + phone; injected privileged fields must be ignored.
+        $this->actingAs($customer)
+            ->put(route('customer.profile.update'), [
+                'name' => 'Nguyễn Thu Hà (Updated)',
+                'phone' => '0909888777',
+                'role' => 'admin',
+                'status' => 'locked',
+                'email' => 'hacked@beautypals.test',
+            ])
+            ->assertRedirect(route('customer.dashboard'));
+
+        $customer->refresh();
+        $this->assertSame('Nguyễn Thu Hà (Updated)', $customer->name);
+        $this->assertSame('0909888777', $customer->phone);
+        $this->assertSame('customer', $customer->role);
+        $this->assertSame('active', $customer->status);
+        $this->assertSame('thuha@beautypals.test', $customer->email);
+
+        // Wrong current password rejected
+        $this->actingAs($customer)
+            ->put(route('customer.profile.password'), [
+                'current_password' => 'WrongPass999!',
+                'password' => 'NewPass123!',
+                'password_confirmation' => 'NewPass123!',
+            ])
+            ->assertSessionHasErrors('current_password', null, 'passwordUpdate');
+
+        // Correct current password updates hash
+        $this->actingAs($customer)
+            ->put(route('customer.profile.password'), [
+                'current_password' => 'OldPass123!',
+                'password' => 'NewPass123!',
+                'password_confirmation' => 'NewPass123!',
+            ])
+            ->assertRedirect(route('customer.dashboard'));
+
+        $customer->refresh();
+        $this->assertTrue(Hash::check('NewPass123!', $customer->password));
+    }
+
+    public function test_homepage_redesign_and_footer_policy_strip_placement(): void
+    {
+        $parentCategory = Category::query()->create(['name' => 'Chăm sóc da mặt', 'slug' => 'cham-soc-da-mat']);
+        $leafCategory = Category::query()->create([
+            'name' => 'Serum & Tinh chất',
+            'slug' => 'serum-tinh-chat',
+            'parent_id' => $parentCategory->id,
+        ]);
+        $brand = Brand::query()->create(['name' => 'Innisfree', 'slug' => 'innisfree']);
+        $vendor = Vendor::factory()->approved()->create(['store_name' => 'Rose Atelier Store']);
+        $product = Product::query()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $leafCategory->id,
+            'brand_id' => $brand->id,
+            'name' => 'Serum Trà Xanh Cấp Ẩm',
+            'slug' => 'serum-tra-xanh-cap-am',
+            'status' => 'approved',
+        ]);
+        $sku = Sku::query()->create([
+            'product_id' => $product->id,
+            'sku_code' => 'SRM-GRT-01',
+            'variant_name' => '80ml',
+            'price' => 450000,
+            'is_active' => true,
+        ]);
+        Batch::query()->create([
+            'sku_id' => $sku->id,
+            'batch_no' => 'LOT-SRM-01',
+            'mfg_date' => now()->subMonth()->toDateString(),
+            'exp_date' => now()->addYear()->toDateString(),
+            'qty_received' => 15,
+            'qty_on_hand' => 15,
+            'qty_reserved' => 0,
+            'status' => 'active',
+        ]);
+
+        // 1. Homepage renders live products, categories, brands, vendors & footer policy strip, never Sellzy.
+        $homeHtml = (string) $this->get('/')
+            ->assertOk()
+            ->assertSee('BeautyPals')
+            ->assertDontSee('Sellzy')
+            ->assertDontSee('Sàn đa nhà bán')
+            ->assertDontSee('Trở thành nhà bán')
+            ->assertDontSee('Georgia')
+            ->assertSee('Be Vietnam Pro')
+            ->assertSee('bp-sf-search')
+            ->assertSee('Khám phá danh mục')
+            ->assertSee('bp-hero-slider')
+            ->assertSee('bp-notched')
+            ->assertSee('bp-tabbed-products')
+            ->assertSee('app-footer__dark')
+            ->assertSee('images/brands/innisfree.png')
+            ->assertSee('bp-home-brands-marquee')
+            ->assertSee('Serum Trà Xanh Cấp Ẩm')
+            ->assertSee('Serum &amp; Tinh chất', false)
+            ->assertSee('Innisfree')
+            ->assertSee('Rose Atelier Store')
+            ->assertSee('Chính hãng kiểm duyệt')
+            ->assertSee('Xuất kho chuẩn FEFO')
+            ->assertSee('Đổi trả trong 7 ngày')
+            ->assertSee('Thanh toán an toàn')
+            ->getContent();
+
+        $this->assertSame(1, substr_count($homeHtml, 'class="bp-trust-grid"'));
+        $this->assertGreaterThan(strpos($homeHtml, '<footer class="app-footer">'), strpos($homeHtml, 'class="bp-trust-grid"'));
+
+        // 2. Product detail keeps policy strip strictly inside website footer (not inside main body).
+        $productHtml = (string) $this->get(route('catalog.show', $product->slug))
+            ->assertOk()
+            ->assertSee('Serum Trà Xanh Cấp Ẩm')
+            ->getContent();
+
+        $this->assertSame(1, substr_count($productHtml, 'class="bp-trust-grid"'));
+        $this->assertGreaterThan(strpos($productHtml, '<footer class="app-footer">'), strpos($productHtml, 'class="bp-trust-grid"'));
+
+        // 3. Order detail keeps policy strip strictly inside website footer (not inside main body).
+        $customer = User::factory()->customer()->create();
+        $order = Order::query()->create([
+            'order_code' => 'ORD-HOME-001',
+            'customer_id' => $customer->id,
+            'receiver' => 'Minh Anh',
+            'phone' => '0901234567',
+            'address_text' => '10 Nguyễn Huệ, Quận 1, TP.HCM',
+            'subtotal' => 450000,
+            'grand_total' => 450000,
+            'payment_method' => 'cod',
+            'payment_status' => 'unpaid',
+            'status' => OrderStatus::PENDING->value,
+            'idempotency_key' => (string) Str::uuid(),
+            'placed_at' => now(),
+        ]);
+        VendorOrder::query()->create([
+            'order_id' => $order->id,
+            'vendor_id' => $vendor->id,
+            'vo_code' => 'VO-HOME-001',
+            'status' => OrderStatus::PENDING->value,
+            'subtotal' => 450000,
+            'total' => 450000,
+            'commission_amount' => 45000,
+        ]);
+
+        $orderHtml = (string) $this->actingAs($customer)
+            ->get(route('customer.orders.show', $order))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(1, substr_count($orderHtml, 'class="bp-trust-grid"'));
+        $this->assertGreaterThan(strpos($orderHtml, '<footer class="app-footer">'), strpos($orderHtml, 'class="bp-trust-grid"'));
+
+        // 4. Admin area uses compact footer without storefront policy strip or inline SVG.
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('class="bp-trust-grid"', false)
+            ->assertDontSee('<svg', false);
     }
 }

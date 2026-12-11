@@ -55,14 +55,20 @@ class AddressController extends Controller
                 'phone' => $validated['phone'],
                 'line' => $validated['line'],
                 'ward' => $validated['ward'],
-                'district' => $validated['district'],
+                'district' => filled($validated['district'] ?? null) ? trim((string) $validated['district']) : null,
                 'city' => $validated['city'],
+                'pre_merger_address' => filled($validated['pre_merger_address'] ?? null) ? trim((string) $validated['pre_merger_address']) : null,
                 'is_default' => $makeDefault,
             ]);
         }, 3);
 
         if ($request->input('redirect_to') === 'checkout') {
-            return to_route('customer.checkout.index')
+            $skuIds = array_values(array_unique(array_filter(
+                array_map('intval', (array) $request->input('sku_ids', [])),
+                static fn (int $id): bool => $id > 0,
+            )));
+
+            return to_route('customer.checkout.index', $skuIds !== [] ? ['sku_ids' => $skuIds] : [])
                 ->with('status', 'Đã thêm địa chỉ giao hàng.');
         }
 
@@ -97,8 +103,9 @@ class AddressController extends Controller
                 'phone' => $validated['phone'],
                 'line' => $validated['line'],
                 'ward' => $validated['ward'],
-                'district' => $validated['district'],
+                'district' => filled($validated['district'] ?? null) ? trim((string) $validated['district']) : null,
                 'city' => $validated['city'],
+                'pre_merger_address' => filled($validated['pre_merger_address'] ?? null) ? trim((string) $validated['pre_merger_address']) : null,
                 'is_default' => $wantsDefault ? true : $locked->is_default,
             ]);
             $locked->save();
@@ -172,16 +179,17 @@ class AddressController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'line' => ['required', 'string', 'max:255'],
             'ward' => ['required', 'string', 'max:100'],
-            'district' => ['required', 'string', 'max:100'],
+            'district' => ['nullable', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
+            'pre_merger_address' => ['nullable', 'string', 'max:255'],
             'is_default' => ['sometimes', 'boolean'],
         ], [
             'receiver.required' => 'Vui lòng nhập tên người nhận.',
             'phone.required' => 'Vui lòng nhập số điện thoại nhận hàng.',
-            'line.required' => 'Vui lòng nhập số nhà, tên đường.',
-            'ward.required' => 'Vui lòng nhập phường / xã.',
-            'district.required' => 'Vui lòng nhập quận / huyện.',
-            'city.required' => 'Vui lòng nhập tỉnh / thành phố.',
+            'line.required' => 'Vui lòng nhập số nhà, tên đường (địa chỉ mới).',
+            'ward.required' => 'Vui lòng nhập phường / xã (địa chỉ mới).',
+            'city.required' => 'Vui lòng nhập tỉnh / thành phố (địa chỉ mới).',
+            'pre_merger_address.max' => 'Địa chỉ trước khi sáp nhập tối đa 255 ký tự.',
         ]);
     }
 }

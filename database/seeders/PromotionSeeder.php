@@ -47,6 +47,18 @@ class PromotionSeeder extends Seeder
                 'status' => 'active',
             ],
             [
+                'code' => 'FREESHIP30K',
+                'type' => 'fixed',
+                'value' => 30000,
+                'max_discount' => 30000,
+                'min_order' => 100000,
+                'starts_at' => now()->subMonth(),
+                'ends_at' => now()->addMonths(6),
+                'usage_limit' => 2000,
+                'used_count' => 0,
+                'status' => 'active',
+            ],
+            [
                 'code' => 'EXPIRED20',
                 'type' => 'fixed',
                 'value' => 20000,

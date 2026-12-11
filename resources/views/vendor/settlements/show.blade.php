@@ -21,7 +21,10 @@
                 @endif
             </p>
         </div>
-        <a class="btn btn-ghost" href="{{ route('vendor.settlements.index') }}">← Danh sách kỳ đối soát</a>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+            <a class="btn" href="{{ route('vendor.settlements.export', $settlement) }}">⬇ Xuất CSV</a>
+            <a class="btn btn-ghost" href="{{ route('vendor.settlements.index') }}">← Danh sách kỳ đối soát</a>
+        </div>
     </div>
 
     <div class="inventory-stats">

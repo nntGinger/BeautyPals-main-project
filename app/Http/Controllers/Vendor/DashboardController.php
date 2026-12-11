@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
 use App\Models\OrderItem;
 use App\Models\Settlement;
 use App\Models\VendorOrder;
+use App\Support\InventoryDate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -60,6 +62,22 @@ class DashboardController extends Controller
         $dailyRevenue = $this->dailyRevenue($vendor->id);
         $topProducts = $this->topProducts($vendor->id);
 
+        $expiringWindowStart = InventoryDate::tomorrow();
+        $expiringWindowEnd = today()->addDays(30)->toDateString();
+
+        $expiringQuery = Batch::query()
+            ->where('status', 'active')
+            ->whereColumn('qty_on_hand', '>', 'qty_reserved')
+            ->whereBetween('exp_date', [$expiringWindowStart, $expiringWindowEnd])
+            ->whereHas('sku.product', fn ($q) => $q->where('vendor_id', $vendor->id));
+
+        $expiringBatchesCount = (clone $expiringQuery)->count();
+        $expiringBatches = (clone $expiringQuery)
+            ->with('sku.product:id,name')
+            ->orderBy('exp_date')
+            ->limit(5)
+            ->get();
+
         return view('vendor.dashboard', compact(
             'user',
             'vendor',
@@ -70,6 +88,8 @@ class DashboardController extends Controller
             'dailyRevenue',
             'topProducts',
             'recentSettlements',
+            'expiringBatchesCount',
+            'expiringBatches',
         ));
     }
 

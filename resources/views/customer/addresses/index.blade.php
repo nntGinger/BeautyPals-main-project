@@ -38,6 +38,31 @@
         font: inherit;
     }
 
+    .bp-addr__full {
+        grid-column: 1 / -1;
+    }
+
+    .bp-addr__note {
+        margin: 0 0 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: #fdf3f5;
+        border: 1px solid #f2d5da;
+        color: var(--ink);
+        font-size: 0.86rem;
+        line-height: 1.55;
+    }
+
+    .bp-addr__note strong {
+        color: var(--accent-dark);
+    }
+
+    .bp-addr__pre-merger {
+        margin-top: 0.25rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+    }
+
     .bp-addr__list {
         display: grid;
         gap: 1rem;
@@ -95,8 +120,11 @@
     </div>
 
     <section class="card">
-        <h2 style="margin-top: 0;">Thêm địa chỉ mới</h2>
-        <form method="POST" action="{{ route('customer.addresses.store') }}">
+        <h2 style="margin-top: 0; margin-bottom: 0.75rem;">Thêm địa chỉ mới</h2>
+        <p class="bp-addr__note">
+            <strong>Địa chỉ mới:</strong> Vui lòng nhập theo đơn vị hành chính mới sau sáp nhập (Số nhà/tên đường, Phường/Xã, Tỉnh/Thành phố). Nếu cần hỗ trợ định vị giao hàng, bạn có thể ghi thêm địa chỉ trước khi sáp nhập ở ô bên dưới.
+        </p>
+        <form method="POST" action="{{ route('customer.addresses.store') }}" data-once>
             @csrf
             <div class="bp-addr__grid">
                 <div>
@@ -108,20 +136,20 @@
                     <input id="addr-phone" type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" maxlength="20" required>
                 </div>
                 <div>
-                    <label for="addr-line">Số nhà, tên đường *</label>
+                    <label for="addr-line">Số nhà, tên đường (địa chỉ mới) *</label>
                     <input id="addr-line" type="text" name="line" value="{{ old('line') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ" required>
                 </div>
                 <div>
-                    <label for="addr-ward">Phường / Xã *</label>
-                    <input id="addr-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Bến Nghé" required>
+                    <label for="addr-ward">Phường / Xã (địa chỉ mới) *</label>
+                    <input id="addr-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Sài Gòn" required>
                 </div>
                 <div>
-                    <label for="addr-district">Quận / Huyện *</label>
-                    <input id="addr-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" required>
-                </div>
-                <div>
-                    <label for="addr-city">Tỉnh / Thành phố *</label>
+                    <label for="addr-city">Tỉnh / Thành phố (địa chỉ mới) *</label>
                     <input id="addr-city" type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required>
+                </div>
+                <div class="bp-addr__full">
+                    <label for="addr-pre-merger">Địa chỉ trước khi sáp nhập (không bắt buộc)</label>
+                    <input id="addr-pre-merger" type="text" name="pre_merger_address" value="{{ old('pre_merger_address') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh">
                 </div>
             </div>
 
@@ -151,8 +179,13 @@
                                 @endif
                                 <div class="muted" style="margin-top: 0.25rem;">{{ $address->phone }}</div>
                                 <div style="margin-top: 0.25rem;">
-                                    {{ $address->line }}, {{ $address->ward }}, {{ $address->district }}, {{ $address->city }}
+                                    {{ $address->formattedAddress() }}
                                 </div>
+                                @if (filled($address->pre_merger_address))
+                                    <div class="bp-addr__pre-merger">
+                                        Địa chỉ trước khi sáp nhập: {{ $address->pre_merger_address }}
+                                    </div>
+                                @endif
                             </div>
 
                             <div class="bp-addr__actions">
@@ -180,6 +213,9 @@
                             <form method="POST" action="{{ route('customer.addresses.update', $address) }}" style="margin-top: 0.9rem;">
                                 @csrf
                                 @method('PUT')
+                                <p class="bp-addr__note" style="margin-bottom: 0.85rem;">
+                                    <strong>Địa chỉ mới:</strong> Cập nhật theo Phường/Xã và Tỉnh/Thành phố mới sau sáp nhập.
+                                </p>
                                 <div class="bp-addr__grid">
                                     <div>
                                         <label for="edit-receiver-{{ $address->id }}">Người nhận *</label>
@@ -190,20 +226,20 @@
                                         <input id="edit-phone-{{ $address->id }}" type="text" name="phone" value="{{ $address->phone }}" maxlength="20" required>
                                     </div>
                                     <div>
-                                        <label for="edit-line-{{ $address->id }}">Số nhà, tên đường *</label>
+                                        <label for="edit-line-{{ $address->id }}">Số nhà, tên đường (địa chỉ mới) *</label>
                                         <input id="edit-line-{{ $address->id }}" type="text" name="line" value="{{ $address->line }}" maxlength="255" required>
                                     </div>
                                     <div>
-                                        <label for="edit-ward-{{ $address->id }}">Phường / Xã *</label>
+                                        <label for="edit-ward-{{ $address->id }}">Phường / Xã (địa chỉ mới) *</label>
                                         <input id="edit-ward-{{ $address->id }}" type="text" name="ward" value="{{ $address->ward }}" maxlength="100" required>
                                     </div>
                                     <div>
-                                        <label for="edit-district-{{ $address->id }}">Quận / Huyện *</label>
-                                        <input id="edit-district-{{ $address->id }}" type="text" name="district" value="{{ $address->district }}" maxlength="100" required>
-                                    </div>
-                                    <div>
-                                        <label for="edit-city-{{ $address->id }}">Tỉnh / Thành phố *</label>
+                                        <label for="edit-city-{{ $address->id }}">Tỉnh / Thành phố (địa chỉ mới) *</label>
                                         <input id="edit-city-{{ $address->id }}" type="text" name="city" value="{{ $address->city }}" maxlength="100" required>
+                                    </div>
+                                    <div class="bp-addr__full">
+                                        <label for="edit-pre-merger-{{ $address->id }}">Địa chỉ trước khi sáp nhập (không bắt buộc)</label>
+                                        <input id="edit-pre-merger-{{ $address->id }}" type="text" name="pre_merger_address" value="{{ $address->pre_merger_address }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh">
                                     </div>
                                 </div>
                                 <div style="margin-top: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">

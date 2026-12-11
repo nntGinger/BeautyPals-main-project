@@ -26,7 +26,22 @@ class ReviewController extends Controller
 
     public function store(Request $request, OrderItem $orderItem): RedirectResponse
     {
-        Gate::authorize('create', [Review::class, $orderItem]);
+        $orderItem->load(['vendorOrder.order', 'sku']);
+        $vendorOrder = $orderItem->vendorOrder;
+        $order = $vendorOrder?->order;
+
+        if (! $order || (int) $order->customer_id !== (int) $request->user()->id) {
+            abort(403);
+        }
+
+        if (! in_array($vendorOrder->status, ['delivered', 'completed'], true)) {
+            if ($request->expectsJson()) {
+                abort(403);
+            }
+
+            return to_route('customer.orders.show', $order)
+                ->with('error', 'Chỉ có thể đánh giá sản phẩm sau khi đơn hàng đã giao hoặc hoàn tất.');
+        }
 
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
@@ -38,21 +53,23 @@ class ReviewController extends Controller
             'comment.max' => 'Nội dung đánh giá tối đa 2.000 ký tự.',
         ]);
 
+        $comment = isset($data['comment']) ? trim((string) $data['comment']) : '';
+
         $review = Review::query()->firstOrCreate(
             ['order_item_id' => $orderItem->id],
             [
                 'product_id' => $orderItem->sku->product_id,
                 'customer_id' => $request->user()->id,
-                'rating' => $data['rating'],
-                'comment' => $data['comment'] ?? null,
+                'rating' => (int) $data['rating'],
+                'comment' => $comment !== '' ? $comment : null,
                 'status' => 'visible',
             ],
         );
 
-        $response = to_route('customer.orders.show', $orderItem->vendorOrder->order);
+        $response = to_route('customer.orders.show', $order);
 
         return $review->wasRecentlyCreated
-            ? $response->with('success', 'Đã gửi đánh giá sản phẩm.')
+            ? $response->with('success', 'Đã gửi đánh giá sản phẩm.')->with('status', 'Đã gửi đánh giá sản phẩm.')
             : $response->with('error', 'Bạn đã đánh giá dòng sản phẩm này.');
     }
 }
