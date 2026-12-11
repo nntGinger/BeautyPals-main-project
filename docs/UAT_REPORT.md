@@ -3,26 +3,24 @@
 > **Môn học:** Phát triển ứng dụng Web (IS207) — Nhóm 8<br>
 > **Đề tài:** Sàn Thương Mại Điện Tử Mỹ Phẩm Đa Nhà Bán BeautyPals<br>
 > **Giảng viên hướng dẫn:** ThS. Tạ Việt Phương<br>
-> **Phiên bản nghiệm thu:** Nhánh `main` · Commit `0167166` (đồng bộ trên GitHub `origin/main`)<br>
-> **Môi trường kiểm thử:** Docker Compose (Nginx Alpine + PHP 8.4-FPM + MySQL 8.0 · `http://localhost:8081`)<br>
+> **Bản kiểm thử:** `main` tại `8cb85e1`. Mốc tiền-UAT `0167166`.<br>
+> **Môi trường kiểm thử:** Docker Compose. Đợt 09/12 dùng PHP 8.4.27, MySQL 8.0.46 và SQLite in-memory cho PHPUnit.<br>
 > **Tài liệu kịch bản chi tiết:** [UAT_CHECKLIST.md](UAT_CHECKLIST.md)<br>
-> **Ngày lập báo cáo:** 06/12/2026
+> **Ngày cập nhật:** 09/12/2026
 
 ---
 
 ## 1. Tóm Tắt Điều Hành (Executive Summary)
 
-Đợt rà soát và kiểm chứng tiền-UAT / UAT trên nhánh `main` (commit `0167166`) đã thực hiện đầy đủ các lớp kiểm tra từ tự động hóa (`PHPUnit` trên cả **SQLite** lẫn **MySQL 8.0**, `Laravel Pint`, `view:cache`/`route:cache`/`config:cache`, kiểm chứng thực thi `database/schema.sql`, `nginx -t`) đến rà soát chức năng, giao diện UI/UX và logic nghiệp vụ theo toàn bộ **49 kịch bản** trong [UAT_CHECKLIST.md](UAT_CHECKLIST.md).
+Ma trận [49 ca UAT](UAT_CHECKLIST.md) ghi nhận 47 ca có Auto-PASS theo báo cáo tiền-UAT tại `0167166`. Đợt 09/12 trên `8cb85e1` xác nhận **5/5 ca M6 đạt trên trình duyệt** và **`UAT-ORD-05` đạt kiểm thử CLI với tồn khả dụng 1**.
 
-### Kết quả nổi bật
-- **Kiểm thử tự động (PHPUnit):** **309 / 309 tests PASS (2.152 assertions, 0 failed)** trên SQLite; **108 / 108 tests lõi PASS (577 assertions)** và **302 / 302 full suite PASS** đã được kiểm chứng trực tiếp trên **MySQL 8.0**.
-- **Độ phủ kiểm chứng kịch bản UAT:** **47 / 49 kịch bản UAT** đã được chứng minh trực tiếp bằng test tự động HTTP/Service (`Auto-Verified PASS`); **2 kịch bản đặc thù** gồm kiểm thử tải đồng thời CLI (`UAT-ORD-05` — đã có báo cáo riêng tại [SPRINT_5_M3_CONCURRENCY_REPORT.md](SPRINT_5_M3_CONCURRENCY_REPORT.md)) và kiểm thử trực quan đa độ rộng màn hình (`UAT-UX-01` — cần thành viên M5 xác nhận bằng mắt & ảnh chụp màn hình trên trình duyệt `375px / 768px / 1280px`).
-- **Xử lý lỗi trong vòng tiền-UAT:** Phát hiện và khắc phục dứt điểm **15 lỗi/điểm tồn đọng thực tế** (5 lỗi khép kín luồng & đồng bộ nghiệp vụ, 2 lỗi chuẩn code & cú pháp MySQL 8.0 của `schema.sql`, 4 lỗi hiển thị UI/UX, 4 lỗi logic backend & cấu hình triển khai) qua 5 commit (`ab5d930` → `0167166`). Hiện **0 lỗi Blocker/High** còn mở.
-- **Đánh giá sẵn sàng:** **SẴN SÀNG (GO)** cho phiên ký duyệt UAT thủ công cuối cùng của nhóm (M1–M6) và buổi bảo vệ đồ án.
+**Trạng thái hồ sơ:** Chờ ký duyệt. Còn **44 ca chờ M1–M5 xác nhận**, bao gồm ca CLI đã có bằng chứng và ca `UAT-UX-01` đang chờ ảnh ở ba độ rộng. Có **2 mục đang mở** ở mức Low và Medium, xem mục 4.2.
 
 ---
 
 ## 2. Kết Quả Kiểm Chứng Kỹ Thuật & Tự Động (Technical Baseline)
+
+Bảng dưới lưu kết quả tiền-UAT tại `0167166`. Kết quả kiểm chứng bổ sung tại `8cb85e1` ở mục 3.3.
 
 | Hạng mục kiểm chứng | Lệnh / Công cụ thực thi | Môi trường | Kết quả | Chi tiết đo được |
 | :--- | :--- | :--- | :---: | :--- |
@@ -42,84 +40,109 @@
 
 ## 3. Tổng Hợp Kết Quả 49 Kịch Bản UAT Theo Nhóm & Phân Công
 
-> **Lưu ý minh bạch:** Cột **Kiểm chứng tự động** phản ánh kết quả chạy thực tế bằng bộ test tự động HTTP/Service tại commit `0167166`. Cột **UAT Thủ công (Trình duyệt)** để các thành viên `M1–M6` điền kết quả sau khi thực hiện bấm thử trực tiếp và lưu ảnh chụp màn hình trên `http://localhost:8081`.
+> **Mốc bằng chứng:** Cột Auto-Verify ghi kết quả tiền-UAT tại `0167166`. Kết quả chạy ngày 09/12 ghi riêng ở cột xác nhận và mục 3.3.
 
 ### 3.1. Bảng tổng hợp theo 11 nhóm kiểm thử
 
 | Nhóm kiểm thử | Phụ trách | Tổng TC | Auto-Verified (PHPUnit/CLI) | UAT Thủ công (PASS / FAIL) | Bộ kiểm thử tự động chứng minh chính |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **4.1. Xác thực & RBAC** | **M2** | 5 | **5 / 5 PASS** | *(Chờ M2 ký)* | `AuthenticationTest`, `AuthorizationTest`, `BackendLogicFixesTest` |
-| **4.2. Đăng ký & Kiểm duyệt Vendor** | **M3** | 5 | **5 / 5 PASS** | *(Chờ M3 ký)* | `VendorRegistrationTest`, `VendorStatusTest`, `BackendLogicFixesTest` |
-| **4.3. INCI, Sản phẩm & Catalog** | **M4** | 5 | **5 / 5 PASS** | *(Chờ M4 ký)* | `IngredientManagementTest`, `IngredientSearchTest`, `CatalogAndBatchTest`, `Uc04ProductSearchTest`, `StorefrontAndOperationsPolishTest` |
-| **4.4. Tồn kho theo Lô, Nhập lô & Hết hạn** | **M4** | 5 | **5 / 5 PASS** | *(Chờ M4 ký)* | `VendorOperationsTest`, `CatalogAndBatchTest`, `SprintFourSellabilityTest`, `StorefrontAndOperationsPolishTest` |
-| **4.5. Giỏ hàng, Địa chỉ, COD, FEFO & Hủy đơn** | **M1** | 6 | **5 / 6 PASS** *(1 CLI)* | *(Chờ M1 ký)* | `CartServiceTest`, `CheckoutAndFefoTest`, `S3InventoryFefoTest`, `StorefrontAndOperationsPolishTest`, `BackendLogicFixesTest`, `tests/Load/S5CheckoutConcurrency.php` |
-| **4.6. Mô phỏng Thanh toán & HMAC** | **M1** | 3 | **3 / 3 PASS** | *(Chờ M1 ký)* | `PaymentServiceTest` |
-| **4.7. Vòng đời Đơn hàng Vendor & Complete** | **M3** | 5 | **5 / 5 PASS** | *(Chờ M3 ký)* | `OrderStateMachineTest`, `OrderStateMachinePersistenceTest`, `OrderStatusServiceTest`, `VendorOperationsTest`, `BackendLogicFixesTest` |
-| **4.8. Trả hàng, Hoàn kho & Hoàn tiền** | **M2** | 5 | **5 / 5 PASS** | *(Chờ M2 ký)* | `CustomerReturnRequestTest`, `VendorReturnRequestTest`, `AdminRefundTest`, `ReturnRequestServiceTest`, `BackendLogicFixesTest` |
-| **4.9. Thông báo Trong Ứng dụng** | **M5** | 2 | **2 / 2 PASS** | *(Chờ M5 ký)* | `InAppNotificationTest`, `StorefrontAndOperationsPolishTest`, `BackendLogicFixesTest` |
-| **4.10. Giám sát Admin, Đối soát & Audit** | **M6** | 5 | **5 / 5 PASS** | *(Chờ M6 ký)* | `AdminMonitoringAndSettlementTest`, `SettlementServiceTest`, `FinancialReconciliationTest`, `VendorDashboardStatsTest`, `StorefrontAndOperationsPolishTest` |
-| **4.11. Giao diện, Responsive & Bảo mật** | **M5** | 3 | **2 / 3 PASS** *(1 Visual)* | *(Chờ M5 ký)* | `StorefrontAndOperationsPolishTest`, `IngredientSearchTest`, kiểm tra tĩnh XSS/403/404/500 *(riêng `UAT-UX-01` kiểm tra trực quan 375/768/1280px)* |
-| **Tổng cộng** | **M1–M6** | **49** | **47 Auto-PASS · 1 CLI Load · 1 Visual Manual** | *(Cập nhật sau phiên test nhóm)* | **31 file test · 309 test cases · 2.152 assertions** |
+| **4.1. Xác thực & RBAC** | **M2** | 5 | **5 / 5 PASS** | Chờ M2 xác nhận | `AuthenticationTest`, `AuthorizationTest`, `BackendLogicFixesTest` |
+| **4.2. Đăng ký & Kiểm duyệt Vendor** | **M3** | 5 | **5 / 5 PASS** | Chờ M3 xác nhận | `VendorRegistrationTest`, `VendorStatusTest`, `BackendLogicFixesTest` |
+| **4.3. INCI, Sản phẩm & Catalog** | **M4** | 5 | **5 / 5 PASS** | Chờ M4 xác nhận | `IngredientManagementTest`, `IngredientSearchTest`, `CatalogAndBatchTest`, `Uc04ProductSearchTest`, `StorefrontAndOperationsPolishTest` |
+| **4.4. Tồn kho theo Lô, Nhập lô & Hết hạn** | **M4** | 5 | **5 / 5 PASS** | Chờ M4 xác nhận | `VendorOperationsTest`, `CatalogAndBatchTest`, `SprintFourSellabilityTest`, `StorefrontAndOperationsPolishTest` |
+| **4.5. Giỏ hàng, Địa chỉ, COD, FEFO & Hủy đơn** | **M1** | 6 | **5 / 6 Auto-PASS**, 1 CLI PASS ngày 09/12 | Chờ M1 xác nhận | `CartServiceTest`, `CheckoutAndFefoTest`, `S3InventoryFefoTest`, `StorefrontAndOperationsPolishTest`, `BackendLogicFixesTest`, `tests/Load/S5CheckoutConcurrency.php` |
+| **4.6. Mô phỏng Thanh toán & HMAC** | **M1** | 3 | **3 / 3 PASS** | Chờ M1 xác nhận | `PaymentServiceTest` |
+| **4.7. Vòng đời Đơn hàng Vendor & Complete** | **M3** | 5 | **5 / 5 PASS** | Chờ M3 xác nhận | `OrderStateMachineTest`, `OrderStateMachinePersistenceTest`, `OrderStatusServiceTest`, `VendorOperationsTest`, `BackendLogicFixesTest` |
+| **4.8. Trả hàng, Hoàn kho & Hoàn tiền** | **M2** | 5 | **5 / 5 PASS** | Chờ M2 xác nhận | `CustomerReturnRequestTest`, `VendorReturnRequestTest`, `AdminRefundTest`, `ReturnRequestServiceTest`, `BackendLogicFixesTest` |
+| **4.9. Thông báo Trong Ứng dụng** | **M5** | 2 | **2 / 2 PASS** | Chờ M5 xác nhận | `InAppNotificationTest`, `StorefrontAndOperationsPolishTest`, `BackendLogicFixesTest` |
+| **4.10. Giám sát Admin, Đối soát & Audit** | **M6** | 5 | **5 / 5 PASS** | 5/5 PASS · 09/12 | `AdminMonitoringAndSettlementTest`, `SettlementServiceTest`, `FinancialReconciliationTest`, `VendorDashboardStatsTest`, `StorefrontAndOperationsPolishTest` |
+| **4.11. Giao diện, Responsive & Bảo mật** | **M5** | 3 | **2 / 3 PASS** *(1 Visual)* | Chờ M5 xác nhận | `StorefrontAndOperationsPolishTest`, `IngredientSearchTest`, kiểm tra tĩnh XSS/403/404/500 *(riêng `UAT-UX-01` kiểm tra trực quan 375/768/1280px)* |
+| **Tổng cộng** | **M1–M6** | **49** | **47 Auto-PASS · 1 CLI PASS · 1 trực quan đang chờ** | **5 PASS thủ công · 44 chờ xác nhận** | **31 file test · 309 test cases · 2.152 assertions** |
 
 ### 3.2. Ma trận ánh xạ chi tiết từng mã kịch bản UAT
 
 | Mã TC | Phụ trách | Trạng thái Auto-Verify | Bằng chứng kiểm chứng tự động | Kết quả Thủ công |
 | :--- | :---: | :---: | :--- | :---: |
-| `UAT-AUTH-01` | M2 | PASS | `AuthenticationTest` (registration hash, ignore role/status, duplicate email) | [ ] |
-| `UAT-AUTH-02` | M2 | PASS | `AuthenticationTest` (demo login/logout, session regenerate) | [ ] |
-| `UAT-AUTH-03` | M2 | PASS | `AuthenticationTest` + `BackendLogicFixesTest` (5 fails lockout, countdown, IP spray) | [ ] |
-| `UAT-AUTH-04` | M2 | PASS | `AuthenticationTest` (locked user denied + active session logged out immediately) | [ ] |
-| `UAT-AUTH-05` | M2 | PASS | `AuthorizationTest` (guest redirect, role isolation 403 matrix) | [ ] |
-| `UAT-VND-01` | M3 | PASS | `VendorRegistrationTest` (PDF/JPG/PNG ≤ 5MB, private disk, reject invalid file) | [ ] |
-| `UAT-VND-02` | M3 | PASS | `VendorRegistrationTest` + `AuthorizationTest` (pending vendor blocked to `/vendor/pending`) | [ ] |
-| `UAT-VND-03` | M3 | PASS | `VendorRegistrationTest` (admin download 200, non-admin 403, not public URL) | [ ] |
-| `UAT-VND-04` | M3 | PASS | `VendorStatusTest` + `BackendLogicFixesTest` (reject reason required, resubmit, true `old_values`) | [ ] |
-| `UAT-VND-05` | M3 | PASS | `VendorStatusTest` + `Uc04ProductSearchTest` (approve/suspend/unsuspend, catalog hide, audit) | [ ] |
-| `UAT-CAT-01` | M4 | PASS | `Admin\IngredientManagementTest` (CRUD, duplicate guard, used-ingredient delete guard) | [ ] |
-| `UAT-CAT-02` | M4 | PASS | `CatalogAndBatchTest` + `IngredientSearchTest` (lookup alias, create SKU, submit) | [ ] |
-| `UAT-CAT-03` | M4 | PASS | `CatalogAndBatchTest` (used SKU/product delete blocked, cross-vendor 403) | [ ] |
-| `UAT-CAT-04` | M4 | PASS | `InAppNotificationTest` + `BackendLogicFixesTest` (approve/reject/hide/restore + notify) | [ ] |
-| `UAT-CAT-05` | M4 | PASS | `Uc04ProductSearchTest` + `StorefrontAndOperationsPolishTest` (`/products`, `/products/{slug}`, API 422) | [ ] |
-| `UAT-INV-01` | M4 | PASS | `VendorOperationsTest` (batch list ordering & available stock display) | [ ] |
-| `UAT-INV-02` | M4 | PASS | `VendorOperationsTest` + `CatalogAndBatchTest` (signed adjust, reason required, reserved guard) | [ ] |
-| `UAT-INV-03` | M4 | PASS | `VendorOperationsTest` + `CatalogAndBatchTest` (cross-vendor batch 403) | [ ] |
-| `UAT-INV-04` | M4 | PASS | `VendorOperationsTest` + `SprintFourSellabilityTest` (`batches:expire` VN timezone & idempotent) | [ ] |
-| `UAT-INV-05` | M4 | PASS | `StorefrontAndOperationsPolishTest` (`/vendor/inventory/create`, duplicate/expiry/ownership guards) | [ ] |
-| `UAT-ORD-01` | M1 | PASS | `CartServiceTest` + `CheckoutAndFefoTest` + `StorefrontAndOperationsPolishTest` (multi-vendor cart & badge) | [ ] |
-| `UAT-ORD-01B` | M1 | PASS | `StorefrontAndOperationsPolishTest` (inline checkout address, single default CRUD, ownership 403) | [ ] |
-| `UAT-ORD-02` | M1 | PASS | `CheckoutAndFefoTest` + `StorefrontAndOperationsPolishTest` (split orders, commission snapshot, idempotency) | [ ] |
-| `UAT-ORD-03` | M1 | PASS | `S3InventoryFefoTest` + `CheckoutAndFefoTest` (FEFO nearest expiry first, multi-batch split) | [ ] |
-| `UAT-ORD-04` | M1 | PASS | `OrderStatusServiceTest` + `CheckoutAndFefoTest` + `BackendLogicFixesTest` (release stock, block paid online cancel) | [ ] |
-| `UAT-ORD-05` | M1 | CLI Evidence | `tests/Load/S5CheckoutConcurrency.php` & [SPRINT_5_M3_CONCURRENCY_REPORT.md](SPRINT_5_M3_CONCURRENCY_REPORT.md) | [ ] |
-| `UAT-PAY-01` | M1 | PASS | `PaymentServiceTest` (tampered/missing/expired HMAC signature → 403) | [ ] |
-| `UAT-PAY-02` | M1 | PASS | `PaymentServiceTest` (FAILED callback & retry with new `txn_ref`) | [ ] |
-| `UAT-PAY-03` | M1 | PASS | `PaymentServiceTest` (PAID callback updates order + strict `txn_ref` idempotency) | [ ] |
-| `UAT-FUL-01` | M3 | PASS | `VendorOperationsTest` (scoped list, filter preserved on pagination, foreign order 403) | [ ] |
-| `UAT-FUL-02` | M3 | PASS | `OrderStatusServiceTest` + `VendorOperationsTest` (lifecycle, commit once on `shipped`) | [ ] |
-| `UAT-FUL-03` | M3 | PASS | `VendorOperationsTest` + `OrderStatusServiceTest` (reject requires reason, releases stock) | [ ] |
-| `UAT-FUL-04` | M3 | PASS | `OrderStatusServiceTest` + `BackendLogicFixesTest` (parent status derivation + COD `paid` sync) | [ ] |
-| `UAT-FUL-05` | M3 | PASS | `OrderStatusServiceTest` + `StorefrontAndOperationsPolishTest` + `BackendLogicFixesTest` (`orders:complete` & open return guard) | [ ] |
-| `UAT-RET-01` | M2 | PASS | `CustomerReturnRequestTest` + `ReturnRequestServiceTest` (7-day delivered window, completed blocked) | [ ] |
-| `UAT-RET-02` | M2 | PASS | `VendorReturnRequestTest` + `ReturnRequestServiceTest` (approve/receive once, ownership 403) | [ ] |
-| `UAT-RET-03` | M2 | PASS | `VendorReturnRequestTest` + `ReturnRequestServiceTest` + `BackendLogicFixesTest` (original batch restock, VN expiry check) | [ ] |
-| `UAT-RET-04` | M2 | PASS | `AdminRefundTest` + `ReturnRequestServiceTest` (unique reference, attestation, rollback on audit fail) | [ ] |
-| `UAT-RET-05` | M2 | PASS | `AdminRefundTest` + `VendorReturnRequestTest` (block refund before inspect, vendor reject) | [ ] |
-| `UAT-NTF-01` | M5 | PASS | `InAppNotificationTest` + `BackendLogicFixesTest` + `StorefrontAndOperationsPolishTest` (events + header badge) | [ ] |
-| `UAT-NTF-02` | M5 | PASS | `InAppNotificationTest` (mark read once, preserve first `read_at`, foreign notification blocked) | [ ] |
-| `UAT-ADM-01` | M6 | PASS | `AdminMonitoringAndSettlementTest` + `VendorDashboardStatsTest` (GMV, platform revenue, 7-day & top SKU) | [ ] |
-| `UAT-ADM-02` | M6 | PASS | `AdminMonitoringAndSettlementTest` (order filter by vendor/status/date & detail) | [ ] |
-| `UAT-ADM-03` | M6 | PASS | `AdminMonitoringAndSettlementTest` (lock/unlock with reason & audit, block self-lock) | [ ] |
-| `UAT-ADM-04` | M6 | PASS | `SettlementServiceTest` + `FinancialReconciliationTest` + `StorefrontAndOperationsPolishTest` (0 ₫ diff, idempotent, refund deduction) | [ ] |
-| `UAT-ADM-05` | M6 | PASS | `AdminMonitoringAndSettlementTest` (audit filter by actor/action/entity/date, non-admin 403) | [ ] |
-| `UAT-UX-01` | M5 | Manual Visual | Kiểm tra trực quan bằng DevTools trên trình duyệt tại `375px / 768px / 1280px` | [ ] |
-| `UAT-UX-02` | M5 | PASS | Quét tĩnh `0` `{!! !!}` trong toàn bộ Blade + `IngredientSearchTest` (escaped HTML) | [ ] |
-| `UAT-UX-03` | M5 | PASS | `AuthorizationTest` (403) + `StorefrontAndOperationsPolishTest` (404) + standalone `500.blade.php` + `APP_DEBUG=false` | [ ] |
+| `UAT-AUTH-01` | M2 | PASS | `AuthenticationTest` (registration hash, ignore role/status, duplicate email) | Chờ M2 xác nhận |
+| `UAT-AUTH-02` | M2 | PASS | `AuthenticationTest` (demo login/logout, session regenerate) | Chờ M2 xác nhận |
+| `UAT-AUTH-03` | M2 | PASS | `AuthenticationTest` + `BackendLogicFixesTest` (5 fails lockout, countdown, IP spray) | Chờ M2 xác nhận |
+| `UAT-AUTH-04` | M2 | PASS | `AuthenticationTest` (locked user denied + active session logged out immediately) | Chờ M2 xác nhận |
+| `UAT-AUTH-05` | M2 | PASS | `AuthorizationTest` (guest redirect, role isolation 403 matrix) | Chờ M2 xác nhận |
+| `UAT-VND-01` | M3 | PASS | `VendorRegistrationTest` (PDF/JPG/PNG ≤ 5MB, private disk, reject invalid file) | Chờ M3 xác nhận |
+| `UAT-VND-02` | M3 | PASS | `VendorRegistrationTest` + `AuthorizationTest` (pending vendor blocked to `/vendor/pending`) | Chờ M3 xác nhận |
+| `UAT-VND-03` | M3 | PASS | `VendorRegistrationTest` (admin download 200, non-admin 403, not public URL) | Chờ M3 xác nhận |
+| `UAT-VND-04` | M3 | PASS | `VendorStatusTest` + `BackendLogicFixesTest` (reject reason required, resubmit, true `old_values`) | Chờ M3 xác nhận |
+| `UAT-VND-05` | M3 | PASS | `VendorStatusTest` + `Uc04ProductSearchTest` (approve/suspend/unsuspend, catalog hide, audit) | Chờ M3 xác nhận |
+| `UAT-CAT-01` | M4 | PASS | `Admin\IngredientManagementTest` (CRUD, duplicate guard, used-ingredient delete guard) | Chờ M4 xác nhận |
+| `UAT-CAT-02` | M4 | PASS | `CatalogAndBatchTest` + `IngredientSearchTest` (lookup alias, create SKU, submit) | Chờ M4 xác nhận |
+| `UAT-CAT-03` | M4 | PASS | `CatalogAndBatchTest` (used SKU/product delete blocked, cross-vendor 403) | Chờ M4 xác nhận |
+| `UAT-CAT-04` | M4 | PASS | `InAppNotificationTest` + `BackendLogicFixesTest` (approve/reject/hide/restore + notify) | Chờ M4 xác nhận |
+| `UAT-CAT-05` | M4 | PASS | `Uc04ProductSearchTest` + `StorefrontAndOperationsPolishTest` (`/products`, `/products/{slug}`, API 422) | Chờ M4 xác nhận |
+| `UAT-INV-01` | M4 | PASS | `VendorOperationsTest` (batch list ordering & available stock display) | Chờ M4 xác nhận |
+| `UAT-INV-02` | M4 | PASS | `VendorOperationsTest` + `CatalogAndBatchTest` (signed adjust, reason required, reserved guard) | Chờ M4 xác nhận |
+| `UAT-INV-03` | M4 | PASS | `VendorOperationsTest` + `CatalogAndBatchTest` (cross-vendor batch 403) | Chờ M4 xác nhận |
+| `UAT-INV-04` | M4 | PASS | `VendorOperationsTest` + `SprintFourSellabilityTest` (`batches:expire` VN timezone & idempotent) | Chờ M4 xác nhận |
+| `UAT-INV-05` | M4 | PASS | `StorefrontAndOperationsPolishTest` (`/vendor/inventory/create`, duplicate/expiry/ownership guards) | Chờ M4 xác nhận |
+| `UAT-ORD-01` | M1 | PASS | `CartServiceTest` + `CheckoutAndFefoTest` + `StorefrontAndOperationsPolishTest` (multi-vendor cart & badge) | Chờ M1 xác nhận |
+| `UAT-ORD-01B` | M1 | PASS | `StorefrontAndOperationsPolishTest` (inline checkout address, single default CRUD, ownership 403) | Chờ M1 xác nhận |
+| `UAT-ORD-02` | M1 | PASS | `CheckoutAndFefoTest` + `StorefrontAndOperationsPolishTest` (split orders, commission snapshot, idempotency) | Chờ M1 xác nhận |
+| `UAT-ORD-03` | M1 | PASS | `S3InventoryFefoTest` + `CheckoutAndFefoTest` (FEFO nearest expiry first, multi-batch split) | Chờ M1 xác nhận |
+| `UAT-ORD-04` | M1 | PASS | `OrderStatusServiceTest` + `CheckoutAndFefoTest` + `BackendLogicFixesTest` (release stock, block paid online cancel) | Chờ M1 xác nhận |
+| `UAT-ORD-05` | M1 | CLI PASS · tồn 1 | 20 worker, 1 thành công, 19 hết hàng, 0 lỗi. Xem mục 3.3. | Chờ M1 xác nhận (CLI) |
+| `UAT-PAY-01` | M1 | PASS | `PaymentServiceTest` (tampered/missing/expired HMAC signature → 403) | Chờ M1 xác nhận |
+| `UAT-PAY-02` | M1 | PASS | `PaymentServiceTest` (FAILED callback & retry with new `txn_ref`) | Chờ M1 xác nhận |
+| `UAT-PAY-03` | M1 | PASS | `PaymentServiceTest` (PAID callback updates order + strict `txn_ref` idempotency) | Chờ M1 xác nhận |
+| `UAT-FUL-01` | M3 | PASS | `VendorOperationsTest` (scoped list, filter preserved on pagination, foreign order 403) | Chờ M3 xác nhận |
+| `UAT-FUL-02` | M3 | PASS | `OrderStatusServiceTest` + `VendorOperationsTest` (lifecycle, commit once on `shipped`) | Chờ M3 xác nhận |
+| `UAT-FUL-03` | M3 | PASS | `VendorOperationsTest` + `OrderStatusServiceTest` (reject requires reason, releases stock) | Chờ M3 xác nhận |
+| `UAT-FUL-04` | M3 | PASS | `OrderStatusServiceTest` + `BackendLogicFixesTest` (parent status derivation + COD `paid` sync) | Chờ M3 xác nhận |
+| `UAT-FUL-05` | M3 | PASS | `OrderStatusServiceTest` + `StorefrontAndOperationsPolishTest` + `BackendLogicFixesTest` (`orders:complete` & open return guard) | Chờ M3 xác nhận |
+| `UAT-RET-01` | M2 | PASS | `CustomerReturnRequestTest` + `ReturnRequestServiceTest` (7-day delivered window, completed blocked) | Chờ M2 xác nhận |
+| `UAT-RET-02` | M2 | PASS | `VendorReturnRequestTest` + `ReturnRequestServiceTest` (approve/receive once, ownership 403) | Chờ M2 xác nhận |
+| `UAT-RET-03` | M2 | PASS | `VendorReturnRequestTest` + `ReturnRequestServiceTest` + `BackendLogicFixesTest` (original batch restock, VN expiry check) | Chờ M2 xác nhận |
+| `UAT-RET-04` | M2 | PASS | `AdminRefundTest` + `ReturnRequestServiceTest` (unique reference, attestation, rollback on audit fail) | Chờ M2 xác nhận |
+| `UAT-RET-05` | M2 | PASS | `AdminRefundTest` + `VendorReturnRequestTest` (block refund before inspect, vendor reject) | Chờ M2 xác nhận |
+| `UAT-NTF-01` | M5 | PASS | `InAppNotificationTest` + `BackendLogicFixesTest` + `StorefrontAndOperationsPolishTest` (events + header badge) | Chờ M5 xác nhận |
+| `UAT-NTF-02` | M5 | PASS | `InAppNotificationTest` (mark read once, preserve first `read_at`, foreign notification blocked) | Chờ M5 xác nhận |
+| `UAT-ADM-01` | M6 | PASS | `AdminMonitoringAndSettlementTest` + `VendorDashboardStatsTest` (GMV, platform revenue, 7-day & top SKU) | PASS · 09/12 |
+| `UAT-ADM-02` | M6 | PASS | `AdminMonitoringAndSettlementTest` (order filter by vendor/status/date & detail) | PASS · 09/12 |
+| `UAT-ADM-03` | M6 | PASS | `AdminMonitoringAndSettlementTest` (lock/unlock with reason & audit, block self-lock) | PASS · 09/12 |
+| `UAT-ADM-04` | M6 | PASS | `SettlementServiceTest` + `FinancialReconciliationTest` + `StorefrontAndOperationsPolishTest` (0 ₫ diff, idempotent, refund deduction) | PASS · 09/12 |
+| `UAT-ADM-05` | M6 | PASS | `AdminMonitoringAndSettlementTest` (audit filter by actor/action/entity/date, non-admin 403) | PASS · 09/12 |
+| `UAT-UX-01` | M5 | Manual Visual | Kiểm tra trực quan bằng DevTools trên trình duyệt tại `375px / 768px / 1280px` | Chờ M5 xác nhận |
+| `UAT-UX-02` | M5 | PASS | Quét tĩnh `0` `{!! !!}` trong toàn bộ Blade + `IngredientSearchTest` (escaped HTML) | Chờ M5 xác nhận |
+| `UAT-UX-03` | M5 | PASS | `AuthorizationTest` (403) + `StorefrontAndOperationsPolishTest` (404) + standalone `500.blade.php` + `APP_DEBUG=false` | Chờ M5 xác nhận |
+
+
+### 3.3. Minh chứng đợt 09/12/2026
+
+Phiên chạy tại `8cb85e1`. M6 dùng trình duyệt với Nginx, PHP 8.4.27 và MySQL 8.0.46 trên DB UAT riêng. Ba bộ PHPUnit của M6 chạy với SQLite in-memory và đạt **20 ca, 182 assertions, 0 lỗi**.
+
+| Bộ PHPUnit | Ca đạt | Assertions |
+| --- | ---: | ---: |
+| `AdminMonitoringAndSettlementTest` | 5 | 85 |
+| `SettlementServiceTest` | 5 | 60 |
+| `FinancialReconciliationTest` | 10 | 37 |
+
+| Ca thủ công | Kết quả | Quan sát chính |
+| --- | :---: | --- |
+| `UAT-ADM-01` | PASS | GMV 2.470.000 ₫, hoa hồng 247.000 ₫ và dashboard từng gian hàng khớp dữ liệu. |
+| `UAT-ADM-02` | PASS | Đúng bộ lọc, trang 2 giữ tham số, chi tiết có khách hàng, SKU, lô và timeline. |
+| `UAT-ADM-03` | PASS | Tìm đúng tài khoản. Trạng thái Active → Locked → Active, có lý do và audit. |
+| `UAT-ADM-04` | PASS | Thực trả 657.000 ₫. Chốt lại giữ một dòng, có thông báo chi trả và HTTP 403 khi mở kỳ của Vendor khác. |
+| `UAT-ADM-05` | PASS | Đủ sự kiện và giá trị cũ/mới. Vendor và Customer nhận HTTP 403. |
+
+- **Đối soát.** Kỳ 01–09/12 gồm duy nhất `VO-2026-1001-A`, doanh số 730.000 ₫, hoa hồng 73.000 ₫, hoàn tiền 0 ₫, thực trả 657.000 ₫. Kỳ thử của Vendor 2 khấu trừ 100.000 ₫ hoàn tiền, còn 80.000 ₫ thực trả và loại kiện đang có yêu cầu trả hàng mở.
+- **Phân trang.** Bộ lọc Vendor, trạng thái và hai ngày được giữ khi chuyển từ 15 dòng ở trang 1 sang 1 dòng ở trang 2.
+- **`UAT-ORD-05`.** Một bản sao của [harness gốc](../tests/Load/S5CheckoutConcurrency.php) dùng tồn 1 và fixture tương ứng trong DB MySQL riêng. 20 PHP worker có 20 kết nối độc lập. Kết quả 1 đơn thành công, 19 yêu cầu hết hàng, 0 lỗi hệ thống. Cuối ca có 1 đơn, 1 thanh toán, 1 phân bổ giữ chỗ, tồn thực 1 và tồn giữ 1. [Báo cáo Sprint 5](SPRINT_5_M3_CONCURRENCY_REPORT.md) ghi lần chạy cũ với tồn 5.
 
 ---
 
 ## 4. Nhật Ký Lỗi Phát Hiện & Khắc Phục Trong Đợt Kiểm Tra (Defect Log)
 
-Toàn bộ **15 lỗi / điểm tồn đọng** phát hiện trong đợt tổng rà soát trước UAT (ngày 06/12/2026) đã được sửa triệt để, gắn test hồi quy và kiểm chứng **PASS** trên nhánh `main`:
+### 4.1. Lỗi đã xử lý trong đợt tiền-UAT
+
+Báo cáo tiền-UAT ngày 06/12 ghi 15 lỗi đã sửa và kiểm chứng trên nhánh `main`.
 
 | Mã lỗi | Phân loại | Mức độ | Mô tả lỗi phát hiện | Giải pháp khắc phục | Commit | Trạng thái |
 | :--- | :--- | :---: | :--- | :--- | :---: | :---: |
@@ -139,18 +162,36 @@ Toàn bộ **15 lỗi / điểm tồn đọng** phát hiện trong đợt tổng
 | **DEF-14** | Logic Backend | High | Vendor vẫn có thể bấm chuyển `delivered → completed` khi đang có trả hàng mở; đơn COD hoàn tất chưa tự đồng bộ `paid`; khách có thể tự hủy đơn online đã `paid`. | Chặn chuyển `completed` khi còn trả hàng mở, tự đồng bộ `paid` cho đơn COD khi `completed`, chặn tự hủy đơn online đã `paid`, thêm IP throttle & thông báo đầy đủ. | `a1ae4d1` | **Fixed & Verified** |
 | **DEF-15** | Hạ tầng & Setup | Medium | `setup.bat`/`setup.sh` ghi đè `APP_KEY` mỗi lần chạy, thiếu `db:seed` & `storage:link`; Nginx thiếu security headers. | Sửa script chỉ tạo `APP_KEY` khi trống, thêm `db:seed`/`storage:link`/`catalog:check-schema`; thêm security headers & chặn dotfile trong Nginx. | `0167166` | **Fixed & Verified** |
 
+
+### 4.2. Các mục đang mở ngày 09/12/2026
+
+| Mã | Ca | Mức độ | Tái hiện và kết quả | Phụ trách đề xuất | Trạng thái |
+| --- | --- | :---: | --- | --- | --- |
+| `UAT-M6-01` | `UAT-ADM-05` | Low | Trên trang chi tiết Vendor, duyệt hoặc khóa gian hàng demo. Thông báo thành công xuất hiện hai lần. Trạng thái và audit được ghi đúng. | M3 · Đạt | Mở. Chạy lại hai thao tác sau khi có bản sửa, kiểm tra mỗi thao tác hiện một thông báo. |
+| `UAT-M6-02` | `UAT-ORD-05` | Medium | Seeder và harness gốc cố định tồn 5. Khi dùng fixture tồn 1, harness gốc từ chối đầu vào. Lần chạy dùng bản sao tồn 1 đã PASS. | M1 · Giang | Mở. Chạy lại lệnh chính thức sau khi harness và fixture hỗ trợ tồn 1. |
+
 ---
 
-## 5. Kết Luận & Đề Xuất Trước Khi Bảo Vệ
+## 5. Kết Luận & Chuẩn Bị Ký Duyệt
 
-1. **Kết luận kỹ thuật:** Hệ thống BeautyPals tại nhánh `main` (`0167166`) đã đáp ứng đầy đủ toàn bộ tiêu chí chức năng, bảo mật, hiệu năng, đồng thời (concurrency), độ chính xác tài chính (**dung sai 0 ₫**) và chất lượng kiểm thử tự động (**309/309 PASS**).
-2. **Hạng mục cần nhóm hoàn tất trước khi chốt biên bản cuối:**
-   - Các thành viên **M1–M6** chạy qua phần kịch bản thủ công được phân công trong [UAT_CHECKLIST.md](UAT_CHECKLIST.md) trên `http://localhost:8081` (đặc biệt **M5** xác nhận `UAT-UX-01` trên 3 độ rộng `375px / 768px / 1280px` và **M1** chạy lại kiểm chứng `UAT-ORD-05`).
-   - Lưu ảnh chụp màn hình các luồng chính làm phụ lục báo cáo và điền chữ ký xác nhận ở Mục 6 bên dưới.
+M6 đã có minh chứng cho toàn bộ 5 ca được giao. Kết luận nghiệm thu của nhóm đang chờ **44 xác nhận** từ M1–M5. M1 đối chiếu kết quả CLI `UAT-ORD-05`. M5 bổ sung kết quả `UAT-UX-01` và ảnh tại 375, 768, 1280 px. Các thành viên ghi kết quả và minh chứng theo mã ca trước khi nhóm chốt biên bản. Các chữ ký và ngày ký do người có tên trong bảng điền.
+
+### 5.1. Hiện trạng Sprint 6 trên `main` tại `8cb85e1`
+
+| Mã | Trạng thái đối chiếu |
+| --- | --- |
+| `S4-06` | Đã tích hợp trả hàng và hoàn tiền. Hoàn kho đúng lô tại bước kiểm tra hàng trả. Đối soát loại kiện có yêu cầu mở và khấu trừ khoản đã hoàn. |
+| `S4-07` | Đã tích hợp thông báo trong ứng dụng. Thông báo đối soát được gửi khi chuyển kỳ sang `paid`. |
+| `S5-04` | Đã tích hợp bốn chỉ mục trên `products`, `skus`, `batches`, `vendor_orders`. [Benchmark MySQL Sprint 5](SPRINT_5_M2_CATALOG_INVENTORY.md) ghi kết quả. |
+| `S4-01` | Có bảng `vouchers` và `voucher_redemptions`. Luồng áp mã tại checkout và phạm vi theo Vendor thuộc phần phát triển tiếp. |
+| `S4-03` | Có bảng `reviews`, ràng buộc duy nhất theo dòng hàng, model và policy khung. Kiểm tra quyền sở hữu đơn, trạng thái giao hàng và giao diện đánh giá thuộc phần phát triển tiếp. |
+| `S4-04` | Có bảng `wishlists` với khóa ghép. Luồng thêm, bỏ và giao diện danh sách yêu thích thuộc phần phát triển tiếp. |
 
 ---
 
 ## 6. Xác Nhận Ký Duyệt Báo Cáo UAT (Sign-off)
+
+**Chờ ký duyệt của nhóm.** Kết quả kiểm thử M6 đã được ghi nhận trong mục 3.3.
 
 | Mã TV | Họ và tên | MSSV | Vai trò | Kết luận UAT | Ngày ký | Chữ ký |
 | :---: | :--- | :---: | :--- | :---: | :---: | :---: |
