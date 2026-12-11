@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -50,13 +51,8 @@ class AddressController extends Controller
             }
 
             Address::query()->create([
+                ...$validated,
                 'user_id' => $userId,
-                'receiver' => $validated['receiver'],
-                'phone' => $validated['phone'],
-                'line' => $validated['line'],
-                'ward' => $validated['ward'],
-                'district' => $validated['district'],
-                'city' => $validated['city'],
                 'is_default' => $makeDefault,
             ]);
         }, 3);
@@ -92,15 +88,8 @@ class AddressController extends Controller
                     ]);
             }
 
-            $locked->fill([
-                'receiver' => $validated['receiver'],
-                'phone' => $validated['phone'],
-                'line' => $validated['line'],
-                'ward' => $validated['ward'],
-                'district' => $validated['district'],
-                'city' => $validated['city'],
-                'is_default' => $wantsDefault ? true : $locked->is_default,
-            ]);
+            $locked->fill(Arr::except($validated, ['is_default']));
+            $locked->is_default = $wantsDefault || $locked->is_default;
             $locked->save();
         }, 3);
 
@@ -172,15 +161,16 @@ class AddressController extends Controller
             'phone' => ['required', 'string', 'max:20'],
             'line' => ['required', 'string', 'max:255'],
             'ward' => ['required', 'string', 'max:100'],
-            'district' => ['required', 'string', 'max:100'],
+            'district' => ['nullable', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
+            'legacy_address' => ['nullable', 'string', 'max:255'],
             'is_default' => ['sometimes', 'boolean'],
         ], [
             'receiver.required' => 'Vui lòng nhập tên người nhận.',
             'phone.required' => 'Vui lòng nhập số điện thoại nhận hàng.',
             'line.required' => 'Vui lòng nhập số nhà, tên đường.',
             'ward.required' => 'Vui lòng nhập phường / xã.',
-            'district.required' => 'Vui lòng nhập quận / huyện.',
+            'legacy_address.max' => 'Địa chỉ trước khi sáp nhập tối đa 255 ký tự.',
             'city.required' => 'Vui lòng nhập tỉnh / thành phố.',
         ]);
     }

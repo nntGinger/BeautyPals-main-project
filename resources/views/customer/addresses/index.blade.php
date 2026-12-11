@@ -116,12 +116,16 @@
                     <input id="addr-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Bến Nghé" required>
                 </div>
                 <div>
-                    <label for="addr-district">Quận / Huyện *</label>
-                    <input id="addr-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" required>
+                    <label for="addr-district">Quận / Huyện (không bắt buộc)</label>
+                    <input id="addr-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1">
                 </div>
                 <div>
                     <label for="addr-city">Tỉnh / Thành phố *</label>
                     <input id="addr-city" type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required>
+                </div>
+                <div>
+                    <label for="addr-legacy">Địa chỉ trước khi sáp nhập (không bắt buộc)</label>
+                    <input id="addr-legacy" type="text" name="legacy_address" value="{{ old('legacy_address') }}" maxlength="255">
                 </div>
             </div>
 
@@ -151,7 +155,7 @@
                                 @endif
                                 <div class="muted" style="margin-top: 0.25rem;">{{ $address->phone }}</div>
                                 <div style="margin-top: 0.25rem;">
-                                    {{ $address->line }}, {{ $address->ward }}, {{ $address->district }}, {{ $address->city }}
+                                    {{ $address->shippingLine() }}
                                 </div>
                             </div>
 
@@ -198,12 +202,16 @@
                                         <input id="edit-ward-{{ $address->id }}" type="text" name="ward" value="{{ $address->ward }}" maxlength="100" required>
                                     </div>
                                     <div>
-                                        <label for="edit-district-{{ $address->id }}">Quận / Huyện *</label>
-                                        <input id="edit-district-{{ $address->id }}" type="text" name="district" value="{{ $address->district }}" maxlength="100" required>
+                                        <label for="edit-district-{{ $address->id }}">Quận / Huyện (không bắt buộc)</label>
+                                        <input id="edit-district-{{ $address->id }}" type="text" name="district" value="{{ $address->district }}" maxlength="100">
                                     </div>
                                     <div>
                                         <label for="edit-city-{{ $address->id }}">Tỉnh / Thành phố *</label>
                                         <input id="edit-city-{{ $address->id }}" type="text" name="city" value="{{ $address->city }}" maxlength="100" required>
+                                    </div>
+                                    <div>
+                                        <label for="edit-legacy-{{ $address->id }}">Địa chỉ trước khi sáp nhập (không bắt buộc)</label>
+                                        <input id="edit-legacy-{{ $address->id }}" type="text" name="legacy_address" value="{{ $address->legacy_address }}" maxlength="255">
                                     </div>
                                 </div>
                                 <div style="margin-top: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\CartItem;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        ResetPassword::toMailUsing(function (User $user, string $token): MailMessage {
+            $path = route('password.reset', ['token' => $token, 'email' => $user->email], absolute: false);
+            $expires = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
+
+            return (new MailMessage)
+                ->subject('Đặt lại mật khẩu BeautyPals')
+                ->greeting('Xin chào '.$user->name.',')
+                ->line('BeautyPals đã nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.')
+                ->action('Đặt lại mật khẩu', rtrim(config('app.url'), '/').$path)
+                ->line("Liên kết này có hiệu lực trong {$expires} phút.")
+                ->line('Nếu bạn không yêu cầu đặt lại mật khẩu, bạn có thể bỏ qua email này.');
+        });
+
         Gate::before(
             fn (User $user) => $user->isLocked() ? false : null,
         );

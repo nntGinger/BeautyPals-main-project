@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SettlementController as AdminSettlementController
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Customer\AddressController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\Customer\PaymentSimulatorController;
+use App\Http\Controllers\Customer\ProfileController;
 use App\Http\Controllers\Customer\ReturnRequestController;
 use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\Customer\WishlistController;
@@ -49,6 +51,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestLink'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:6,1,password-link')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:10,1,password-reset')->name('password.update');
+
     // A-12: Vendor registration (new user + vendor in one step, guest only)
     Route::get('/vendor/register', [VendorRegistrationController::class, 'create'])->name('vendor.register.form');
     Route::post('/vendor/register', [VendorRegistrationController::class, 'store'])->name('vendor.register.store');
@@ -78,6 +87,11 @@ Route::middleware(['auth', 'role:customer'])
     ->group(function () {
         Route::get('/', CustomerDashboardController::class)->name('dashboard');
         Route::get('/dashboard', CustomerDashboardController::class);
+
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/password', [ProfileController::class, 'updatePassword'])
+            ->middleware('throttle:10,1,customer-password')->name('password.update');
 
         // Customer Shipping Addresses
         Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');

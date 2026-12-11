@@ -372,12 +372,16 @@
                         <input id="co-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Bến Nghé" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
                     </div>
                     <div>
-                        <label for="co-district" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Quận / Huyện *</label>
-                        <input id="co-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                        <label for="co-district" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Quận / Huyện (không bắt buộc)</label>
+                        <input id="co-district" type="text" name="district" value="{{ old('district') }}" maxlength="100" placeholder="VD: Quận 1" style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
                     </div>
                     <div>
                         <label for="co-city" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Tỉnh / Thành phố *</label>
                         <input id="co-city" type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
+                    </div>
+                    <div>
+                        <label for="co-legacy" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Địa chỉ trước khi sáp nhập (không bắt buộc)</label>
+                        <input id="co-legacy" type="text" name="legacy_address" value="{{ old('legacy_address') }}" maxlength="255" style="width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;">
                     </div>
                 </div>
 
@@ -464,10 +468,7 @@
                                         </span>
 
                                         <span class="bp-checkout__address-detail">
-                                            {{ $address->line }},
-                                            {{ $address->ward }},
-                                            {{ $address->district }},
-                                            {{ $address->city }}
+                                            {{ $address->shippingLine() }}
                                         </span>
 
                                     </span>

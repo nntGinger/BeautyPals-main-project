@@ -18,6 +18,7 @@ class Address extends Model
         'ward',
         'district',
         'city',
+        'legacy_address',
         'is_default',
     ];
 
@@ -38,5 +39,13 @@ class Address extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function shippingLine(): string
+    {
+        return implode(', ', array_filter(
+            [$this->line, $this->ward, $this->district, $this->city],
+            fn (?string $part): bool => $part !== null && $part !== '',
+        ));
     }
 }

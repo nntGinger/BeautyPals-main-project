@@ -162,19 +162,12 @@ class CheckoutService
 
                 ksort($vendorGroups);
 
-                $addressText = implode(', ', array_filter([
-                    $address->line,
-                    $address->ward,
-                    $address->district,
-                    $address->city,
-                ]));
-
                 $order = Order::query()->create([
                     'order_code' => $this->generateUniqueOrderCode(),
                     'customer_id' => $customerId,
                     'receiver' => $address->receiver,
                     'phone' => $address->phone,
-                    'address_text' => $addressText,
+                    'address_text' => $address->shippingLine(),
                     'subtotal' => $orderSubtotal,
                     'shipping_total' => 0,
                     'discount_total' => 0,

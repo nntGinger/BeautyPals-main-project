@@ -14,6 +14,8 @@
             <a class="btn btn-ghost" href="{{ route('customer.addresses.index') }}">Sổ địa chỉ</a>
             <a class="btn btn-ghost" href="{{ route('customer.return-requests.index') }}">Yêu cầu trả hàng</a>
             <a class="btn btn-ghost" href="{{ route('customer.payments.simulator') }}">Thanh toán trực tuyến (Mô phỏng)</a>
+            <a class="btn btn-ghost" href="{{ route('customer.profile.edit') }}">Hồ sơ</a>
+            <a class="btn btn-ghost" href="{{ route('customer.profile.edit') }}#doi-mat-khau">Đổi mật khẩu</a>
         </div>
     </div>
 @endsection
