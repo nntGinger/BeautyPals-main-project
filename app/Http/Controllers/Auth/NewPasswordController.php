@@ -59,7 +59,10 @@ class NewPasswordController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            return back()
+            return to_route('password.reset.legacy', [
+                'token' => $validated['token'],
+                'email' => $validated['email'],
+            ])
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.']);
         }

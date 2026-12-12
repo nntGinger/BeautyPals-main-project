@@ -41,6 +41,7 @@
             </div>
             <button type="submit">Đăng nhập</button>
         </form>
+        <p class="meta"><a href="{{ route('password.request') }}">Quên mật khẩu?</a></p>
         <p class="meta">
             Chưa có tài khoản?
             <a href="{{ route('register') }}">Đăng ký Customer</a>

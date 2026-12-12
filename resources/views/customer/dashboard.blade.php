@@ -422,7 +422,7 @@
 
             <ul class="bp-prof-menu">
                 <li>
-                    <a href="{{ route('customer.dashboard') }}#ho-so-ca-nhan" class="is-active" aria-current="page">
+                    <a href="{{ route('customer.profile.edit') }}" class="is-active" aria-current="page">
                         <span class="bp-prof-menu__left">
                             <span class="bp-prof-menu__icon" aria-hidden="true">◎</span>
                             <span>Hồ sơ cá nhân</span>

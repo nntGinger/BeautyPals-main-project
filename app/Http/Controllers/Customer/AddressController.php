@@ -49,6 +49,8 @@ class AddressController extends Controller
                     ]);
             }
 
+            $legacyAddress = $this->legacyAddress($validated);
+
             Address::query()->create([
                 'user_id' => $userId,
                 'receiver' => $validated['receiver'],
@@ -57,7 +59,8 @@ class AddressController extends Controller
                 'ward' => $validated['ward'],
                 'district' => filled($validated['district'] ?? null) ? trim((string) $validated['district']) : null,
                 'city' => $validated['city'],
-                'pre_merger_address' => filled($validated['pre_merger_address'] ?? null) ? trim((string) $validated['pre_merger_address']) : null,
+                'pre_merger_address' => $legacyAddress,
+                'legacy_address' => $legacyAddress,
                 'is_default' => $makeDefault,
             ]);
         }, 3);
@@ -98,6 +101,8 @@ class AddressController extends Controller
                     ]);
             }
 
+            $legacyAddress = $this->legacyAddress($validated);
+
             $locked->fill([
                 'receiver' => $validated['receiver'],
                 'phone' => $validated['phone'],
@@ -105,7 +110,8 @@ class AddressController extends Controller
                 'ward' => $validated['ward'],
                 'district' => filled($validated['district'] ?? null) ? trim((string) $validated['district']) : null,
                 'city' => $validated['city'],
-                'pre_merger_address' => filled($validated['pre_merger_address'] ?? null) ? trim((string) $validated['pre_merger_address']) : null,
+                'pre_merger_address' => $legacyAddress,
+                'legacy_address' => $legacyAddress,
                 'is_default' => $wantsDefault ? true : $locked->is_default,
             ]);
             $locked->save();
@@ -182,6 +188,7 @@ class AddressController extends Controller
             'district' => ['nullable', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
             'pre_merger_address' => ['nullable', 'string', 'max:255'],
+            'legacy_address' => ['nullable', 'string', 'max:255'],
             'is_default' => ['sometimes', 'boolean'],
         ], [
             'receiver.required' => 'Vui lòng nhập tên người nhận.',
@@ -190,6 +197,21 @@ class AddressController extends Controller
             'ward.required' => 'Vui lòng nhập phường / xã (địa chỉ mới).',
             'city.required' => 'Vui lòng nhập tỉnh / thành phố (địa chỉ mới).',
             'pre_merger_address.max' => 'Địa chỉ trước khi sáp nhập tối đa 255 ký tự.',
+            'legacy_address.max' => 'Địa chỉ trước khi sáp nhập tối đa 255 ký tự.',
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $validated
+     */
+    private function legacyAddress(array $validated): ?string
+    {
+        foreach (['legacy_address', 'pre_merger_address'] as $field) {
+            if (filled($validated[$field] ?? null)) {
+                return trim((string) $validated[$field]);
+            }
+        }
+
+        return null;
     }
 }

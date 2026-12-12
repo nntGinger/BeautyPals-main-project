@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS addresses (
   district        VARCHAR(100)    NULL,
   city            VARCHAR(100)    NOT NULL,
   pre_merger_address VARCHAR(255) NULL,
+  legacy_address  VARCHAR(255)    NULL,
   is_default      TINYINT(1)      NOT NULL DEFAULT 0,
   -- dong bo boi Address::booted(): bang user_id khi is_default = 1, NULL khi khong mac dinh; UNIQUE dam bao toi da 1 dia chi mac dinh/user
   default_user_id BIGINT UNSIGNED NULL,

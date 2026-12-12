@@ -12,7 +12,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VendorController as AdminVendorController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
-use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Catalog\CatalogController;
 use App\Http\Controllers\Catalog\SearchSuggestController;
@@ -60,11 +60,15 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
-    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:6,1')->name('password.email');
-    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
-    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+    Route::get('/forgot-password', [PasswordResetController::class, 'requestLink'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:6,1,password-link')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:10,1,password-reset')->name('password.update');
+    Route::get('/reset-password/legacy/{token}', [NewPasswordController::class, 'create'])
+        ->name('password.reset.legacy');
+    Route::post('/reset-password/store', [NewPasswordController::class, 'store'])
         ->middleware('throttle:6,1')->name('password.store');
 
     // A-12: Vendor registration (new user + vendor in one step, guest only)
@@ -97,8 +101,11 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('/', CustomerDashboardController::class)->name('dashboard');
         Route::get('/dashboard', CustomerDashboardController::class);
         Route::get('/profile', CustomerDashboardController::class)->name('profile.show');
-        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile/password', [ProfileController::class, 'updateDashboardPassword'])->name('profile.password');
+        Route::put('/password', [ProfileController::class, 'updatePassword'])
+            ->middleware('throttle:10,1,customer-password')->name('password.update');
 
         // Customer Shipping Addresses
         Route::get('/addresses', [AddressController::class, 'index'])->name('addresses.index');

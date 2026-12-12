@@ -12,7 +12,7 @@
             <div class="flash-error" role="alert">{{ $message }}</div>
         @enderror
 
-        <form method="POST" action="{{ route('password.store') }}" class="stack">
+        <form method="POST" action="{{ route('password.update') }}" class="stack">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
 

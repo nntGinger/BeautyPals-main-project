@@ -19,6 +19,7 @@ class Address extends Model
         'district',
         'city',
         'pre_merger_address',
+        'legacy_address',
         'is_default',
     ];
 
@@ -54,11 +55,19 @@ class Address extends Model
     public function fullSnapshot(): string
     {
         $primary = $this->formattedAddress();
+        $legacyAddress = filled($this->pre_merger_address)
+            ? $this->pre_merger_address
+            : $this->legacy_address;
 
-        if (filled($this->pre_merger_address)) {
-            return $primary.' (Trước sáp nhập: '.trim((string) $this->pre_merger_address).')';
+        if (filled($legacyAddress)) {
+            return $primary.' (Trước sáp nhập: '.trim((string) $legacyAddress).')';
         }
 
         return $primary;
+    }
+
+    public function shippingLine(): string
+    {
+        return $this->formattedAddress();
     }
 }
