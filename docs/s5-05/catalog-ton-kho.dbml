@@ -1,0 +1,204 @@
+// BeautyPals S5-05. Source: database/schema.sql at 29ca2fdef78697880432851c35b98a29653f8082
+// users, vendors and order_items are projected to columns relevant to Chapter 3.
+// Primary and unique keys are retained on projected columns. Other indexes and CHECK clauses are in SQL.
+
+Table users {
+  id "bigint unsigned" [not null, pk, increment]
+}
+
+Table vendors {
+  id "bigint unsigned" [not null, pk, increment]
+  owner_user_id "bigint unsigned" [not null]
+  store_name varchar(150) [not null]
+  status varchar(20) [not null, default: 'pending']
+  indexes {
+    (owner_user_id) [unique, name: 'uq_vendors_owner']
+    (store_name) [unique, name: 'uq_vendors_store_name']
+  }
+}
+
+Table brands {
+  id "bigint unsigned" [not null, pk, increment]
+  name varchar(120) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (name) [unique, name: 'uq_brands_name']
+  }
+}
+
+Table categories {
+  id "bigint unsigned" [not null, pk, increment]
+  parent_id "bigint unsigned" [null]
+  name varchar(120) [not null]
+  slug varchar(150) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (slug) [unique, name: 'uq_categories_slug']
+  }
+}
+
+Table skin_types {
+  id "bigint unsigned" [not null, pk, increment]
+  name varchar(60) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (name) [unique, name: 'uq_skin_types_name']
+  }
+}
+
+Table products {
+  id "bigint unsigned" [not null, pk, increment]
+  vendor_id "bigint unsigned" [not null]
+  brand_id "bigint unsigned" [null]
+  category_id "bigint unsigned" [not null]
+  name varchar(200) [not null]
+  slug varchar(220) [not null]
+  description text [null]
+  status varchar(20) [not null, default: 'draft']
+  reject_reason varchar(255) [null]
+  moderated_by "bigint unsigned" [null]
+  moderated_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (slug) [unique, name: 'uq_products_slug']
+  }
+}
+
+Table product_skin_type {
+  product_id "bigint unsigned" [not null]
+  skin_type_id "bigint unsigned" [not null]
+  indexes {
+    (product_id, skin_type_id) [pk]
+  }
+}
+
+Table skus {
+  id "bigint unsigned" [not null, pk, increment]
+  product_id "bigint unsigned" [not null]
+  sku_code varchar(60) [not null]
+  variant_name varchar(100) [not null]
+  price "bigint unsigned" [not null]
+  size varchar(50) [null]
+  is_active tinyint(1) [not null, default: 1]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (sku_code) [unique, name: 'uq_skus_code']
+  }
+}
+
+Table product_images {
+  id "bigint unsigned" [not null, pk, increment]
+  product_id "bigint unsigned" [not null]
+  path varchar(255) [not null]
+  sort "smallint unsigned" [not null, default: 0]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table ingredients {
+  id "bigint unsigned" [not null, pk, increment]
+  inci_name varchar(150) [not null]
+  display_name varchar(150) [not null]
+  function varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (inci_name) [unique, name: 'uq_ingredients_inci']
+  }
+}
+
+Table ingredient_aliases {
+  id "bigint unsigned" [not null, pk, increment]
+  ingredient_id "bigint unsigned" [not null]
+  alias varchar(150) [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (alias) [unique, name: 'uq_ingredient_aliases_alias']
+  }
+}
+
+Table product_ingredients {
+  product_id "bigint unsigned" [not null]
+  ingredient_id "bigint unsigned" [not null]
+  position "smallint unsigned" [not null]
+  concentration decimal(5,2) [null]
+  indexes {
+    (product_id, ingredient_id) [pk]
+    (product_id, position) [unique, name: 'uq_product_ingredients_position']
+  }
+}
+
+Table batches {
+  id "bigint unsigned" [not null, pk, increment]
+  sku_id "bigint unsigned" [not null]
+  batch_no varchar(60) [not null]
+  mfg_date date [not null]
+  exp_date date [not null]
+  qty_received "int unsigned" [not null]
+  qty_on_hand "int unsigned" [not null]
+  qty_reserved "int unsigned" [not null, default: 0]
+  status varchar(20) [not null, default: 'active']
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (sku_id, batch_no) [unique, name: 'uq_batches_sku_batch']
+  }
+}
+
+Table order_items {
+  id "bigint unsigned" [not null, pk, increment]
+  sku_id "bigint unsigned" [not null]
+  qty "int unsigned" [not null]
+}
+
+Table order_item_allocations {
+  id "bigint unsigned" [not null, pk, increment]
+  order_item_id "bigint unsigned" [not null]
+  batch_id "bigint unsigned" [not null]
+  qty "int unsigned" [not null]
+  status varchar(20) [not null, default: 'held']
+  expires_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (order_item_id, batch_id) [unique, name: 'uq_allocations_item_batch']
+  }
+}
+
+Table stock_movements {
+  id "bigint unsigned" [not null, pk, increment]
+  batch_id "bigint unsigned" [not null]
+  type varchar(20) [not null]
+  qty int [not null]
+  ref_type varchar(40) [null]
+  ref_id "bigint unsigned" [null]
+  created_by "bigint unsigned" [null]
+  reason varchar(500) [null]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Ref fk_vendors_owner: users.id - vendors.owner_user_id
+Ref fk_categories_parent: categories.parent_id > categories.id
+Ref fk_products_vendor: products.vendor_id > vendors.id
+Ref fk_products_brand: products.brand_id > brands.id [delete: set null]
+Ref fk_products_category: products.category_id > categories.id
+Ref fk_products_moderator: products.moderated_by > users.id [delete: set null]
+Ref fk_pst_product: product_skin_type.product_id > products.id
+Ref fk_pst_skin_type: product_skin_type.skin_type_id > skin_types.id [delete: cascade]
+Ref fk_skus_product: skus.product_id > products.id [delete: cascade]
+Ref fk_product_images_product: product_images.product_id > products.id [delete: cascade]
+Ref fk_ingredient_aliases_ingredient: ingredient_aliases.ingredient_id > ingredients.id [delete: cascade]
+Ref fk_pi_product: product_ingredients.product_id > products.id
+Ref fk_pi_ingredient: product_ingredients.ingredient_id > ingredients.id
+Ref fk_batches_sku: batches.sku_id > skus.id
+Ref fk_order_items_sku: order_items.sku_id > skus.id
+Ref fk_allocations_item: order_item_allocations.order_item_id > order_items.id
+Ref fk_allocations_batch: order_item_allocations.batch_id > batches.id
+Ref fk_stock_movements_batch: stock_movements.batch_id > batches.id
+Ref fk_stock_movements_user: stock_movements.created_by > users.id [delete: set null]
