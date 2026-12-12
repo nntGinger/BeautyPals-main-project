@@ -3,35 +3,35 @@
 > **Môn học:** Phát triển ứng dụng Web (IS207) — Nhóm 8<br>
 > **Đề tài:** Sàn Thương Mại Điện Tử Mỹ Phẩm Đa Nhà Bán BeautyPals<br>
 > **Giảng viên hướng dẫn:** ThS. Tạ Việt Phương<br>
-> **Phiên bản nghiệm thu:** Nhánh `main` — cập nhật đợt hoàn thiện UI/UX, tính năng mở rộng & sửa lỗi ưu tiên P0 (07/12/2026)<br>
+> **Phiên bản nghiệm thu:** Nhánh `main` tại `cb9a676` — cập nhật đợt hoàn thiện UI/UX, tính năng mở rộng & sửa lỗi ưu tiên P0 (12/12/2026)<br>
 > **Môi trường kiểm thử:** Docker Compose (Nginx Alpine + PHP 8.4-FPM + MySQL 8.0 · `http://localhost:8081`)<br>
 > **Tài liệu kịch bản & phân công chi tiết:** [UAT_CHECKLIST.md](UAT_CHECKLIST.md)<br>
-> **Ngày cập nhật báo cáo:** 07/12/2026
+> **Ngày cập nhật báo cáo:** 12/12/2026
 
 ---
 
 ## 1. Tóm Tắt Điều Hành (Executive Summary)
 
-Đợt rà soát và kiểm chứng tiền-UAT / UAT mới nhất trên nhánh `main` (ngày **07/12/2026**) đã mở rộng phạm vi kiểm thử lên **58 kịch bản UAT** (12 nhóm chức năng) và bổ sung **6 gói Review Frontend song song (`FE-1` → `FE-6`)** phủ trọn **67 màn hình/partial Blade** không chồng chéo và không phải chờ nhau.
+Đợt rà soát và kiểm chứng tiền-UAT / UAT mới nhất trên nhánh `main` (ngày **12/12/2026**) đã mở rộng phạm vi kiểm thử lên **58 kịch bản UAT** (12 nhóm chức năng) và bổ sung **6 gói Review Frontend song song (`FE-1` → `FE-6`)** phủ trọn **67 màn hình/partial Blade** không chồng chéo và không phải chờ nhau.
 
 ### Kết quả nổi bật
-- **Kiểm thử tự động (PHPUnit):** **328 / 328 tests PASS (2.443 assertions, 0 failed)** trên **38 file test** (tăng thêm **19 test mới** so với mốc 309 tests ngày 06/12/2026, phủ trọn Đánh giá, Wishlist, Public Storefront, Quên mật khẩu, Voucher, Thanh toán online mô phỏng, Search Suggest, INCI/Alias search, Mua ngay tách giỏ & chọn món thanh toán, Pop-up phân loại SKU, hoàn lượt voucher khi Vendor từ chối, cảnh báo lô cận hạn FEFO, xuất CSV đối soát và E2E).
+- **Kiểm thử tự động (PHPUnit):** **343 / 343 tests PASS (2.812 assertions, 0 failed)** trên **33 file test** (tăng thêm **34 test mới** so với mốc 309 tests ngày 06/12/2026, phủ trọn Đánh giá, Wishlist, Public Storefront, Quên mật khẩu, Voucher, Thanh toán online mô phỏng, Search Suggest, INCI/Alias search, Mua ngay tách giỏ & chọn món thanh toán, Pop-up phân loại SKU, hoàn lượt voucher khi Vendor từ chối, cảnh báo lô cận hạn FEFO, xuất CSV đối soát và E2E).
 - **Độ phủ kiểm chứng kịch bản UAT:** **56 / 58 kịch bản UAT** đã được chứng minh trực tiếp bằng bộ test tự động HTTP/Service (`Auto-Verified PASS`); **2 kịch bản đặc thù** gồm kiểm thử tải đồng thời CLI (`UAT-ORD-05` — có báo cáo riêng tại [SPRINT_5_M3_CONCURRENCY_REPORT.md](SPRINT_5_M3_CONCURRENCY_REPORT.md)) và kiểm thử trực quan responsive đa độ rộng (`UAT-UX-01` — chia đều 6 gói `FE-1` → `FE-6` cho **M1–M6** chạy song song trên trình duyệt `375px / 768px / 1280px`).
 - **Xử lý lỗi & hoàn thiện trong đợt 06–07/12/2026:** Khắc phục dứt điểm **19 lỗi/tồn đọng thực tế** (`DEF-01` → `DEF-19`), bao gồm toàn bộ 4 hạng mục ưu tiên P0 (đồng bộ tìm kiếm hoạt chất INCI/Alias, tách riêng luồng `Mua ngay` + checkbox chọn món giỏ hàng, hoàn lượt Voucher khi toàn bộ đơn con bị từ chối, đồng nhất thẻ sản phẩm 2 nút + pop-up phân loại trên toàn sàn và thêm `Mua ngay` ở PDP). Hiện **0 lỗi Blocker/High** còn mở.
 - **Đánh giá sẵn sàng:** **SẴN SÀNG (GO)** cho phiên review frontend song song & ký duyệt UAT thủ công cuối cùng của nhóm (M1–M6).
 
 ---
 
-## 2. Kết Quả Kiểm Chứng Kỹ Thuật & Tự Động (Technical Baseline — 07/12/2026)
+## 2. Kết Quả Kiểm Chứng Kỹ Thuật & Tự Động (Technical Baseline — 12/12/2026)
 
 | Hạng mục kiểm chứng | Lệnh / Công cụ thực thi | Môi trường | Kết quả | Chi tiết đo được |
 | :--- | :--- | :--- | :---: | :--- |
-| **Toàn bộ PHPUnit Suite** | `php artisan test` | PHP 8.4 · SQLite `:memory:` | **PASS** | `328 passed (2.443 assertions), 0 failed` (`38` file test) |
+| **Toàn bộ PHPUnit Suite** | `php artisan test` | PHP 8.5.12 · SQLite `:memory:` | **PASS** | `343 passed (2.812 assertions), 0 failed` (`33` file test) |
 | **PHPUnit trên MySQL 8.0 (Baseline Sprint 5)** | `php artisan test` (trên DB test tạm MySQL) | Docker PHP 8.4 · MySQL 8.0 | **PASS** | `108` core tests & `302` full baseline tests PASS (`0` failed) |
 | **Chuẩn hóa mã nguồn (Code Style)** | `php vendor/bin/pint --test` | PHP 8.4 | **PASS** | `result: passed`, `0` lỗi chuẩn PSR-12/Laravel |
 | **Kiểm tra cú pháp JavaScript** | `node --check public/js/*.js` | Node.js | **PASS** | `0` lỗi cú pháp (`cart-ajax.js`, `quick-buy-modal.js`, `search-suggest.js`, `wishlist-toggle.js`, `form-guard.js`) |
 | **Biên dịch Blade & Whitespace Check** | `php artisan view:cache`, `view:clear`, `git diff --check` | PHP 8.4 | **PASS** | `0` lỗi cú pháp trên toàn bộ **67 file Blade** |
-| **Migration, Schema & Routes** | `php artisan migrate`, `route:list`, `catalog:check-schema` | Docker MySQL 8.0 · PHP 8.4 | **PASS** | **14 migrations** (gồm migration địa chỉ hậu sáp nhập), **115 routes**, lược đồ Catalog hợp lệ |
+| **Migration, Schema & Routes** | `php artisan migrate`, `route:list`, `catalog:check-schema` | Docker MySQL 8.0 · PHP 8.4 | **PASS** | **15 migrations** (gồm migration địa chỉ hậu sáp nhập), **124 routes**, lược đồ Catalog hợp lệ |
 | **Kiểm tra Live Storefront (HTTP 200)** | HTTP probe `/`, `/products`, `/products?q=Niacinamide`, `/stores/1`, PDP, CSS/JS | Docker `http://localhost:8081` | **PASS** | Toàn bộ trả về **HTTP 200**; render đủ 2 nút, pop-up phân loại và tìm kiếm INCI |
 | **Lịch tác vụ nền (Scheduler)** | `php artisan schedule:list`, `batches:expire`, `orders:complete` | Docker PHP 8.4 | **PASS** | Đồng bộ `00:00` `Asia/Ho_Chi_Minh` (`0 17 * * *` UTC) |
 | **Cấu hình Nginx & Bảo mật HTTP** | `nginx -t` + quét tĩnh Blade | Docker Nginx Alpine | **PASS** | Bật `X-Frame-Options`, `nosniff`, `Referrer-Policy`, chặn dotfile; không dùng `<svg>` trong Admin Shell |
@@ -40,7 +40,7 @@
 
 ## 3. Tổng Hợp Kết Quả 58 Kịch Bản UAT & 6 Gói Review Frontend
 
-> **Lưu ý minh bạch:** Cột **Kiểm chứng tự động** phản ánh kết quả chạy thực tế bằng bộ test tự động HTTP/Service ngày 07/12/2026. Cột **UAT Thủ công (Trình duyệt)** để các thành viên `M1–M6` điền kết quả sau khi thực hiện bấm thử trực tiếp trên `http://localhost:8081`.
+> **Lưu ý minh bạch:** Cột **Kiểm chứng tự động** phản ánh kết quả chạy thực tế bằng bộ test tự động HTTP/Service ngày 12/12/2026. Cột **UAT Thủ công (Trình duyệt)** để các thành viên `M1–M6` điền kết quả sau khi thực hiện bấm thử trực tiếp trên `http://localhost:8081`.
 
 ### 3.1. Theo dõi tiến độ 6 gói Review Frontend Song Song *(Không chồng chéo · Không chờ nhau)*
 
@@ -69,7 +69,7 @@
 | **4.10. Giám sát Admin, Đối soát CSV & Audit** | **M6** | 5 | **5 / 5 PASS** | *(Chờ M6 ký)* | `AdminMonitoringAndSettlementTest`, `SettlementServiceTest`, `FinancialReconciliationTest`, `VendorDashboardStatsTest`, `OperationsEnhancementTest` |
 | **4.11. Yêu thích, Đánh giá & SEO** | **M5** | 3 | **3 / 3 PASS** | *(Chờ M5 ký)* | `WishlistAndStoreTest`, `ReviewTest`, `OperationsEnhancementTest`, `EndToEndPurchaseFlowTest` |
 | **4.12. Giao diện, Responsive & Bảo mật** | **M5** *(+ M1–M6)* | 3 | **2 / 3 PASS** *(1 Visual)* | *(Chờ M1–M6 ký)* | `StorefrontAndOperationsPolishTest`, `IngredientSearchTest`, `AuthorizationTest` *(riêng `UAT-UX-01` thực hiện qua 6 gói FE)* |
-| **Tổng cộng** | **M1–M6** | **58** | **56 Auto-PASS · 1 CLI Load · 1 Visual Manual** | *(Cập nhật sau phiên test nhóm)* | **38 file test · 328 test cases · 2.443 assertions** |
+| **Tổng cộng** | **M1–M6** | **58** | **56 Auto-PASS · 1 CLI Load · 1 Visual Manual** | *(Cập nhật sau phiên test nhóm)* | **33 file test · 343 test cases · 2.812 assertions** |
 
 ### 3.3. Ma trận ánh xạ chi tiết 58 mã kịch bản UAT
 
@@ -166,7 +166,7 @@ Toàn bộ **19 lỗi / điểm tồn đọng** phát hiện qua 2 đợt rà so
 
 ## 5. Kết Luận & Đề Xuất Trước Khi Bảo Vệ
 
-1. **Kết luận kỹ thuật:** Hệ thống BeautyPals (cập nhật 07/12/2026) đã hoàn thiện cả các phân hệ cốt lõi lẫn các tính năng mở rộng (`Voucher`, `Đánh giá`, `Wishlist`, `Public Storefront`, `Quên mật khẩu`, `Địa chỉ hậu sáp nhập`, `Pop-up chọn phân loại & Mua ngay tách giỏ`, `Tìm kiếm INCI/Alias`, `Xuất CSV đối soát`, `Cảnh báo lô cận hạn FEFO`) với **328/328 test PHPUnit PASS (2.443 assertions)**, **0 lỗi Pint**, **dung sai tài chính 0 ₫**.
+1. **Kết luận kỹ thuật:** Hệ thống BeautyPals (cập nhật 12/12/2026) đã hoàn thiện cả các phân hệ cốt lõi lẫn các tính năng mở rộng (`Voucher`, `Đánh giá`, `Wishlist`, `Public Storefront`, `Quên mật khẩu`, `Địa chỉ hậu sáp nhập`, `Pop-up chọn phân loại & Mua ngay tách giỏ`, `Tìm kiếm INCI/Alias`, `Xuất CSV đối soát`, `Cảnh báo lô cận hạn FEFO`) với **343/343 test PHPUnit PASS (2.812 assertions)**, **0 lỗi Pint**, **dung sai tài chính 0 ₫**.
 2. **Hạng mục nhóm cần hoàn tất song song trước khi ký biên bản cuối:**
    - **Bước 1 (Chạy đồng thời 6 người — không chờ nhau):** Cả 6 thành viên **M1–M6** chạy gói Review Frontend độc lập `FE-1` → `FE-6` theo Bảng 2.1 trong [UAT_CHECKLIST.md](UAT_CHECKLIST.md) trên `http://localhost:8081` ở 3 kích thước `375px / 768px / 1280px` và điền kết quả vào Bảng 3.1 phía trên.
    - **Bước 2:** Hoàn thành các kịch bản UAT nghiệp vụ theo phân công chéo, chụp ảnh màn hình bằng chứng và điền chữ ký xác nhận ở Mục 6 bên dưới.

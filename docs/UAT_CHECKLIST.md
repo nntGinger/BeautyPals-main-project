@@ -5,7 +5,8 @@
 > **Phiên bản đối chiếu:** Nhánh `main` — đã hoàn thiện Sprint 1–6, tái thiết kế giao diện Storefront & Admin Shell, địa chỉ hậu sáp nhập, đánh giá/wishlist/voucher/thanh toán trực tuyến mô phỏng, thẻ sản phẩm 2 nút (`Thêm vào giỏ` + `Mua ngay`) kèm pop-up chọn phân loại, tách luồng Mua ngay/chọn món giỏ hàng và tìm kiếm hoạt chất INCI/Alias<br>
 > **Môi trường kiểm thử:** Local Docker (`http://localhost:8081`, Nginx + PHP 8.4-FPM + MySQL 8.0)<br>
 > **Tài liệu báo cáo kết quả đi kèm:** [UAT_REPORT.md](UAT_REPORT.md)<br>
-> **Ngày cập nhật:** 07/12/2026
+> **Phiên bản đối chiếu:** Nhánh `main` tại `cb9a676` (12/12/2026)<br>
+> **Ngày cập nhật:** 12/12/2026
 
 ---
 
@@ -17,7 +18,7 @@ Tài liệu này dùng để kiểm thử thủ công đầu-cuối (End-to-End 
 1. **100%** các kịch bản mức **Nghiêm trọng (Critical / P0)** đạt **PASS** (Đăng nhập/RBAC, Duyệt Vendor & Sản phẩm, INCI/Catalog, FEFO/Đặt hàng/Chọn món/Mua ngay/Voucher/Hủy đơn, Vòng đời đơn hàng, Đối soát tài chính, Trả hàng & Hoàn tiền).
 2. Không còn lỗi mức **High/Blocker** chưa được khắc phục; không phát sinh lỗi `HTTP 500`, không rò rỉ stack trace.
 3. Số liệu tồn kho (`qty_on_hand`, `qty_reserved`) và tiền tệ (`subtotal`, `discount_total`, `commission_amount`, `refund_total`, `net_payout`, `refund_amount`) khớp tuyệt đối (**dung sai 0 ₫**).
-4. Toàn bộ bộ kiểm thử tự động song song đi kèm (`php artisan test`) đạt **100% PASS** (`328 passed / 2.443 assertions`, `38` file test) và chuẩn hóa code (`php vendor/bin/pint --test`) đạt **PASS (`0` lỗi)**.
+4. Toàn bộ bộ kiểm thử tự động song song đi kèm (`php artisan test`) đạt **100% PASS** (`343 passed / 2.812 assertions`, `33` file test) và chuẩn hóa code (`php vendor/bin/pint --test`) đạt **PASS (`0` lỗi)**.
 
 ---
 

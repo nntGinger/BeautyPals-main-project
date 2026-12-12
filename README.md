@@ -48,7 +48,7 @@ MainProject/
 │   │                             # Inventory/ReservationService, InventoryService, BatchService
 │   └── Support/                  # InventoryDate (Asia/Ho_Chi_Minh), MediaUrl (cache ảnh nội bộ)
 ├── database/
-│   ├── migrations/               # 14 file Laravel migrations (gồm địa chỉ hậu sáp nhập)
+│   ├── migrations/               # 15 file Laravel migrations (gồm địa chỉ hậu sáp nhập)
 │   ├── seeders/                  # Dữ liệu demo đầy đủ (User, Vendor, Product, INCI, Batch, Order, Voucher)
 │   └── schema.sql                # Lược đồ SQL thuần đồng bộ đủ 35 bảng (đã kiểm chứng trên MySQL 8.0)
 ├── docker/                       # Cấu hình Nginx (security headers) & PHP 8.4-FPM
@@ -66,8 +66,8 @@ MainProject/
 │   └── js/                       # cart-ajax.js, quick-buy-modal.js, search-suggest.js, wishlist-toggle.js...
 ├── resources/views/              # 67 template Blade: layouts/, partials/, components/, auth/, catalog/,
 │                                 # stores/, customer/, vendor/, admin/, returns/, notifications/, errors/
-├── routes/                       # web.php (115 routes), uc04_catalog.php, console.php (Scheduler)
-├── tests/                        # 38 file test PHPUnit (Feature + Unit) & Load concurrency scripts
+├── routes/                       # web.php (124 routes), uc04_catalog.php, console.php (Scheduler)
+├── tests/                        # 33 file test PHPUnit (Feature + Unit) & Load concurrency scripts
 ├── .github/workflows/ci.yml      # GitHub Actions CI: Laravel Pint + Migrate/Seed + PHPUnit trên MySQL 8.0
 ├── docker-compose.yml            # Stack: Nginx (8081) + PHP 8.4-FPM + MySQL 8.0 (3308)
 └── setup.bat / setup.sh          # Script khởi tạo tự động an toàn (idempotent)
@@ -152,7 +152,7 @@ Chạy `php artisan db:seed` trước khi sử dụng. **Mật khẩu chung:** `
 
 ---
 
-## 5. Các phân hệ & Route chức năng chính (`115 routes`)
+## 5. Các phân hệ & Route chức năng chính (`124 routes`)
 
 - **Công khai (Guest & mọi vai trò):**
   - `/` (Trang chủ BeautyPals: Hero slider, vòng tròn danh mục, carousel pastel, marquee thương hiệu, thẻ sản phẩm 2 nút + Pop-up chọn phân loại `#bp-quick-buy-modal`).
@@ -196,10 +196,10 @@ docker compose exec app php artisan route:list
 ```
 
 ### Trạng thái kiểm chứng hiện tại (cập nhật 08/12/2026)
-- **PHPUnit:** **`328 passed (2.443 assertions), 0 failed`** trên **38 file test** (phủ xác thực/RBAC/quên mật khẩu, duyệt Vendor & giấy phép private, INCI/Alias & Catalog/Storefront, tồn kho theo lô & FEFO, chọn món giỏ hàng/Mua ngay tách giỏ/Voucher/hoàn lượt khi hủy & từ chối, thanh toán HMAC-SHA256, vòng đời đơn & email queued, trả hàng/hoàn kho/hoàn tiền, đánh giá/wishlist, đối soát CSV, Audit Log & E2E).
+- **PHPUnit:** **`343 passed (2.812 assertions), 0 failed`** trên **33 file test** (phủ xác thực/RBAC/quên mật khẩu, duyệt Vendor & giấy phép private, INCI/Alias & Catalog/Storefront, tồn kho theo lô & FEFO, chọn món giỏ hàng/Mua ngay tách giỏ/Voucher/hoàn lượt khi hủy & từ chối, thanh toán HMAC-SHA256, vòng đời đơn & email queued, trả hàng/hoàn kho/hoàn tiền, đánh giá/wishlist, đối soát CSV, Audit Log & E2E).
 - **Laravel Pint:** **PASS (`0` lỗi)**.
 - **CI GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)):** tự động chạy Pint, `migrate:fresh --seed`, `catalog:check-schema` và PHPUnit trên **MySQL 8.0** + SQLite.
-- **Lược đồ SQL ([database/schema.sql](database/schema.sql)):** đồng bộ toàn bộ **14 Laravel migrations** (35 bảng, gồm `addresses.district` nullable & `pre_merger_address`, `return_refund_confirmations`, `net_payable`, `stock_movements.reason`).
+- **Lược đồ SQL ([database/schema.sql](database/schema.sql)):** đồng bộ toàn bộ **15 Laravel migrations** (35 bảng, gồm `addresses.district` nullable & `pre_merger_address` / `legacy_address`, `return_refund_confirmations`, `net_payable`, `stock_movements.reason`).
 - **Tài liệu đồ án & kiểm chứng trong `docs/`:**
   - [docs/AI_DEVELOPMENT_LOG.md](docs/AI_DEVELOPMENT_LOG.md) — Nhật ký sử dụng AI đúng mẫu 6 cột (Mục 2.6.1 & 2.6.2).
   - [docs/UAT_CHECKLIST.md](docs/UAT_CHECKLIST.md) — 58 kịch bản UAT & Bảng phân công Review Frontend song song 6 thành viên.
