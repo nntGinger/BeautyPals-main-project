@@ -275,6 +275,13 @@
             overflow: hidden;
         }
 
+        .bp-vd-chart__value {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--ink);
+            white-space: nowrap;
+        }
+
         .bp-vd-chart__bar {
             width: 100%;
             border-radius: 10px;
@@ -539,16 +546,22 @@
                         <div class="bp-sz-card__head">
                             <div>
                                 <h2 id="vendor-daily-revenue-heading">Doanh thu thuần 7 ngày gần nhất</h2>
-                                <p class="bp-sz-card__sub">Doanh thu trừ hoa hồng của các kiện hàng hoàn tất.</p>
+                                <p class="bp-sz-card__sub">7 ngày gần nhất tính đến hôm nay, trừ hoa hồng.</p>
                             </div>
                         </div>
                         <div class="bp-sz-card__body">
-                            <div class="bp-vd-chart" aria-hidden="true">
+                            <div class="bp-vd-chart" role="img" aria-label="Biểu đồ doanh thu thuần 7 ngày gần nhất">
                                 @foreach ($dailyRevenue as $day)
                                     @php
                                         $pct = (int) $day['net'] > 0 ? max(8, round(((int) $day['net'] / $maxDailyNet) * 100)) : 4;
+                                        $formattedNet = number_format((int) $day['net'], 0, ',', '.') . ' ₫';
                                     @endphp
-                                    <div class="bp-vd-chart__col" title="{{ \Illuminate\Support\Carbon::parse($day['date'])->format('d/m/Y') }}: {{ number_format((int) $day['net'], 0, ',', '.') }} ₫">
+                                    <div
+                                        class="bp-vd-chart__col"
+                                        title="{{ \Illuminate\Support\Carbon::parse($day['date'])->format('d/m/Y') }}: {{ $formattedNet }}"
+                                        aria-label="{{ \Illuminate\Support\Carbon::parse($day['date'])->format('d/m/Y') }}: {{ $formattedNet }}"
+                                    >
+                                        <span class="bp-vd-chart__value">{{ $formattedNet }}</span>
                                         <div class="bp-vd-chart__bar-wrap">
                                             <div class="bp-vd-chart__bar" style="height: {{ $pct }}%"></div>
                                         </div>

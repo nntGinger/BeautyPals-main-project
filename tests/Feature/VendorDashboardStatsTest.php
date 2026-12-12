@@ -44,6 +44,31 @@ class VendorDashboardStatsTest extends TestCase
                 ['date' => '2026-05-08', 'net' => 0],
                 ['date' => '2026-05-09', 'net' => 0],
                 ['date' => '2026-05-10', 'net' => 70000],
+            ])
+            ->assertSee('aria-label="04/05/2026: 50.000 ₫"', false)
+            ->assertSee('aria-label="05/05/2026: 0 ₫"', false)
+            ->assertSee('<span class="bp-vd-chart__value">50.000 ₫</span>', false)
+            ->assertSee('<span class="bp-vd-chart__value">0 ₫</span>', false);
+    }
+
+    public function test_daily_revenue_uses_today_when_the_latest_completed_order_is_outside_the_recent_window(): void
+    {
+        $this->travelTo(now()->setDate(2026, 5, 10)->setTime(12, 0));
+        $vendor = Vendor::factory()->approved()->create();
+
+        $this->createVendorOrder($vendor, '2026-04-01 09:00:00', 60000, 10000);
+
+        $this->actingAs($vendor->owner)
+            ->get(route('vendor.dashboard'))
+            ->assertOk()
+            ->assertViewHas('dailyRevenue', [
+                ['date' => '2026-05-04', 'net' => 0],
+                ['date' => '2026-05-05', 'net' => 0],
+                ['date' => '2026-05-06', 'net' => 0],
+                ['date' => '2026-05-07', 'net' => 0],
+                ['date' => '2026-05-08', 'net' => 0],
+                ['date' => '2026-05-09', 'net' => 0],
+                ['date' => '2026-05-10', 'net' => 0],
             ]);
     }
 

@@ -228,41 +228,7 @@
     @endif
 
     {{-- =====================================================================
-         SECTION 3: Notched Pastel Carousel #1 — Tuyển chọn nổi bật hôm nay
-         ===================================================================== --}}
-    @if ($topOfferProducts->isNotEmpty())
-        <section class="bp-notched bp-notched--blush" aria-labelledby="home-offer-heading">
-            <div class="bp-notched__top">
-                <div class="bp-notched__tab">
-                    <h2 id="home-offer-heading">Tuyển chọn nổi bật hôm nay</h2>
-                    <p>Sản phẩm sẵn kho chuẩn FEFO, giao nhanh và kiểm duyệt đầy đủ thành phần.</p>
-                </div>
-
-                <div class="bp-notched__right">
-                    <div class="bp-countdown" style="color: var(--accent-dark); font-weight: 700;">✓ Sẵn kho chuẩn FEFO · Giao nhanh</div>
-                    <div class="bp-carousel-nav">
-                        <button type="button" class="bp-circle-nav bp-circle-nav--soft" data-scroll-target="bp-offer-track" data-scroll-dir="-1" aria-label="Sản phẩm trước">←</button>
-                        <button type="button" class="bp-circle-nav bp-circle-nav--soft" data-scroll-target="bp-offer-track" data-scroll-dir="1" aria-label="Sản phẩm tiếp theo">→</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bp-notched__body">
-                <div class="bp-hscroll bp-hscroll--cards" id="bp-offer-track">
-                    @foreach ($topOfferProducts as $item)
-                        @include('partials.home-product-card', [
-                            'item' => $item,
-                            'elevated' => true,
-                            'showStockMeter' => true,
-                        ])
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
-
-    {{-- =====================================================================
-         SECTION 4: Most Loved Products (Horizontal Slider + Arrows)
+         SECTION 3: Most Loved Products — Khách hàng tin chọn
          ===================================================================== --}}
     @if ($featuredProducts->isNotEmpty())
         <section aria-labelledby="home-featured-heading">
@@ -422,37 +388,7 @@
     @endif
 
     {{-- =====================================================================
-         SECTION 8: Filterable Category-Tabbed Product Grid ("Sản phẩm của chúng tôi")
-         ===================================================================== --}}
-    @if ($allProducts->isNotEmpty())
-        <section aria-labelledby="home-our-products-heading">
-            <div class="bp-home-sec-head">
-                <div>
-                    <span class="eyebrow">Danh mục tổng hợp</span>
-                    <h2 id="home-our-products-heading">Sản phẩm của chúng tôi</h2>
-                </div>
-
-                <div class="bp-tab-pills" role="tablist" aria-label="Lọc nhanh sản phẩm theo danh mục">
-                    <button type="button" class="bp-tab-pill is-active" data-cat-tab="all" role="tab" aria-selected="true">Tất cả</button>
-                    @foreach ($parentCategories as $pCat)
-                        <button type="button" class="bp-tab-pill" data-cat-tab="{{ $pCat->id }}" role="tab" aria-selected="false">{{ $pCat->name }}</button>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="bp-products-grid" id="bp-tabbed-products">
-                @foreach ($allProducts->take(12) as $item)
-                    @include('partials.home-product-card', [
-                        'item' => $item,
-                        'withFilterAttrs' => true,
-                    ])
-                @endforeach
-            </div>
-        </section>
-    @endif
-
-    {{-- =====================================================================
-         SECTION 9: Notched Pastel Bento 3-Col — Lựa chọn nổi bật
+         SECTION 8: Notched Pastel Bento 3-Col — Lựa chọn hàng đầu
          ===================================================================== --}}
     @if ($spotlightProduct)
         @php
@@ -565,6 +501,36 @@
                         @endforeach
                     </div>
                 </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- =====================================================================
+         SECTION 9: Filterable Category-Tabbed Product Grid ("Sản phẩm của chúng tôi")
+         ===================================================================== --}}
+    @if ($allProducts->isNotEmpty())
+        <section aria-labelledby="home-our-products-heading">
+            <div class="bp-home-sec-head">
+                <div>
+                    <span class="eyebrow">Danh mục tổng hợp</span>
+                    <h2 id="home-our-products-heading">Sản phẩm của chúng tôi</h2>
+                </div>
+
+                <div class="bp-tab-pills" role="tablist" aria-label="Lọc nhanh sản phẩm theo danh mục">
+                    <button type="button" class="bp-tab-pill is-active" data-cat-tab="all" role="tab" aria-selected="true">Tất cả</button>
+                    @foreach ($parentCategories as $pCat)
+                        <button type="button" class="bp-tab-pill" data-cat-tab="{{ $pCat->id }}" role="tab" aria-selected="false">{{ $pCat->name }}</button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="bp-products-grid" id="bp-tabbed-products">
+                @foreach ($allProducts->take(12) as $item)
+                    @include('partials.home-product-card', [
+                        'item' => $item,
+                        'withFilterAttrs' => true,
+                    ])
+                @endforeach
             </div>
         </section>
     @endif

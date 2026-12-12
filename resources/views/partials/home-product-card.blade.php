@@ -13,10 +13,6 @@
     $reviewCount = (int) ($item->review_count ?? 0);
     $avgRating = (float) ($item->avg_rating ?? 0);
     $filledStars = $reviewCount > 0 ? (int) round($avgRating) : 0;
-    $soldQty = (int) ($item->sold_qty ?? 0);
-    $availStock = (int) ($item->available_stock ?? 0);
-    $stockTotal = max(1, $soldQty + $availStock);
-    $stockPct = $availStock > 0 ? min(100, max(12, (int) round(($soldQty / $stockTotal) * 100))) : 100;
     $inWishlist = in_array((int) $item->id, $wishlistedIds ?? [], true);
 @endphp
 
@@ -74,18 +70,6 @@
         </div>
 
         <div class="bp-pcard__price">{{ number_format((int) $item->price, 0, ',', '.') }} ₫</div>
-
-        @if (! empty($showStockMeter))
-            <div class="bp-pcard__stock">
-                <div class="bp-pcard__stock-bar">
-                    <span style="width: {{ $stockPct }}%"></span>
-                </div>
-                <div class="bp-pcard__stock-meta">
-                    <span>Đã bán: <strong>{{ $soldQty }}</strong></span>
-                    <span>Còn sẵn: <strong>{{ $availStock }}</strong></span>
-                </div>
-            </div>
-        @endif
 
         <div class="bp-pcard__action">
             @if ($inStock)

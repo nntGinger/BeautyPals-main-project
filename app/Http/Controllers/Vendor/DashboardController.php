@@ -95,8 +95,8 @@ class DashboardController extends Controller
 
     private function dailyRevenue(int $vendorId): array
     {
-        $start = today()->subDays(6);
-        $end = $start->copy()->addDays(7);
+        $end = today()->addDay();
+        $start = $end->copy()->subDays(7);
 
         $totals = DB::table('vendor_orders')
             ->where('vendor_id', $vendorId)
