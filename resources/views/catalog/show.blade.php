@@ -26,6 +26,7 @@
     .bp-pdp {
         display: grid;
         gap: 1.75rem;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     /* Sellzy 2-Column Product Hero (Vertical Thumb Rail + Rounded-3xl Showcase | Purchase Card) */
@@ -65,7 +66,7 @@
 
     .bp-pdp__thumb-btn.is-active,
     .bp-pdp__thumb-btn:hover {
-        border-color: var(--accent);
+        border-color: var(--accent-dark);
         opacity: 1;
     }
 
@@ -274,6 +275,10 @@
         flex-wrap: wrap;
     }
 
+    .bp-pdp__cart-row label {
+        margin: 0;
+    }
+
     .bp-pdp__stepper {
         display: inline-flex;
         align-items: center;
@@ -462,7 +467,7 @@
 
     @media (max-width: 980px) {
         .bp-pdp__hero {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
 
         .bp-pdp__gallery {
@@ -525,6 +530,7 @@
                             class="bp-pdp__thumb-btn {{ $index === 0 ? 'is-active' : '' }}"
                             data-bp-gallery-src="{{ $imgUrl }}"
                             data-bp-gallery-index="{{ $index }}"
+                            aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
                             aria-label="Xem ảnh {{ $index + 1 }} của {{ $product->name }}"
                         >
                             <img src="{{ $imgUrl }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
@@ -639,7 +645,7 @@
 
                                     <div class="bp-pdp__stepper">
                                         <button type="button" id="bp-qty-dec" aria-label="Giảm số lượng">−</button>
-                                        <label for="bp-pdp-qty" hidden>Số lượng</label>
+                                        <label for="bp-pdp-qty">Số lượng</label>
                                         <input
                                             id="bp-pdp-qty"
                                             type="number"
@@ -751,7 +757,7 @@
             @if ($product->ingredients->isEmpty())
                 <p class="muted" style="margin: 0;">Sản phẩm chưa cập nhật danh sách thành phần chi tiết.</p>
             @else
-                <div class="bp-pdp__table-wrap">
+                <div class="bp-pdp__table-wrap" data-scroll-region role="region" aria-label="Bảng thành phần sản phẩm">
                     <table class="bp-pdp__table">
                         <thead>
                             <tr>
@@ -903,7 +909,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!mainImg || !thumbBtns.length) return;
         activeIdx = (idx + thumbBtns.length) % thumbBtns.length;
         mainImg.src = thumbBtns[activeIdx].getAttribute('data-bp-gallery-src');
-        thumbBtns.forEach((b, i) => b.classList.toggle('is-active', i === activeIdx));
+        thumbBtns.forEach((thumbnail, index) => {
+            const active = index === activeIdx;
+            thumbnail.classList.toggle('is-active', active);
+            thumbnail.setAttribute('aria-pressed', String(active));
+        });
     }
 
     thumbBtns.forEach((btn, idx) => btn.addEventListener('click', () => showSlide(idx)));

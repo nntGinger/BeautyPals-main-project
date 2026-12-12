@@ -112,7 +112,7 @@
                             @endforelse
                         </fieldset>
                     @endforeach
-                    <p class="error" role="alert" data-return-error></p>
+                    <p class="error" role="alert" tabindex="-1" data-return-error></p>
                     <div>
                         <button>Xác nhận kiểm tra</button>
                     </div>
@@ -135,13 +135,15 @@
                             <form method="POST" action="{{ route('admin.return-requests.refund.confirm', $returnRequest) }}" style="display: grid; gap: 0.75rem; max-width: 480px;">
                                 @csrf
                                 <div>
-                                    <label for="refund-reference" style="margin-top: 0;">Mã tham chiếu giao dịch</label>
-                                    <input id="refund-reference" name="reference" required maxlength="100" value="{{ old('reference') }}" placeholder="VD: BANK-REF-20261206">
+                                    <label for="refund-reference" style="margin-top: 0;">Mã tham chiếu giao dịch *</label>
+                                    <input id="refund-reference" @error('reference') aria-invalid="true" aria-describedby="refund-reference-error" @enderror name="reference" required maxlength="100" value="{{ old('reference') }}" placeholder="VD: BANK-REF-20261206">
+                                    @error('reference') <p class="error" id="refund-reference-error">{{ $message }}</p> @enderror
                                 </div>
                                 <label style="display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 500;">
-                                    <input type="checkbox" name="transaction_verified" value="1" required style="width: auto; margin: 0;">
-                                    <span>Tôi đã đối chiếu giao dịch hoàn tiền thực tế.</span>
+                                    <input id="refund-transaction-verified" type="checkbox" @error('transaction_verified') aria-invalid="true" aria-describedby="refund-transaction-error" @enderror name="transaction_verified" value="1" required style="width: auto; margin: 0;">
+                                    <span>Tôi đã đối chiếu giao dịch hoàn tiền thực tế *</span>
                                 </label>
+                                @error('transaction_verified') <p class="error" id="refund-transaction-error">{{ $message }}</p> @enderror
                                 <div>
                                     <button>Ghi nhận hoàn tiền</button>
                                 </div>

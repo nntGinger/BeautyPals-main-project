@@ -176,7 +176,7 @@
         display: inline-block;
         padding: 12px 18px;
         border-radius: 12px;
-        background: var(--accent);
+        background: var(--accent-action);
         color: #fff;
         text-decoration: none;
         font-size: 14px;

@@ -41,7 +41,7 @@
                     $image = $product->images->first(fn ($image) => \Illuminate\Support\Facades\Storage::disk('public')->exists($image->path));
                 @endphp
                 <article class="product-tile">
-                    <a class="product-photo" href="{{ route('vendor.products.show', $product) }}" aria-label="Xem {{ $product->name }}">
+                    <a class="product-photo" href="{{ route('vendor.products.show', $product) }}" aria-label="{{ $image ? $product->name : 'Chưa có ảnh: ' . $product->name }}">
                         @if ($image)
                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }}" loading="lazy" width="400" height="400">
                         @else

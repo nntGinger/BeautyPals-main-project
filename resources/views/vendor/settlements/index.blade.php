@@ -16,7 +16,7 @@
     </div>
 
     <section class="operations-panel">
-        <div class="operations-table-wrap">
+        <div class="operations-table-wrap" data-scroll-region role="region" aria-label="Bảng đối soát gian hàng">
             <table class="operations-table">
                 <thead>
                     <tr>

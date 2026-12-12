@@ -57,3 +57,68 @@ main > .card.card--wide { max-width: 100%; }
     border-radius: 10px;
     font: inherit;
 }
+
+/* Accessibility and responsive overrides. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[data-scroll-region]:focus-visible {
+    outline: 3px solid var(--accent-dark);
+    outline-offset: 4px;
+}
+
+.scene-label {
+    color: #63443e;
+}
+
+.scene-caption {
+    color: #68483e;
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+    .bottle {
+        left: 19%;
+    }
+}
+
+@media (max-width: 720px) {
+    .scene-label {
+        top: 14px;
+        z-index: 1;
+    }
+
+    .bottle {
+        bottom: 74px;
+        left: 19%;
+    }
+}
+
+.nav-badge {
+    background: var(--accent-action);
+}
+
+.skip-link {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    z-index: 2;
+    padding: .6rem .9rem;
+    background: var(--card);
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+.hero-note a,
+.meta a,
+.vendor-registration-note a {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+:is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea):not(:disabled) {
+    border-color: var(--control-line);
+}

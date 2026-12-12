@@ -389,27 +389,33 @@
                     <div class="bp-co__form-grid">
                         <div>
                             <label for="co-receiver">Người nhận *</label>
-                            <input id="co-receiver" type="text" name="receiver" value="{{ old('receiver', auth()->user()->name) }}" maxlength="120" required>
+                            <input id="co-receiver" @error('receiver') aria-invalid="true" aria-describedby="co-receiver-error" @enderror type="text" name="receiver" value="{{ old('receiver', auth()->user()->name) }}" maxlength="120" required>
+                            @error('receiver') <p class="error" id="co-receiver-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="co-phone">Số điện thoại *</label>
-                            <input id="co-phone" type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" maxlength="20" required>
+                            <input id="co-phone" @error('phone') aria-invalid="true" aria-describedby="co-phone-error" @enderror type="text" name="phone" value="{{ old('phone', auth()->user()->phone) }}" maxlength="20" required>
+                            @error('phone') <p class="error" id="co-phone-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="co-line">Số nhà, tên đường (địa chỉ mới) *</label>
-                            <input id="co-line" type="text" name="line" value="{{ old('line') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ" required>
+                            <input id="co-line" @error('line') aria-invalid="true" aria-describedby="co-line-error" @enderror type="text" name="line" value="{{ old('line') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ" required>
+                            @error('line') <p class="error" id="co-line-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="co-ward">Phường / Xã (địa chỉ mới) *</label>
-                            <input id="co-ward" type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Sài Gòn" required>
+                            <input id="co-ward" @error('ward') aria-invalid="true" aria-describedby="co-ward-error" @enderror type="text" name="ward" value="{{ old('ward') }}" maxlength="100" placeholder="VD: Phường Sài Gòn" required>
+                            @error('ward') <p class="error" id="co-ward-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="co-city">Tỉnh / Thành phố (địa chỉ mới) *</label>
-                            <input id="co-city" type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required>
+                            <input id="co-city" @error('city') aria-invalid="true" aria-describedby="co-city-error" @enderror type="text" name="city" value="{{ old('city') }}" maxlength="100" placeholder="VD: TP. Hồ Chí Minh" required>
+                            @error('city') <p class="error" id="co-city-error">{{ $message }}</p> @enderror
                         </div>
                         <div style="grid-column: 1 / -1;">
                             <label for="co-pre-merger">Địa chỉ trước khi sáp nhập (không bắt buộc)</label>
-                            <input id="co-pre-merger" type="text" name="pre_merger_address" value="{{ old('pre_merger_address') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh">
+                            <input id="co-pre-merger" @error('pre_merger_address') aria-invalid="true" aria-describedby="co-pre-merger-error" @enderror type="text" name="pre_merger_address" value="{{ old('pre_merger_address') }}" maxlength="255" placeholder="VD: 123 Nguyễn Huệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh">
+                            @error('pre_merger_address') <p class="error" id="co-pre-merger-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
@@ -434,7 +440,7 @@
                     <section class="bp-sz-card">
                         <div class="bp-sz-card__head">
                             <div>
-                                <h2>01. Địa chỉ nhận hàng</h2>
+                                <h2 id="checkout-address-heading">01. Địa chỉ nhận hàng</h2>
                                 <p class="bp-sz-card__sub">Chọn địa chỉ giao hàng cho đơn BeautyPals của bạn.</p>
                             </div>
                             <a href="{{ route('customer.addresses.index') }}" style="font-size: 0.85rem; font-weight: 700;">+ Quản lý địa chỉ</a>
@@ -445,12 +451,14 @@
                                 <p class="error" id="address-error" role="alert" style="margin-bottom: 0.85rem;">{{ $message }}</p>
                             @enderror
 
-                            <fieldset class="bp-co__addresses" aria-label="Chọn địa chỉ nhận hàng">
+                            <fieldset class="bp-co__addresses" aria-labelledby="checkout-address-heading" @error('address_id') aria-describedby="address-error" @enderror>
                                 @foreach ($addresses as $address)
-                                    <label class="bp-co__address">
+                                    <label class="bp-co__address" for="checkout-address-{{ $address->id }}">
                                         <input
+                                            id="checkout-address-{{ $address->id }}"
                                             type="radio"
                                             name="address_id"
+                                            @error('address_id') aria-invalid="true" aria-describedby="address-error" @enderror
                                             value="{{ $address->id }}"
                                             @checked((string) old('address_id', $addresses->first()->id) === (string) $address->id)
                                             required

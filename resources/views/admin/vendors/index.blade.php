@@ -10,7 +10,7 @@
     @foreach(['','pending','approved','rejected','suspended'] as $tab)
         <a href="{{ route('admin.vendors.index', $tab ? ['status' => $tab] : []) }}"
            style="padding:.4rem .9rem;border-radius:999px;border:1px solid var(--line);
-                  background:{{ $status === ($tab ?: null) ? 'var(--accent)' : 'var(--card)' }};
+                  background:{{ $status === ($tab ?: null) ? 'var(--accent-action)' : 'var(--card)' }};
                   color:{{ $status === ($tab ?: null) ? '#fff' : 'inherit' }};">
             {{ $tab ? ucfirst($tab) : 'Tất cả' }}
         </a>
@@ -41,7 +41,7 @@
                 <td style="padding:.5rem .75rem;" class="muted">{{ $vendor->tax_code }}</td>
                 <td style="padding:.5rem .75rem;">
                     @php
-                        $colors = ['pending'=>'#b78a00','approved'=>'var(--ok)','rejected'=>'var(--danger)','suspended'=>'#555'];
+                        $colors = ['pending'=>'#8b6600','approved'=>'var(--ok)','rejected'=>'var(--danger)','suspended'=>'#555'];
                     @endphp
                     <span style="font-weight:600;color:{{ $colors[$vendor->status] ?? 'inherit' }};">
                         {{ ucfirst($vendor->status) }}

@@ -17,23 +17,25 @@
             </div>
         @endif
 
-        @if ($errors->any() && ($lockoutSeconds <= 0 || strtolower(old('email', '')) !== strtolower($lockoutEmail)))
-            <div class="flash-error" role="alert">{{ $errors->first() }}</div>
+        @php($showLoginError = $errors->any() && ($lockoutSeconds <= 0 || strtolower(old('email', '')) !== strtolower($lockoutEmail)))
+        @if ($showLoginError)
+            <div id="login-errors" class="flash-error" role="alert" tabindex="-1" data-validation-summary>{{ $errors->first() }}</div>
         @endif
 
         <form method="POST" action="{{ route('login') }}" class="stack">
             @csrf
+            <p class="muted">Các trường có dấu * là bắt buộc.</p>
             <div>
-                <label for="email">Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email', $lockoutEmail) }}" required autofocus autocomplete="username">
+                <label for="email">Email *</label>
+                <input id="email" @if ($showLoginError) aria-describedby="login-errors" @endif type="email" name="email" value="{{ old('email', $lockoutEmail) }}" required autofocus autocomplete="username">
             </div>
             <div>
-                <label for="password">Mật khẩu</label>
-                <x-password-input id="password" name="password" />
+                <label for="password">Mật khẩu *</label>
+                <x-password-input id="password" name="password" :aria-describedby="$showLoginError ? 'login-errors' : null" />
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                 <label style="font-weight: 500; margin: 0;">
-                    <input type="checkbox" name="remember" value="1" style="width: auto;"> Ghi nhớ đăng nhập
+                    <input id="login-remember" type="checkbox" name="remember" value="1" style="width: auto;"> Ghi nhớ đăng nhập
                 </label>
                 <a href="{{ route('password.request') }}" style="font-size: 0.88rem; font-weight: 600;">Quên mật khẩu?</a>
             </div>

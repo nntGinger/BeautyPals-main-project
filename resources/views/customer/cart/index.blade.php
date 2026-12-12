@@ -269,7 +269,7 @@
                                     <form method="POST" action="{{ route('customer.cart.destroy', $item['sku_id']) }}" data-once>
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="bp-cart__remove" aria-label="Xóa {{ $item['product_name'] }} khỏi giỏ hàng">
+                                        <button type="submit" class="bp-cart__remove" aria-label="Xóa sản phẩm {{ $item['product_name'] }} khỏi giỏ hàng">
                                             Xóa sản phẩm
                                         </button>
                                     </form>

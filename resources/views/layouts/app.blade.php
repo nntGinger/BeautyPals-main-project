@@ -18,6 +18,8 @@
             --muted: #7a6a63;
             --line: #eadfd8;
             --accent: #c45c6a;
+            --accent-action: #b65060;
+            --control-line: #987d73;
             --accent-dark: #a34452;
             --ok: #2f7d57;
             --danger: #b42318;
@@ -122,13 +124,13 @@
             border: 0;
             border-radius: 999px;
             padding: .7rem 1.2rem;
-            background: var(--accent);
+            background: var(--accent-action);
             color: #fff;
             font-weight: 600;
             cursor: pointer;
         }
 
-        button:hover, .btn:hover {
+        button:not(:where(.btn-ghost)):hover, .btn:not(:where(.btn-ghost)):hover {
             background: var(--accent-dark);
             text-decoration: none;
         }
@@ -140,9 +142,8 @@
         }
 
         .btn-ghost:hover {
-            background: #fbecee;
-            border-color: var(--accent);
-            color: var(--accent-dark);
+            background: var(--bg);
+            text-decoration: none;
         }
 
         .error {
@@ -230,6 +231,7 @@
 @endphp
 
 <body @if ($isAdminShell) class="bp-admin-body" @elseif ($isHomePage) class="bp-home-body" @endif>
+<a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
 @if ($isAdminShell)
     <div class="bp-admin-shell">
         <div class="bp-admin-backdrop" id="bp-admin-backdrop" aria-hidden="true"></div>
@@ -406,7 +408,7 @@
                 </div>
             </header>
 
-            <main class="bp-admin-content">
+            <main id="main-content" tabindex="-1" class="bp-admin-content">
                 @include('partials.flash')
                 @yield('content')
             </main>
@@ -717,7 +719,7 @@
         })();
     </script>
 
-    <main @if ($isHomePage) class="app-main--dashboard app-main--home" @elseif ($isWideMain) class="app-main--dashboard app-main--wide" @endif>
+    <main id="main-content" tabindex="-1" @if ($isHomePage) class="app-main--dashboard app-main--home" @elseif ($isWideMain) class="app-main--dashboard app-main--wide" @endif>
         @include('partials.flash')
         @yield('content')
     </main>
@@ -731,6 +733,7 @@
     <script src="{{ asset('js/cart-ajax.js') }}" defer></script>
     <script src="{{ asset('js/search-suggest.js') }}" defer></script>
     <script src="{{ asset('js/form-guard.js') }}" defer></script>
+    <script src="{{ asset('js/accessibility.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

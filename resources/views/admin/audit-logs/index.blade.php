@@ -56,7 +56,7 @@
             <a href="{{ route('admin.audit-logs.index') }}">Đặt lại</a>
         </form>
 
-        <div class="operations-table-wrap">
+        <div class="operations-table-wrap" data-scroll-region role="region" aria-label="Bảng nhật ký kiểm toán">
             <table class="operations-table">
                 <thead>
                     <tr>

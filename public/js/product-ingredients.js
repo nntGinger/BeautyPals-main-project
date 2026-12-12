@@ -69,11 +69,17 @@
         const button = event.target.closest('button');
         const row = button?.closest('[data-ingredient-row]');
         if (!row) return;
-        if ('ingredientRemove' in button.dataset) row.remove();
+        let focusAfterRemoval;
+        if ('ingredientRemove' in button.dataset) {
+            const adjacent = row.nextElementSibling ?? row.previousElementSibling;
+            focusAfterRemoval = adjacent?.querySelector('[data-ingredient-remove]') ?? query;
+            row.remove();
+        }
         else if ('ingredientUp' in button.dataset && row.previousElementSibling) selected.insertBefore(row, row.previousElementSibling);
         else if ('ingredientDown' in button.dataset && row.nextElementSibling) selected.insertBefore(row.nextElementSibling, row);
         refresh();
         editor.dispatchEvent(new CustomEvent('product:ingredients-changed', {bubbles: true}));
+        focusAfterRemoval?.focus();
     });
     query.addEventListener('input', () => {
         clearTimeout(timer);

@@ -9,28 +9,29 @@
 
         <form method="POST" action="{{ route('register') }}" class="stack">
             @csrf
+            <p class="muted">Các trường có dấu * là bắt buộc.</p>
             <div>
-                <label for="name">Họ tên</label>
-                <input id="name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name">
-                @error('name') <p class="error">{{ $message }}</p> @enderror
+                <label for="name">Họ tên *</label>
+                <input id="name" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror type="text" name="name" value="{{ old('name') }}" required autocomplete="name">
+                @error('name') <p class="error" id="name-error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label for="email">Email</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
-                @error('email') <p class="error">{{ $message }}</p> @enderror
+                <label for="email">Email *</label>
+                <input id="email" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
+                @error('email') <p class="error" id="email-error">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="phone">Số điện thoại (không bắt buộc)</label>
-                <input id="phone" type="text" name="phone" value="{{ old('phone') }}" autocomplete="tel">
-                @error('phone') <p class="error">{{ $message }}</p> @enderror
+                <input id="phone" @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror type="text" name="phone" value="{{ old('phone') }}" autocomplete="tel">
+                @error('phone') <p class="error" id="phone-error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label for="password">Mật khẩu</label>
-                <x-password-input id="password" name="password" autocomplete="new-password" minlength="8" />
-                @error('password') <p class="error">{{ $message }}</p> @enderror
+                <label for="password">Mật khẩu *</label>
+                <x-password-input id="password" :aria-invalid="$errors->has('password') ? 'true' : null" :aria-describedby="$errors->has('password') ? 'password-error' : null" name="password" autocomplete="new-password" minlength="8" />
+                @error('password') <p class="error" id="password-error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label for="password_confirmation">Xác nhận mật khẩu</label>
+                <label for="password_confirmation">Xác nhận mật khẩu *</label>
                 <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" label="xác nhận mật khẩu" minlength="8" />
             </div>
             <button type="submit">Tạo tài khoản</button>
