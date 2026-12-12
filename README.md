@@ -1,137 +1,184 @@
-# BeautyPals — Đồ án Lập trình ứng dụng Web
+# BeautyPals — Sàn Thương Mại Điện Tử Mỹ Phẩm Đa Nhà Bán
 
-BeautyPals là sàn thương mại điện tử mỹ phẩm đa nhà bán. Môi trường local chạy Laravel với Nginx, PHP 8.4-FPM và MySQL 8.0 qua Docker Compose.
+> **Đồ án môn Phát triển Ứng dụng Web (`IS207.R11`) — Nhóm 8**<br>
+> **Giảng viên hướng dẫn:** ThS. Tạ Việt Phương<br>
+> **Stack công nghệ:** PHP 8.4 (Laravel — MVC + Service/Policy/FormRequest/Enum) · MySQL 8.0 · Nginx · Docker Compose · HTML5/CSS3/Vanilla JS
 
-## Yêu cầu
+BeautyPals là sàn thương mại điện tử mỹ phẩm đa nhà bán (Multi-Vendor Marketplace) tập trung vào **minh bạch bảng thành phần chuẩn INCI/Alias**, **quản lý tồn kho theo lô & hạn sử dụng chuẩn FEFO** (*First Expired, First Out*), **tách đơn đa gian hàng chống oversell**, **mô phỏng cổng thanh toán ký chữ ký HMAC-SHA256**, **trả hàng – hoàn nhập đúng batch gốc – hoàn tiền** và **đối soát hoa hồng sai số 0 ₫**.
 
-- Git và Docker Desktop đang chạy với Linux containers. Trên Windows, dùng WSL 2 và mở PowerShell tại thư mục chứa bản clone.
-- Cổng máy host `8081` cho ứng dụng và `3308` cho MySQL. Lần cài đầu cần tải image và các gói Composer.
-- PHP, Composer và MySQL chạy trong container. Node.js chỉ cần cho bước build frontend tùy chọn ở dưới.
+---
 
-## Cài đặt lần đầu bằng PowerShell
+## 1. Thành viên Nhóm 8 & Liên kết Dự án
 
-### 1. Clone repo và tạo cấu hình
+| Mã TV | Họ và tên | MSSV | Vai trò chính |
+| :---: | :--- | :---: | :--- |
+| **M1** | Nguyễn Nữ Trà Giang | `24520418` | Trưởng nhóm · Điều phối · Auth/RBAC, Checkout, UI Storefront |
+| **M2** | Trần Nhụy Tam Tử Phục | `24521400` | Sản phẩm & Thành phần INCI, Tồn kho theo lô, Quy trình Trả hàng |
+| **M3** | Nguyễn Tiến Đạt | `24520285` | Đăng ký/Duyệt Vendor, Vòng đời đơn hàng, Kiểm thử đồng thời MySQL |
+| **M4** | Nguyễn Vũ Duy | `24520394` | Catalog/UC04, Đối soát Tài chính (Settlement), Thống kê Vendor |
+| **M5** | Nguyễn Hoàng Thanh Ngân | `24521129` | Design System, Responsive UI/UX, Thông báo, Trải nghiệm Khách hàng |
+| **M6** | Nguyễn Thụy Vân Trang | `24521818` | QA Lead · PHPUnit/UAT, Giám sát Admin, Audit Log & Tài liệu |
 
-```powershell
-git clone https://github.com/nntGinger/BeautyPals-main-project.git
-Set-Location BeautyPals-main-project
-Copy-Item .env.example .env
+- **Repository GitHub:** [BeautyPals-main-project](https://github.com/nntGinger/BeautyPals-main-project)
+- **Môi trường Demo Local:** `http://localhost:8081` (Docker Compose)
+- **URL Triển khai Trực tuyến (Staging/Production):** *(Đang chạy demo ổn định qua Docker local; cập nhật URL khi triển khai staging)*
+- **Trang tổng hợp dự án (Project Hub):** *(Cập nhật liên kết Notion / GitHub Pages chung của Nhóm 8 trước khi nộp)*
+
+---
+
+## 2. Cấu trúc Project (MVC + Kiến trúc phân lớp)
+
+```text
+MainProject/
+├── app/
+│   ├── Console/Commands/         # Tác vụ nền: batches:expire, orders:complete, catalog:check-schema
+│   ├── Enums/                    # OrderStatus, PaymentStatus, ReturnStatus, VendorStatus...
+│   ├── Exceptions/               # CartException, PaymentException, InvalidTransitionException...
+│   ├── Http/
+│   │   ├── Controllers/          # Phân tách theo vai trò: Admin/, Vendor/, Customer/, Catalog/, Auth/
+│   │   ├── Middleware/           # EnsureAccountActive, EnsureUserRole, EnsureVendorApproved
+│   │   └── Requests/             # FormRequest kiểm tra dữ liệu đầu vào phía server
+│   ├── Mail/                     # OrderStatusChangedMail (queued email sau DB::afterCommit)
+│   ├── Models/                   # Eloquent Models (User, Vendor, Product, Sku, Batch, Order, Voucher...)
+│   ├── Observers/                # AuditableObserver tự động ghi audit_logs
+│   ├── Policies/                 # Phân quyền sở hữu dữ liệu phía server (403)
+│   ├── Services/                 # Tầng nghiệp vụ lõi: CartService, CheckoutService, OrderStatusService,
+│   │                             # PaymentService, VoucherService, SettlementService, CommissionService,
+│   │                             # ReturnRequestService, Catalog/ProductSearchService & ProductCardEnricher,
+│   │                             # Inventory/ReservationService, InventoryService, BatchService
+│   └── Support/                  # InventoryDate (Asia/Ho_Chi_Minh), MediaUrl (cache ảnh nội bộ)
+├── database/
+│   ├── migrations/               # 15 file Laravel migrations (gồm địa chỉ hậu sáp nhập)
+│   ├── seeders/                  # Dữ liệu demo đầy đủ (User, Vendor, Product, INCI, Batch, Order, Voucher)
+│   └── schema.sql                # Lược đồ SQL thuần đồng bộ đủ 35 bảng (đã kiểm chứng trên MySQL 8.0)
+├── docker/                       # Cấu hình Nginx (security headers) & PHP 8.4-FPM
+├── docs/                         # Tài liệu kiểm thử, nghiệm thu & phát triển
+│   ├── AI_DEVELOPMENT_LOG.md     # Nhật ký sử dụng AI theo mẫu 6 cột (Mục 2.6.1)
+│   ├── UAT_CHECKLIST.md          # 58 kịch bản UAT & Phân công Review Frontend song song 6 người
+│   ├── UAT_REPORT.md             # Báo cáo kết quả UAT & Defect Log (DEF-01 → DEF-19)
+│   ├── SPRINT_5_M3_CONCURRENCY_REPORT.md
+│   ├── reconciliation/           # Biên bản & bảng tính tay đối soát sai số 0 ₫ (S5-11)
+│   └── reports/                  # Báo cáo Sprint 1–6 & Báo cáo Final Đồ án (.docx)
+├── public/
+│   ├── css/                      # fonts.css, beautypals.css, sellzy-theme.css, home.css
+│   ├── fonts/                    # 24 tệp woff2 font Be Vietnam Pro (self-hosted 100% offline)
+│   ├── images/                   # Ảnh hero/promo WebP & logo 8 thương hiệu chính hãng
+│   └── js/                       # cart-ajax.js, quick-buy-modal.js, search-suggest.js, wishlist-toggle.js...
+├── resources/views/              # 67 template Blade: layouts/, partials/, components/, auth/, catalog/,
+│                                 # stores/, customer/, vendor/, admin/, returns/, notifications/, errors/
+├── routes/                       # web.php (124 routes), uc04_catalog.php, console.php (Scheduler)
+├── tests/                        # 33 file test PHPUnit (Feature + Unit) & Load concurrency scripts
+├── .github/workflows/ci.yml      # GitHub Actions CI: Laravel Pint + Migrate/Seed + PHPUnit trên MySQL 8.0
+├── docker-compose.yml            # Stack: Nginx (8081) + PHP 8.4-FPM + MySQL 8.0 (3308)
+└── setup.bat / setup.sh          # Script khởi tạo tự động an toàn (idempotent)
 ```
 
-Với cấu hình Compose mặc định, `.env.example` đã đặt `APP_URL=http://localhost:8081` và `DB_CONNECTION=mysql`. Ứng dụng kết nối đến `db:3306`, database `laravel`, với tài khoản `root` và mật khẩu local `root`. Công cụ MySQL trên máy host kết nối qua `127.0.0.1:3308`. Session và cache dùng database.
+---
 
-### 2. Khởi động PHP và MySQL, cài dependency
+## 3. Yêu cầu & Hướng dẫn Cài đặt, Chạy hệ thống
 
-```powershell
-docker compose up -d --build db app
-docker compose exec -T -e COMPOSER_PROCESS_TIMEOUT=0 app composer install --no-interaction --prefer-dist --optimize-autoloader
-docker compose exec -T app php artisan key:generate
-docker compose exec -T app sh -c 'chown -R www-data:www-data storage bootstrap/cache && chmod -R ug+rwx storage bootstrap/cache'
-```
+### 3.1. Yêu cầu môi trường
+- Git và **Docker Desktop** đang chạy (Windows khuyến nghị bật WSL2).
+- Cổng `8081` (Website) và `3308` (MySQL host) chưa bị ứng dụng khác chiếm.
+- Không cần cài riêng PHP hay MySQL trên Windows; mọi lệnh chạy trực tiếp trong container Docker.
 
-Tạo `APP_KEY` một lần trên bản cài mới. Với bản cài đã có dữ liệu, giữ `.env` và khóa hiện có. Đợi MySQL sẵn sàng trước bước 3. Có thể theo dõi bằng `docker compose logs --tail=30 db` hoặc chạy lệnh sau và đợi kết quả `1`.
+### 3.2. Cài đặt lần đầu bằng PowerShell (hoặc chạy nhanh `setup.bat` / `setup.sh`)
 
 ```powershell
-docker compose exec -T db sh -c 'echo SELECT 1 | MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -uroot -D laravel -N'
+# 1. Tạo file .env từ mẫu (chỉ tạo nếu chưa có)
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+
+# 2. Dựng container Nginx + PHP 8.4-FPM + MySQL 8.0
+docker compose up -d --build
+
+# 3. Cài đặt thư viện Composer trong container
+docker compose exec app composer install --optimize-autoloader
+
+# 4. Tạo APP_KEY (chỉ chạy một lần khi APP_KEY đang trống)
+docker compose exec app php artisan key:generate
+
+# 5. Khởi tạo CSDL, kiểm tra schema, nạp dữ liệu mẫu và tạo storage symlink
+docker compose exec app php artisan config:clear
+docker compose exec app php artisan migrate
+docker compose exec app php artisan catalog:check-schema
+docker compose exec app php artisan db:seed
+docker compose exec app php artisan storage:link
 ```
 
-### 3. Tạo bảng, nạp dữ liệu mẫu và mở ứng dụng
+> **Cấu hình `.env` mẫu (Docker local):**<br>
+> `APP_NAME=BeautyPals`, `APP_DEBUG=false` *(đổi sang `true` khi cần debug local)*, `APP_URL=http://localhost:8081`, `DB_CONNECTION=mysql`, `DB_HOST=db`, `DB_PORT=3306`, `DB_DATABASE=laravel`, `DB_USERNAME=root`, `DB_PASSWORD=root`. *(Cấu hình local chỉ dùng cho phát triển/demo, không dùng cho triển khai công khai; file `.env` không được commit lên Git).*
+
+Mở trình duyệt tại: **[http://localhost:8081](http://localhost:8081)**<br>
+*(Kết nối MySQL từ máy host dùng `127.0.0.1:3308`; từ container app dùng `db:3306`).*
+
+### 3.3. Lệnh vận hành hằng ngày & dựng lại dữ liệu mẫu
 
 ```powershell
-docker compose exec -T app php artisan config:clear
-docker compose exec -T app php artisan migrate
-docker compose exec -T app php artisan catalog:check-schema
-docker compose exec -T app php artisan db:seed
-docker compose exec -T app php artisan storage:link
-docker compose up -d webserver scheduler
-docker compose ps
+docker compose up -d                              # Bật hệ thống
+docker compose ps                                 # Kiểm tra trạng thái container
+docker compose down                               # Dừng hệ thống (giữ nguyên dữ liệu DB)
+docker compose exec app php artisan migrate:fresh --seed   # Làm mới toàn bộ dữ liệu demo
 ```
 
-Mở [BeautyPals local](http://localhost:8081), vào [catalog](http://localhost:8081/products) để kiểm tra ảnh mẫu và đăng nhập bằng một [tài khoản demo](#tài-khoản-demo). Nếu đã có liên kết `public/storage` đúng đích, có thể bỏ qua bước `storage:link` khi chạy lại. Nếu Compose báo cổng đang bận, dừng dịch vụ đang dùng cổng đó hoặc chỉnh cổng host rồi cập nhật `APP_URL` theo cổng web mới.
+### 3.4. Giao diện & Tài nguyên tĩnh
+Toàn bộ giao diện sử dụng CSS/JS tĩnh trong `public/css/` và `public/js/` kết hợp bộ font **Be Vietnam Pro** self-hosted 100% cục bộ (`public/fonts/*.woff2` + `public/css/fonts.css`) — **không phụ thuộc CDN bên ngoài**, hiển thị sắc nét tiếng Việt kể cả khi chạy offline. Các ảnh banner/hero trang chủ được tối ưu chuẩn WebP.
 
-Có thể dùng `setup.bat` trên Windows hoặc `bash setup.sh` trên Linux/macOS từ thư mục repo để tự động hóa các bước khởi tạo.
+---
 
-## Import lược đồ MySQL độc lập
+## 4. Tài khoản Demo & Dữ liệu Mẫu
 
-Luồng cài ứng dụng ở trên dùng Laravel migrations để tạo cả bảng nghiệp vụ và bảng hạ tầng. [`database/schema.sql`](database/schema.sql) chứa DDL của 35 bảng nghiệp vụ, dùng để xem hoặc kiểm tra lược đồ trên một database trống riêng. File SQL chỉ tạo cấu trúc và không nạp tài khoản demo. Laravel migrations quản lý thêm các bảng phiên, cache, hàng đợi, đặt lại mật khẩu và lịch sử migration.
+Chạy `php artisan db:seed` trước khi sử dụng. **Mật khẩu chung:** `Password123!`.
 
-Ví dụ import vào database `beautypals_schema_preview` trong MySQL của Compose. Nếu database đó đã tồn tại, chọn tên mới. Giữ `DB_DATABASE=laravel` cho ứng dụng cài bằng migrations.
+| Vai trò / Trạng thái | Email | Ghi chú sử dụng |
+| :--- | :--- | :--- |
+| **Admin** | `admin@beautypals.test` | Quản trị toàn sàn (`/admin` — Sidebar Shell riêng) |
+| **Customer 1 (Active)** | `customer@beautypals.test` | Có sẵn 2 địa chỉ, đơn `ORD-2026-1001` (`completed`), `1002` (đa shop), `1004` (VNPay) |
+| **Customer 2 (Active)** | `customer2@example.com` | Kiểm thử cách ly dữ liệu khách hàng (`ORD-2026-1003`) |
+| **Customer bị khóa** | `locked@beautypals.test` | Trạng thái `locked` — kiểm thử chặn đăng nhập |
+| **Vendor 1 (Approved)** | `vendor@beautypals.test` | *BeautyPals Official Store* (có sẵn lô FEFO `LOT-2026-001`, `LOT-2026-002`) |
+| **Vendor 2 (Approved)** | `vendor2@example.com` | *An Minh Cosmetics Store* — kiểm thử đa nhà bán & phân quyền |
+| **Vendor chờ duyệt** | `vendor.pending@beautypals.test` | *Pending Glow Shop* — chỉ vào được `/vendor/pending` |
+| **Vendor bị từ chối** | `vendor.rejected@example.com` | *Fake Brand Store* — kiểm thử xem lý do & nộp lại hồ sơ |
 
-```powershell
-docker compose cp database/schema.sql db:/tmp/beautypals-schema.sql
-docker compose exec -T db sh -ec 'export MYSQL_PWD=$MYSQL_ROOT_PASSWORD; echo CREATE DATABASE beautypals_schema_preview | mysql -uroot && mysql -uroot beautypals_schema_preview < /tmp/beautypals-schema.sql'
-```
+**Mã giảm giá (Voucher) mẫu có sẵn:**
 
-## Chạy hằng ngày và cập nhật mã nguồn
+| Mã Voucher | Loại | Giá trị giảm | Đơn tối thiểu | Trạng thái |
+| :--- | :--- | :--- | ---: | :---: |
+| `WELCOME50` | Giảm cố định | `50.000 ₫` | `200.000 ₫` | `active` |
+| `BEAUTY10` | Giảm phần trăm | `10%` *(tối đa `100.000 ₫`)* | `300.000 ₫` | `active` |
+| `FREESHIP` | Giảm cố định | `30.000 ₫` | `150.000 ₫` | `active` |
+| `FREESHIP30K` | Giảm cố định | `30.000 ₫` | `100.000 ₫` | `active` |
+| `EXPIRED20` | Giảm cố định | `20.000 ₫` | `100.000 ₫` | `expired` *(test lỗi)* |
 
-```powershell
-docker compose up -d
-docker compose ps
-```
+---
 
-Sau khi cập nhật `composer.lock`, chạy lại `composer install --optimize-autoloader` trong container. Sau thay đổi schema chạy `php artisan migrate` trong container. Thư viện Composer được lưu trong volume Linux `vendor_data`; thư mục vendor trên Windows không đại diện cho thư viện app đang sử dụng.
+## 5. Các phân hệ & Route chức năng chính (`124 routes`)
 
-Dừng hệ thống:
+- **Công khai (Guest & mọi vai trò):**
+  - `/` (Trang chủ BeautyPals: Hero slider, vòng tròn danh mục, carousel pastel, marquee thương hiệu, thẻ sản phẩm 2 nút + Pop-up chọn phân loại `#bp-quick-buy-modal`).
+  - `/products` & `/products/{slug}` (Danh mục, tìm kiếm theo tên/thương hiệu/hoạt chất **INCI & Alias**, Filter Chips, chi tiết sản phẩm có bảng INCI, tồn kho theo lô, đánh giá sao, 2 nút `Thêm vào giỏ` & `Mua ngay`).
+  - `/stores/{vendor}` (Trang gian hàng công khai), `/search/suggest` (Gợi ý tìm kiếm tự động), `/api/catalog/products` (API UC04), `/sitemap.xml` (SEO).
+  - `/login`, `/register`, `/forgot-password`, `/reset-password/{token}`, `/vendor/register`.
+- **Khách hàng (`/customer`):**
+  - `/customer` (Dashboard, cập nhật hồ sơ & đổi mật khẩu), `/customer/wishlist` (Danh sách yêu thích AJAX).
+  - `/customer/addresses` (Sổ địa chỉ theo đơn vị hành chính **Địa chỉ mới** hậu sáp nhập + trường *Địa chỉ trước khi sáp nhập*).
+  - `/customer/cart` (Giỏ hàng đa gian hàng, ảnh thật, stepper `+ / −`, **checkbox chọn món thanh toán một phần**).
+  - `/customer/checkout` (Tách riêng luồng **Mua ngay** `?sku_ids[]=...`, áp **Voucher** xem trước AJAX, chọn **COD** / **Cổng mô phỏng** / **VNPay** / **MoMo**, giữ chỗ FEFO & `idempotency_key`).
+  - `/customer/payments/simulator` & `/customer/payments/{id}/gateway` (Mô phỏng callback thanh toán ký **HMAC-SHA256**).
+  - `/customer/orders` (Tiến trình 4 bước từng đơn con, hủy đơn, gửi đánh giá sao trên đơn `completed`), `/customer/return-requests`.
+- **Nhà bán hàng (`/vendor`):**
+  - `/vendor` (Dashboard doanh thu 7 ngày, Top SKU & **cảnh báo lô cận hạn FEFO ≤ 30 ngày**).
+  - `/vendor/products` (CRUD sản phẩm, đa SKU, ảnh & tra cứu thành phần INCI/Alias, gửi duyệt).
+  - `/vendor/inventory` & `/vendor/inventory/create` (Nhập lô mới, xem & điều chỉnh tồn kho, lịch sử `stock_movements`).
+  - `/vendor/orders` (Vòng đời `pending → confirmed → packed → shipped → delivered → completed` / `rejected`, gửi email qua queue).
+  - `/vendor/return-requests` (Duyệt, nhận hàng & kiểm định hoàn nhập đúng Batch gốc), `/vendor/settlements` (+ xuất CSV UTF-8 `/export`).
+- **Quản trị viên (`/admin` — Admin Sidebar Shell riêng):**
+  - `/admin` (KPI toàn sàn), `/admin/vendors` (Duyệt/khóa & tải giấy phép private), `/admin/products` (Kiểm duyệt sản phẩm), `/admin/ingredients` (Quản lý INCI/Alias), `/admin/reviews` (Ẩn/hiện đánh giá), `/admin/orders`, `/admin/users` (Khóa/mở tài khoản, chặn tự khóa), `/admin/return-requests` (Xác nhận hoàn tiền), `/admin/settlements` (Chốt kỳ & đánh dấu chi trả), `/admin/audit-logs`.
+- **Chung (đã đăng nhập):** `/notifications` (Thông báo trong ứng dụng & badge chưa đọc).
 
-```powershell
-docker compose down
-```
+---
 
-Lệnh trên giữ volume database. `docker compose down -v` xóa volume; `migrate:fresh` xóa bảng của DB đích, chỉ dùng khi chủ động muốn dựng lại dữ liệu. Seeder demo có thể cập nhật lại tài khoản và bản ghi demo; không dùng để giữ nguyên dữ liệu đã chỉnh sửa thủ công.
-
-## Frontend
-
-Các trang Blade hiện nạp CSS/JS public trực tiếp, gồm giao diện sản phẩm và ingredient; thao tác cơ bản không cần chạy Vite liên tục. Nếu cần dựng bundle frontend:
-
-```powershell
-npm.cmd ci
-npm.cmd run build
-```
-
-Trên Linux/macOS dùng `npm` thay `npm.cmd`. Build hiện tải font qua fonts.bunny.net nên cần truy cập mạng. Cảnh báo thiếu `fontaine` cho font fallback là tùy chọn; lần build nghiệm thu vẫn thành công.
-
-## Tài khoản demo
-
-Chạy `db:seed` trước khi dùng. Mật khẩu chung: `Password123!`.
-
-| Vai trò / tình huống | Email |
-| --- | --- |
-| Admin | admin@beautypals.test |
-| Vendor đã duyệt | vendor@beautypals.test |
-| Vendor cửa hàng thứ hai | vendor2@example.com |
-| Customer | customer@beautypals.test |
-| Vendor chờ duyệt | vendor.pending@beautypals.test |
-| Customer bị khóa | locked@beautypals.test |
-
-Khu vực chính:
-- **Công khai (Guest & mọi vai trò):** `/` (Trang chủ), `/products` và `/products/{slug}` (Catalog & Chi tiết sản phẩm kèm thành phần INCI, tồn khả dụng theo lô), `/api/catalog/products` (API tìm kiếm/lọc UC04), `/vendor/register` (Đăng ký mở gian hàng).
-- **Customer (`/customer`):** `/customer/cart` (Giỏ hàng gom theo gian hàng), `/customer/addresses` (Sổ địa chỉ giao hàng), `/customer/checkout` (Đặt hàng COD giữ chỗ FEFO & `idempotency_key`), `/customer/orders` (Theo dõi & hủy đơn), `/customer/return-requests` (Trả hàng), `/customer/payments/simulator` (Mô phỏng cổng thanh toán & callback ký HMAC-SHA256).
-- **Vendor (`/vendor`):** `/vendor/products` (Sản phẩm & INCI), `/vendor/inventory` & `/vendor/inventory/create` (Nhập lô mới, xem & điều chỉnh tồn kho), `/vendor/orders` (Vòng đời xử lý đơn hàng), `/vendor/return-requests` (Duyệt, nhận & kiểm tra hoàn nhập đúng Batch gốc), `/vendor/settlements` (Kỳ đối soát doanh thu). Vendor chưa duyệt vào `/vendor/pending`.
-- **Admin (`/admin`):** `/admin/vendors` (Duyệt gian hàng & tải giấy phép private), `/admin/ingredients` (Thành phần INCI/Alias), `/admin/products` (Duyệt sản phẩm), `/admin/orders` (Giám sát đơn toàn sàn), `/admin/users` (Khóa/mở tài khoản), `/admin/return-requests` (Xác nhận hoàn tiền), `/admin/settlements` (Chốt kỳ & đánh dấu chi trả), `/admin/audit-logs` (Nhật ký kiểm toán).
-- **Chung (đã đăng nhập):** `/notifications` (Thông báo trong ứng dụng).
-
-Đăng ký tạo Customer active, không nhận role/status từ trình duyệt. Tài khoản khóa bị từ chối đăng nhập và phiên đang hoạt động bị hủy ở request tiếp theo. Trang lỗi tùy chỉnh gồm `403`, `404` và `500`.
-
-Đăng nhập sai 5 lần bị chặn 15 phút theo email, kèm bộ đếm email/IP; đăng nhập thành công reset các bộ đếm tương ứng. Cấu hình ở `config/auth.php`. Các ô mật khẩu có nút hiện/ẩn riêng.
-
-## Quản lý sản phẩm và thành phần A-06/A-07
-
-- Vendor: `/vendor/products` — danh sách grid 5 cột trên desktop, thu gọn theo màn hình; tạo, xem, sửa sản phẩm và các thuộc tính/SKU của cửa hàng mình.
-- Form hỗ trợ thương hiệu, danh mục, giá, ảnh JPEG/PNG/WebP tối đa 5 MiB/ảnh và tổng tối đa 8 ảnh, tìm thành phần theo tên/alias, chọn và sắp xếp tối đa 100 thành phần. Giới hạn vẫn được kiểm tra ở server.
-- Admin: `/admin/ingredients` — quản lý ingredient và alias; không xóa được ingredient đang gắn sản phẩm. `/admin/products` — lọc, xem và xét duyệt sản phẩm, lý do và lịch sử trạng thái.
-
-| Người thao tác | Trạng thái đầu | Hành động | Trạng thái sau |
-| --- | --- | --- | --- |
-| Vendor sở hữu | Nháp / Bị từ chối / Đã ẩn | Gửi duyệt | Chờ duyệt |
-| Admin | Chờ duyệt | Duyệt / Từ chối | Đã duyệt / Bị từ chối |
-| Admin | Đã duyệt | Ẩn, nhập lý do | Đã ẩn |
-| Admin | Đã ẩn | Hiện lại | Đã duyệt |
-
-Từ chối và ẩn phải có lý do. Gửi duyệt/duyệt/hiện lại kiểm tra điều kiện dữ liệu và Vendor hợp lệ. Vendor sửa được sản phẩm ở mọi trạng thái của chính mình; lưu chỉnh sửa giữ nguyên trạng thái, slug và thông tin xét duyệt. Muốn gửi duyệt, lưu trước rồi bấm nút gửi duyệt riêng. Chỉ xóa sản phẩm nháp khi không có dữ liệu phụ thuộc; giao diện yêu cầu xác nhận trước khi xóa.
-
-Seeder hiện tạo 22 ingredient, 36 alias, 9 sản phẩm, 10 tệp ảnh sản phẩm mẫu (tự sao chép từ `database/seeders/assets/products/` sang `storage/app/public/products/`) và 12 SKU. Một số sản phẩm demo trạng thái nháp/chờ duyệt chưa gắn đủ ingredient để phục vụ kiểm thử validation trước khi gửi duyệt/duyệt.
-
-## Kiểm thử, UAT & Tài liệu kỹ thuật
+## 6. Kiểm thử, Chất lượng Mã nguồn & Tài liệu Nghiệm thu
 
 ```powershell
 # Chạy toàn bộ bộ test tự động (PHPUnit)
@@ -143,25 +190,20 @@ docker compose exec app ./vendor/bin/pint --test
 # Kiểm tra lịch tác vụ nền (batches:expire & orders:complete, múi giờ Asia/Ho_Chi_Minh)
 docker compose exec app php artisan schedule:list
 
-# Kiểm tra route và log
+# Kiểm tra lược đồ CSDL & danh sách route
+docker compose exec app php artisan catalog:check-schema
 docker compose exec app php artisan route:list
-docker compose logs --tail=100 app webserver db
 ```
 
-Log Laravel ở `storage/logs/laravel.log`. Nếu ảnh đã lưu nhưng không hiển thị, kiểm tra liên kết `public/storage`, file trong `storage/app/public` và quyền ghi `storage` cùng `bootstrap/cache`. Sau khi sửa cấu hình PHP ini, tạo lại app bằng `docker compose up -d --force-recreate app`.
-
-### Kiểm chứng bàn giao Sprint 6
-
-Ngày 10/12/2026, bản clone từ `8cb85e1` chạy với Docker Compose, PHP 8.4.28, MySQL 8.0.46 và volume mới. Cả 13 migrations, seed demo và `catalog:check-schema` đều chạy thành công. Trang chủ, catalog và cả 10 ảnh sản phẩm mẫu trả HTTP 200. Ba tài khoản Admin, Vendor và Customer đăng nhập được và vào đúng trang theo vai trò.
-
-Import `database/schema.sql` trên một database MySQL trống riêng tạo đủ **35 bảng nghiệp vụ**. Định nghĩa bảng, index và ràng buộc khớp với bản chạy migrations sau khi chuẩn hóa bộ đếm `AUTO_INCREMENT` và cách MySQL hiển thị charset. Các mục đối chiếu gồm bảng `return_refund_confirmations`, các cột `settlements.net_payable` và `stock_movements.reason`, cùng bốn index từ S5-04. Metadata của **301 cột** khớp, gồm kiểu dữ liệu, giá trị mặc định, khả năng nhận `NULL`, charset và collation. Laravel tạo thêm **8 bảng hạ tầng** khi chạy migrations.
-
-Lượt chạy lại toàn bộ PHPUnit trên bản clone với SQLite `:memory:` đạt **309 tests, 2.152 assertions**, exit code 0.
-
-### Hồ sơ kiểm thử
-
-- Hồ sơ S5-17 ghi lần chạy ngày 09/12/2026 trên `8cb85e1` đạt **309 tests, 2.152 assertions, 0 failed** với Docker PHP 8.4 và SQLite `:memory:`. Pint ghi nhận 217/217 file đạt. [Hồ sơ S5-17](docs/SPRINT_5_M6_TEST_BUG_AI_LOG.md) · [Phụ lục Sprint 6 của Trang](docs/SPRINT_6_M6_TEST_APPENDIX.md)
-- GitHub Actions kiểm tra Pint, dựng và seed schema trên MySQL 8.0, chạy toàn bộ PHPUnit trên MySQL và chạy một nhóm test lõi trên SQLite. [CI workflow](.github/workflows/ci.yml)
-- Hồ sơ của 49 kịch bản UAT. [Checklist UAT](docs/UAT_CHECKLIST.md) · [Báo cáo UAT và Defect Log](docs/UAT_REPORT.md)
-- Bằng chứng kiểm thử chuyên đề. [Đối soát S5-11](docs/reconciliation/S5-11_bien_ban_nghiem_thu.md) · [Bảng đối soát tính tay](docs/reconciliation/S5-11_bang_tinh_tay.xlsx) · [Kiểm thử đồng thời](docs/SPRINT_5_M3_CONCURRENCY_REPORT.md) · [Kiểm thử UC04](docs/UC04_ACCEPTANCE.md) · [Catalog và tồn kho S5](docs/SPRINT_5_M2_CATALOG_INVENTORY.md)
-- Nhật ký lỗi và sử dụng AI theo sprint. [Bug Log S3](docs/SPRINT_3_M6_BUG_LOG.md) · [AI Development Log S3](docs/SPRINT_3_M6_AI_DEVELOPMENT_LOG.md) · [Bug Log S5](docs/SPRINT_5_M3_BUG_LOG.md)
+### Trạng thái kiểm chứng hiện tại (cập nhật 08/12/2026)
+- **PHPUnit:** **`343 passed (2.812 assertions), 0 failed`** trên **33 file test** (phủ xác thực/RBAC/quên mật khẩu, duyệt Vendor & giấy phép private, INCI/Alias & Catalog/Storefront, tồn kho theo lô & FEFO, chọn món giỏ hàng/Mua ngay tách giỏ/Voucher/hoàn lượt khi hủy & từ chối, thanh toán HMAC-SHA256, vòng đời đơn & email queued, trả hàng/hoàn kho/hoàn tiền, đánh giá/wishlist, đối soát CSV, Audit Log & E2E).
+- **Laravel Pint:** **PASS (`0` lỗi)**.
+- **CI GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)):** tự động chạy Pint, `migrate:fresh --seed`, `catalog:check-schema` và PHPUnit trên **MySQL 8.0** + SQLite.
+- **Lược đồ SQL ([database/schema.sql](database/schema.sql)):** đồng bộ toàn bộ **15 Laravel migrations** (35 bảng, gồm `addresses.district` nullable & `pre_merger_address` / `legacy_address`, `return_refund_confirmations`, `net_payable`, `stock_movements.reason`).
+- **Tài liệu đồ án & kiểm chứng trong `docs/`:**
+  - [docs/AI_DEVELOPMENT_LOG.md](docs/AI_DEVELOPMENT_LOG.md) — Nhật ký sử dụng AI đúng mẫu 6 cột (Mục 2.6.1 & 2.6.2).
+  - [docs/UAT_CHECKLIST.md](docs/UAT_CHECKLIST.md) — 58 kịch bản UAT & Bảng phân công Review Frontend song song 6 thành viên.
+  - [docs/UAT_REPORT.md](docs/UAT_REPORT.md) — Báo cáo kết quả UAT & Defect Log (`DEF-01` → `DEF-19`).
+  - [docs/reconciliation/S5-11_bien_ban_nghiem_thu.md](docs/reconciliation/S5-11_bien_ban_nghiem_thu.md) & `S5-11_bang_tinh_tay.xlsx` — đối soát hoa hồng & settlement sai số `0 ₫`.
+  - [docs/SPRINT_5_M3_CONCURRENCY_REPORT.md](docs/SPRINT_5_M3_CONCURRENCY_REPORT.md) & `tests/Load/` — kiểm thử đồng thời chống oversell trên MySQL 8.0.
+  - `docs/reports/Bao_Cao_Final_Do_An_BeautyPals.docx` — Báo cáo tổng kết đồ án Final theo đúng cấu trúc Mục 3.12.

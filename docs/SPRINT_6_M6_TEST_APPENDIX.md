@@ -1,6 +1,6 @@
 # Sprint 6 · Phụ lục kiểm thử của Trang (M6)
 
-Dự án BeautyPals · IS207 · Tổng hợp ngày 10/12/2026 từ hồ sơ A-06/A-07 và bản tổng hợp S5-17 tại `f26c1cd`.
+Dự án BeautyPals · IS207 · Tổng hợp ngày 12/12/2026 từ hồ sơ A-06/A-07, bản tổng hợp S5-17 tại `f26c1cd` và trạng thái `main` tại `cb9a676`.
 
 ## Mốc chính · 92 tests
 
@@ -24,10 +24,10 @@ Nguồn cùng thư mục dự án IS207 là `test-cases.md`, mục **Mở rộng
 | S4 sau tích hợp, 06/12/2026 | Docker, SQLite `:memory:`, bốn bộ liên quan đến đối soát và vòng đời đơn, sau đó toàn bộ PHPUnit tại `641aca2`. Hồ sơ nằm ở `ffbece8:docs/SPRINT_4_M6_TEST_RESULTS.md`. | 54 tests, 417 assertions ở bốn bộ. Toàn suite 305 tests, 2.187 assertions. |
 | Tiền UAT | MySQL 8.0, bảy bộ lõi và lượt toàn suite được ghi trong báo cáo UAT tại `8cb85e1`. Báo cáo ghi đây là lượt trước `BackendLogicFixesTest`. [Báo cáo UAT](UAT_REPORT.md) | 108 tests lõi, 577 assertions. Toàn suite 302 tests, 2.095 assertions. |
 | S5-17, 09/12/2026 | Toàn bộ PHPUnit trên `main` `8cb85e1`, Docker PHP 8.4, SQLite `:memory:`. Nguồn `f26c1cd:docs/SPRINT_5_M6_TEST_BUG_AI_LOG.md`, mục 1. | 309 tests, 2.152 assertions, 0 failed. Pint 217/217 file là lượt kiểm tra riêng. |
-| Sprint 6, 10/12/2026 | Chạy lại toàn bộ PHPUnit trên bản clone sạch từ `8cb85e1`, PHP 8.4.28, PHPUnit 12.5.39, SQLite `:memory:`. [Kiểm chứng bàn giao](../README.md#kiểm-chứng-bàn-giao-sprint-6) | 309 tests, 2.152 assertions, PASS, exit code 0. |
+| Hiện trạng, 12/12/2026 | Chạy lại toàn bộ PHPUnit trên `main` `cb9a676`, PHP 8.5.12, PHPUnit 12.5.39, SQLite `:memory:`. [Kiểm chứng bàn giao](../README.md#kiểm-chứng-bàn-giao-sprint-6) | 343 tests, 2.812 assertions, PASS, exit code 0. |
 | Kiểm thử đồng thời S5-07 | Hai kịch bản CLI trên MySQL 8.0.46. [Báo cáo đồng thời](SPRINT_5_M3_CONCURRENCY_REPORT.md) | 20 worker tranh tồn: 5 đơn thành công, 15 hết hàng, không bán vượt tồn. 10 worker cùng key nhận cùng một Order ID. |
 | Đối soát S5-11 | Đối chiếu bộ test với bảng tính tay cho các ca hoa hồng và đối soát. [Biên bản S5-11](reconciliation/S5-11_bien_ban_nghiem_thu.md) | Sai số ghi nhận 0 ₫. |
-| UAT | 49 kịch bản chấp nhận người dùng cho bốn vai trò, gồm các hình thức kiểm chứng tự động, CLI và giao diện. [Checklist](UAT_CHECKLIST.md) · [Báo cáo](UAT_REPORT.md) | Dẫn chiếu hồ sơ UAT. |
+| UAT | 58 kịch bản chấp nhận người dùng cho các vai trò, gồm các hình thức kiểm chứng tự động, CLI và giao diện. [Checklist](UAT_CHECKLIST.md) · [Báo cáo](UAT_REPORT.md) | Dẫn chiếu hồ sơ UAT hiện trạng. |
 
 Đọc mỗi kết quả cùng lệnh, phiên bản và phạm vi của lượt chạy. Số ca, số assertions, số worker, số kịch bản UAT và số file Pint đo các đối tượng khác nhau.
 
