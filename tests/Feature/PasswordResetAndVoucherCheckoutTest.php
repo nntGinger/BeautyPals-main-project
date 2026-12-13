@@ -211,4 +211,87 @@ class PasswordResetAndVoucherCheckoutTest extends TestCase
         $this->assertSame(350000, (int) $payment->amount);
         $response->assertRedirect(route('customer.payments.gateway', $payment));
     }
+
+    public function test_customer_can_stack_one_freeship_and_one_product_voucher_and_restore_both_on_cancel(): void
+    {
+        $customer = User::factory()->customer()->create();
+        $ctx = $this->seedCartForCustomer($customer, 500000, 1);
+
+        $productVoucher = Voucher::query()->create([
+            'code' => 'BEAUTY10',
+            'type' => 'percent',
+            'value' => 10,
+            'max_discount' => 100000,
+            'min_order' => 300000,
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addMonth(),
+            'usage_limit' => 10,
+            'used_count' => 0,
+            'status' => 'active',
+        ]);
+
+        $freeshipVoucher = Voucher::query()->create([
+            'code' => 'FREESHIP30K',
+            'type' => 'fixed',
+            'value' => 30000,
+            'max_discount' => 30000,
+            'min_order' => 100000,
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->addMonth(),
+            'usage_limit' => 10,
+            'used_count' => 0,
+            'status' => 'active',
+        ]);
+
+        // Checkout page displays both voucher lists.
+        $this->actingAs($customer)
+            ->get(route('customer.checkout.index'))
+            ->assertOk()
+            ->assertSee('Mã Freeship')
+            ->assertSee('Mã giảm giá sản phẩm')
+            ->assertSee('FREESHIP30K')
+            ->assertSee('BEAUTY10');
+
+        // Preview stacked vouchers: 10% of 500k (50k) + 30k freeship = 80k discount -> 420k grand_total.
+        $this->actingAs($customer)
+            ->postJson(route('customer.checkout.voucher-preview'), [
+                'voucher_code' => 'BEAUTY10',
+                'freeship_voucher_code' => 'FREESHIP30K',
+            ])
+            ->assertOk()
+            ->assertJson([
+                'ok' => true,
+                'product_discount' => 50000,
+                'freeship_discount' => 30000,
+                'discount' => 80000,
+                'grand_total' => 420000,
+            ]);
+
+        // Place order with both vouchers.
+        $this->actingAs($customer)
+            ->post(route('customer.checkout.store'), [
+                'address_id' => $ctx['address']->id,
+                'idempotency_key' => (string) Str::uuid(),
+                'voucher_code' => 'BEAUTY10',
+                'freeship_voucher_code' => 'FREESHIP30K',
+                'payment_method' => 'cod',
+            ])
+            ->assertRedirect();
+
+        $order = Order::query()->where('customer_id', $customer->id)->latest('id')->firstOrFail();
+        $this->assertSame(80000, (int) $order->discount_total);
+        $this->assertSame(420000, (int) $order->grand_total);
+        $this->assertSame(1, (int) $productVoucher->fresh()->used_count);
+        $this->assertSame(1, (int) $freeshipVoucher->fresh()->used_count);
+        $this->assertDatabaseCount('voucher_redemptions', 2);
+
+        // Cancelling full order restores both vouchers.
+        $this->actingAs($customer)
+            ->post(route('customer.orders.cancel', $order), ['reason' => 'Đổi ý'])
+            ->assertRedirect(route('customer.orders.show', $order));
+
+        $this->assertSame(0, (int) $productVoucher->fresh()->used_count);
+        $this->assertSame(0, (int) $freeshipVoucher->fresh()->used_count);
+        $this->assertDatabaseCount('voucher_redemptions', 0);
+    }
 }

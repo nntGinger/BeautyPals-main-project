@@ -312,6 +312,103 @@
         font-size: 0.92rem;
     }
 
+    .bp-vgroup {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 1rem;
+    }
+
+    .bp-vgroup__title {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .bp-vgroup__hint {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .bp-vlist {
+        display: grid;
+        gap: 0.55rem;
+    }
+
+    .bp-vcard {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+        padding: 0.75rem 0.95rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bp-vcard.is-selected {
+        border-color: var(--accent);
+        background: #fff8f8;
+    }
+
+    .bp-vcard.is-disabled {
+        opacity: 0.62;
+        background: #faf7f5;
+    }
+
+    .bp-vcard__info {
+        min-width: 0;
+        display: grid;
+        gap: 0.18rem;
+    }
+
+    .bp-vcard__code {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--ink);
+    }
+
+    .bp-vcard__badge {
+        display: inline-flex;
+        padding: 0.12rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: var(--bp-blush);
+        color: var(--accent-dark);
+    }
+
+    .bp-vcard__badge--ship {
+        background: #e5f4eb;
+        color: #236542;
+    }
+
+    .bp-vcard__desc {
+        font-size: 0.8rem;
+        color: var(--muted);
+    }
+
+    .bp-vcard__btn {
+        flex-shrink: 0;
+        padding: 0.38rem 0.85rem;
+        font-size: 0.8rem;
+        border-radius: 999px;
+    }
+
+    .bp-vcard.is-selected .bp-vcard__btn {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+    }
+
     @media (max-width: 960px) {
         .bp-co__grid {
             grid-template-columns: 1fr;
@@ -535,11 +632,18 @@
                         <div class="bp-sz-card__head">
                             <div>
                                 <h2>03. Mã giảm giá (Voucher)</h2>
-                                <p class="bp-sz-card__sub">Áp dụng mã ưu đãi do BeautyPals tài trợ trực tiếp vào tổng đơn hàng.</p>
+                                <p class="bp-sz-card__sub">Chọn tối đa <strong>1 mã Freeship</strong> và <strong>1 mã giảm giá sản phẩm</strong> trên cùng một đơn hàng.</p>
                             </div>
                         </div>
 
                         <div class="bp-sz-card__body">
+                            <input
+                                id="bp-freeship-voucher-code"
+                                type="hidden"
+                                name="freeship_voucher_code"
+                                value="{{ old('freeship_voucher_code') }}"
+                            >
+
                             <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
                                 <label for="bp-voucher-code" hidden>Mã giảm giá</label>
                                 <input
@@ -548,7 +652,7 @@
                                     name="voucher_code"
                                     value="{{ old('voucher_code') }}"
                                     maxlength="40"
-                                    placeholder="Nhập mã giảm giá (VD: BEAUTY10, WELCOME50)"
+                                    placeholder="Nhập mã giảm giá sản phẩm (VD: BEAUTY10, WELCOME50)"
                                     style="flex: 1; min-width: 200px; text-transform: uppercase;"
                                 >
                                 <button type="button" id="bp-voucher-apply" class="btn-ghost" style="border-radius: 10px; padding: 0.6rem 1.15rem;">
@@ -559,21 +663,100 @@
                             @error('voucher_code')
                                 <p class="error" role="alert" style="margin-top: 0.5rem;">{{ $message }}</p>
                             @enderror
+                            @error('freeship_voucher_code')
+                                <p class="error" role="alert" style="margin-top: 0.5rem;">{{ $message }}</p>
+                            @enderror
                             <p id="bp-voucher-feedback" style="margin: 0.55rem 0 0; font-size: 0.84rem;" aria-live="polite"></p>
 
-                            @if (isset($availableVouchers) && $availableVouchers->isNotEmpty())
-                                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.75rem; align-items: center;">
-                                    <span class="muted" style="font-size: 0.8rem;">Mã hiện có:</span>
-                                    @foreach ($availableVouchers as $v)
-                                        <button
-                                            type="button"
-                                            class="btn-ghost"
-                                            data-pick-voucher="{{ $v->code }}"
-                                            style="padding: 0.25rem 0.65rem; font-size: 0.78rem; border-radius: 999px;"
-                                        >
-                                            {{ $v->code }}
-                                        </button>
-                                    @endforeach
+                            @php
+                                $baseSubtotal = (int) $cartData['grand_total'];
+                                $usedIds = $usedVoucherIds ?? [];
+                            @endphp
+
+                            @if (isset($freeshipVouchers) && $freeshipVouchers->isNotEmpty())
+                                <div class="bp-vgroup">
+                                    <div class="bp-vgroup__title">
+                                        <span>Mã Freeship</span>
+                                        <span class="bp-vgroup__hint">Chọn tối đa 1 mã</span>
+                                    </div>
+                                    <div class="bp-vlist">
+                                        @foreach ($freeshipVouchers as $v)
+                                            @php
+                                                $isUsed = in_array($v->id, $usedIds, true);
+                                                $isLimitReached = $v->usage_limit !== null && (int) $v->used_count >= (int) $v->usage_limit;
+                                                $meetsMin = $baseSubtotal >= (int) $v->min_order;
+                                                $canUse = ! $isUsed && ! $isLimitReached && $meetsMin;
+                                                $reason = $isUsed ? 'Đã sử dụng' : ($isLimitReached ? 'Hết lượt' : (! $meetsMin ? 'Đơn tối thiểu '.number_format((int) $v->min_order, 0, ',', '.').' ₫' : ''));
+                                            @endphp
+                                            <div class="bp-vcard {{ ! $canUse ? 'is-disabled' : '' }}" data-voucher-card="freeship" data-voucher-code="{{ $v->code }}">
+                                                <div class="bp-vcard__info">
+                                                    <span class="bp-vcard__code">
+                                                        <span>{{ $v->code }}</span>
+                                                        <span class="bp-vcard__badge bp-vcard__badge--ship">Freeship</span>
+                                                    </span>
+                                                    <span class="bp-vcard__desc">
+                                                        Giảm {{ number_format((int) $v->value, 0, ',', '.') }} ₫ · Đơn từ {{ number_format((int) $v->min_order, 0, ',', '.') }} ₫
+                                                        @if ($reason !== '')
+                                                            · <strong style="color: var(--danger);">{{ $reason }}</strong>
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    class="btn-ghost bp-vcard__btn"
+                                                    data-pick-freeship="{{ $v->code }}"
+                                                    @disabled(! $canUse)
+                                                >
+                                                    Chọn
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            @if (isset($productVouchers) && $productVouchers->isNotEmpty())
+                                <div class="bp-vgroup">
+                                    <div class="bp-vgroup__title">
+                                        <span>Mã giảm giá sản phẩm</span>
+                                        <span class="bp-vgroup__hint">Chọn tối đa 1 mã</span>
+                                    </div>
+                                    <div class="bp-vlist">
+                                        @foreach ($productVouchers as $v)
+                                            @php
+                                                $isUsed = in_array($v->id, $usedIds, true);
+                                                $isLimitReached = $v->usage_limit !== null && (int) $v->used_count >= (int) $v->usage_limit;
+                                                $meetsMin = $baseSubtotal >= (int) $v->min_order;
+                                                $canUse = ! $isUsed && ! $isLimitReached && $meetsMin;
+                                                $reason = $isUsed ? 'Đã sử dụng' : ($isLimitReached ? 'Hết lượt' : (! $meetsMin ? 'Đơn tối thiểu '.number_format((int) $v->min_order, 0, ',', '.').' ₫' : ''));
+                                                $benefit = $v->type === 'percent'
+                                                    ? 'Giảm '.(int) $v->value.'%'.($v->max_discount ? ' (tối đa '.number_format((int) $v->max_discount, 0, ',', '.').' ₫)' : '')
+                                                    : 'Giảm '.number_format((int) $v->value, 0, ',', '.').' ₫';
+                                            @endphp
+                                            <div class="bp-vcard {{ ! $canUse ? 'is-disabled' : '' }}" data-voucher-card="product" data-voucher-code="{{ $v->code }}">
+                                                <div class="bp-vcard__info">
+                                                    <span class="bp-vcard__code">
+                                                        <span>{{ $v->code }}</span>
+                                                        <span class="bp-vcard__badge">Giảm giá</span>
+                                                    </span>
+                                                    <span class="bp-vcard__desc">
+                                                        {{ $benefit }} · Đơn từ {{ number_format((int) $v->min_order, 0, ',', '.') }} ₫
+                                                        @if ($reason !== '')
+                                                            · <strong style="color: var(--danger);">{{ $reason }}</strong>
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    class="btn-ghost bp-vcard__btn"
+                                                    data-pick-voucher="{{ $v->code }}"
+                                                    @disabled(! $canUse)
+                                                >
+                                                    Chọn
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
                                 </div>
                             @endif
                         </div>
@@ -666,6 +849,7 @@
         const form = document.getElementById('bp-checkout-form');
         const button = document.getElementById('bp-checkout-submit');
         const voucherInput = document.getElementById('bp-voucher-code');
+        const freeshipInput = document.getElementById('bp-freeship-voucher-code');
         const voucherApply = document.getElementById('bp-voucher-apply');
         const voucherFeedback = document.getElementById('bp-voucher-feedback');
         const discountEl = document.getElementById('bp-summary-discount');
@@ -676,11 +860,33 @@
 
         const selectedSkuIds = @json($selectedSkuIds ?? []);
 
+        function syncVoucherCards() {
+            const prodCode = (voucherInput?.value || '').trim().toUpperCase();
+            const shipCode = (freeshipInput?.value || '').trim().toUpperCase();
+
+            document.querySelectorAll('[data-voucher-card="product"]').forEach((card) => {
+                const active = prodCode !== '' && card.dataset.voucherCode === prodCode;
+                card.classList.toggle('is-selected', active);
+                const btn = card.querySelector('[data-pick-voucher]');
+                if (btn) btn.textContent = active ? 'Đang chọn' : 'Chọn';
+            });
+
+            document.querySelectorAll('[data-voucher-card="freeship"]').forEach((card) => {
+                const active = shipCode !== '' && card.dataset.voucherCode === shipCode;
+                card.classList.toggle('is-selected', active);
+                const btn = card.querySelector('[data-pick-freeship]');
+                if (btn) btn.textContent = active ? 'Đang chọn' : 'Chọn';
+            });
+        }
+
         async function previewVoucher() {
-            if (!voucherInput || !voucherFeedback) return;
-            const code = voucherInput.value.trim();
+            if (!voucherFeedback) return;
+            const code = (voucherInput?.value || '').trim().toUpperCase();
+            const freeshipCode = (freeshipInput?.value || '').trim().toUpperCase();
             const baseTotal = Number(totalEl?.dataset.baseTotal || 0);
-            if (!code) {
+            syncVoucherCards();
+
+            if (!code && !freeshipCode) {
                 if (discountEl) discountEl.textContent = '0 ₫';
                 if (totalEl) totalEl.textContent = fmt(baseTotal);
                 voucherFeedback.textContent = '';
@@ -691,7 +897,10 @@
             voucherFeedback.textContent = 'Đang kiểm tra mã giảm giá...';
 
             try {
-                const payload = { voucher_code: code };
+                const payload = {
+                    voucher_code: code,
+                    freeship_voucher_code: freeshipCode,
+                };
                 if (Array.isArray(selectedSkuIds) && selectedSkuIds.length > 0) {
                     payload.selected_sku_ids = selectedSkuIds;
                 }
@@ -713,7 +922,7 @@
                     return;
                 }
 
-                if (discountEl) discountEl.textContent = '-' + fmt(data.discount);
+                if (discountEl) discountEl.textContent = data.discount > 0 ? '-' + fmt(data.discount) : '0 ₫';
                 if (totalEl) totalEl.textContent = fmt(data.grand_total);
                 voucherFeedback.style.color = 'var(--ok)';
                 voucherFeedback.textContent = data.message;
@@ -728,12 +937,23 @@
         }
         document.querySelectorAll('[data-pick-voucher]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                if (voucherInput) {
-                    voucherInput.value = btn.getAttribute('data-pick-voucher') || '';
-                    previewVoucher();
-                }
+                if (!voucherInput) return;
+                const picked = (btn.getAttribute('data-pick-voucher') || '').toUpperCase();
+                const current = voucherInput.value.trim().toUpperCase();
+                voucherInput.value = current === picked ? '' : picked;
+                previewVoucher();
             });
         });
+        document.querySelectorAll('[data-pick-freeship]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (!freeshipInput) return;
+                const picked = (btn.getAttribute('data-pick-freeship') || '').toUpperCase();
+                const current = freeshipInput.value.trim().toUpperCase();
+                freeshipInput.value = current === picked ? '' : picked;
+                previewVoucher();
+            });
+        });
+        syncVoucherCards();
 
         if (!form || !button) {
             return;

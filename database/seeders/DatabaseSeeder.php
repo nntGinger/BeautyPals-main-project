@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CommissionRuleSeeder::class,
             OrderDemoSeeder::class,
             InteractionSeeder::class,
+            SephoraEnrichmentSeeder::class,
         ]);
     }
 }

@@ -94,8 +94,10 @@ summary:focus-visible,
     }
 }
 
-.nav-badge {
+.nav-badge,
+.nav-badge--soft {
     background: var(--accent-action);
+    color: #fff;
 }
 
 .skip-link {

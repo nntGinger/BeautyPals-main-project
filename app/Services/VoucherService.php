@@ -76,6 +76,93 @@ class VoucherService
         ];
     }
 
+    public function isFreeship(Voucher $voucher): bool
+    {
+        return $voucher->type === 'freeship'
+            || str_starts_with(strtoupper((string) $voucher->code), 'FREESHIP');
+    }
+
+    /**
+     * Validate up to 1 product discount voucher + 1 freeship voucher on the same order.
+     *
+     * @return array{
+     *     items: array<int, array{voucher: Voucher, discount: int, kind: string}>,
+     *     product_voucher: ?Voucher,
+     *     freeship_voucher: ?Voucher,
+     *     product_discount: int,
+     *     freeship_discount: int,
+     *     total_discount: int,
+     * }
+     */
+    public function validateBundle(
+        int $customerId,
+        ?string $rawProductCode,
+        ?string $rawFreeshipCode,
+        int $subtotal,
+        bool $lock = false,
+    ): array {
+        $productCode = $rawProductCode !== null ? strtoupper(trim($rawProductCode)) : '';
+        $freeshipCode = $rawFreeshipCode !== null ? strtoupper(trim($rawFreeshipCode)) : '';
+
+        if ($productCode !== '' && $freeshipCode !== '' && $productCode === $freeshipCode) {
+            throw ValidationException::withMessages([
+                'voucher_code' => 'Không thể áp dụng cùng một mã giảm giá hai lần trên một đơn hàng.',
+            ]);
+        }
+
+        $items = [];
+        $productVoucher = null;
+        $freeshipVoucher = null;
+        $productDiscount = 0;
+        $freeshipDiscount = 0;
+
+        if ($productCode !== '') {
+            $applied = $this->validateFor($customerId, $productCode, $subtotal, $lock);
+            $v = $applied['voucher'];
+            if ($freeshipCode !== '' && $this->isFreeship($v)) {
+                throw ValidationException::withMessages([
+                    'voucher_code' => 'Mỗi đơn hàng chỉ được áp dụng tối đa 1 mã Freeship.',
+                ]);
+            }
+            $productVoucher = $v;
+            $productDiscount = (int) $applied['discount'];
+            $items[] = [
+                'voucher' => $v,
+                'discount' => $productDiscount,
+                'kind' => $this->isFreeship($v) ? 'freeship' : 'product',
+            ];
+        }
+
+        if ($freeshipCode !== '') {
+            $applied = $this->validateFor($customerId, $freeshipCode, $subtotal, $lock);
+            $v = $applied['voucher'];
+            if (! $this->isFreeship($v)) {
+                throw ValidationException::withMessages([
+                    'freeship_voucher_code' => "Mã {$v->code} không phải là mã Freeship.",
+                ]);
+            }
+            $freeshipVoucher = $v;
+            $remaining = max(0, $subtotal - $productDiscount);
+            $freeshipDiscount = min((int) $applied['discount'], $remaining);
+            $items[] = [
+                'voucher' => $v,
+                'discount' => $freeshipDiscount,
+                'kind' => 'freeship',
+            ];
+        }
+
+        $totalDiscount = max(0, min($subtotal, $productDiscount + $freeshipDiscount));
+
+        return [
+            'items' => $items,
+            'product_voucher' => $productVoucher,
+            'freeship_voucher' => $freeshipVoucher,
+            'product_discount' => $productDiscount,
+            'freeship_discount' => $freeshipDiscount,
+            'total_discount' => $totalDiscount,
+        ];
+    }
+
     public function calculateDiscount(Voucher $voucher, int $subtotal): int
     {
         if ($subtotal <= 0) {

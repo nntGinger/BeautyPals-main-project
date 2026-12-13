@@ -7,6 +7,7 @@ use App\Exceptions\PaymentException;
 use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\Voucher;
+use App\Models\VoucherRedemption;
 use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Services\Inventory\InventoryException;
@@ -74,15 +75,48 @@ class CheckoutController extends Controller
                 ->where('starts_at', '<=', now())
                 ->where('ends_at', '>=', now())
                 ->orderBy('min_order')
-                ->limit(4)
-                ->get(['code', 'type', 'value', 'max_discount', 'min_order'])
+                ->limit(20)
+                ->get(['id', 'code', 'type', 'value', 'max_discount', 'min_order', 'usage_limit', 'used_count', 'ends_at'])
             : collect();
+
+        $usedVoucherIds = Schema::hasTable('voucher_redemptions')
+            ? VoucherRedemption::query()
+                ->where('user_id', $userId)
+                ->pluck('voucher_id')
+                ->all()
+            : [];
+
+        $voucherService = app(VoucherService::class);
+        $freeshipVouchers = $availableVouchers
+            ->filter(fn (Voucher $v): bool => $voucherService->isFreeship($v))
+            ->values();
+        $productVouchers = $availableVouchers
+            ->reject(fn (Voucher $v): bool => $voucherService->isFreeship($v))
+            ->values();
+
+        $usedVoucherIds = Schema::hasTable('voucher_redemptions')
+            ? \App\Models\VoucherRedemption::query()
+                ->where('user_id', $userId)
+                ->pluck('voucher_id')
+                ->all()
+            : [];
+
+        $voucherService = app(VoucherService::class);
+        $freeshipVouchers = $availableVouchers
+            ->filter(fn (Voucher $v): bool => $voucherService->isFreeship($v))
+            ->values();
+        $productVouchers = $availableVouchers
+            ->reject(fn (Voucher $v): bool => $voucherService->isFreeship($v))
+            ->values();
 
         return view('customer.checkout.index', [
             'cartData' => $cartData,
             'addresses' => $addresses,
             'idempotencyKey' => $idempotencyKey,
             'availableVouchers' => $availableVouchers,
+            'freeshipVouchers' => $freeshipVouchers,
+            'productVouchers' => $productVouchers,
+            'usedVoucherIds' => $usedVoucherIds,
             'selectedSkuIds' => $selectedSkuIds,
             'unselectedCartCount' => $unselectedCartCount,
         ]);
@@ -108,26 +142,51 @@ class CheckoutController extends Controller
         }
 
         $subtotal = (int) $cartData['grand_total'];
-        $rawCode = (string) $request->input('voucher_code', '');
+        $rawCode = trim((string) $request->input('voucher_code', ''));
+        $rawFreeshipCode = trim((string) $request->input('freeship_voucher_code', ''));
+
+        if ($rawCode === '' && $rawFreeshipCode === '') {
+            return response()->json([
+                'ok' => true,
+                'code' => '',
+                'applied_codes' => [],
+                'discount' => 0,
+                'product_discount' => 0,
+                'freeship_discount' => 0,
+                'grand_total' => $subtotal,
+                'message' => '',
+            ]);
+        }
 
         try {
-            $applied = $voucherService->validateFor($userId, $rawCode, $subtotal, false);
+            $bundle = $voucherService->validateBundle($userId, $rawCode, $rawFreeshipCode, $subtotal, false);
         } catch (ValidationException $e) {
+            $firstMsg = $e->validator->errors()->first('voucher_code')
+                ?: $e->validator->errors()->first('freeship_voucher_code')
+                ?: 'Mã giảm giá không hợp lệ.';
+
             return response()->json([
                 'ok' => false,
-                'message' => $e->validator->errors()->first('voucher_code') ?: 'Mã giảm giá không hợp lệ.',
+                'message' => $firstMsg,
             ], 422);
         }
 
-        $discount = (int) $applied['discount'];
+        $discount = (int) $bundle['total_discount'];
         $grandTotal = max(0, $subtotal - $discount);
+        $codes = array_map(
+            static fn (array $item): string => (string) $item['voucher']->code,
+            $bundle['items'],
+        );
 
         return response()->json([
             'ok' => true,
-            'code' => $applied['voucher']->code,
+            'code' => implode(' + ', $codes),
+            'applied_codes' => $codes,
             'discount' => $discount,
+            'product_discount' => (int) $bundle['product_discount'],
+            'freeship_discount' => (int) $bundle['freeship_discount'],
             'grand_total' => $grandTotal,
-            'message' => 'Đã áp dụng mã '.$applied['voucher']->code.' (-'.number_format($discount, 0, ',', '.').' ₫).',
+            'message' => 'Đã áp dụng '.implode(' + ', $codes).' (-'.number_format($discount, 0, ',', '.').' ₫).',
         ]);
     }
 
@@ -152,6 +211,11 @@ class CheckoutController extends Controller
                 'uuid',
             ],
             'voucher_code' => [
+                'nullable',
+                'string',
+                'max:40',
+            ],
+            'freeship_voucher_code' => [
                 'nullable',
                 'string',
                 'max:40',
@@ -191,6 +255,7 @@ class CheckoutController extends Controller
 
         $paymentMethod = (string) ($validated['payment_method'] ?? PaymentService::METHOD_COD);
         $voucherCode = isset($validated['voucher_code']) ? trim((string) $validated['voucher_code']) : null;
+        $freeshipVoucherCode = isset($validated['freeship_voucher_code']) ? trim((string) $validated['freeship_voucher_code']) : null;
         $selectedSkuIds = $this->parseSkuIds($validated['selected_sku_ids'] ?? null);
 
         try {
@@ -203,6 +268,7 @@ class CheckoutController extends Controller
                 $voucherCode,
                 $paymentMethod,
                 $selectedSkuIds,
+                $freeshipVoucherCode,
             );
         } catch (CartException|InventoryException $exception) {
             throw ValidationException::withMessages([

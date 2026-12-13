@@ -159,6 +159,7 @@
 
         const defaultSku = skus.find((s) => Number(s.available) > 0) || skus[0] || null;
         selectSku(defaultSku);
+        resetActionButtons();
 
         modal.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -166,14 +167,35 @@
         if (firstInteractive) firstInteractive.focus();
     }
 
+    function resetActionButtons() {
+        const oos = !currentSku || Number(currentSku.available || 0) <= 0;
+        if (addBtn) {
+            addBtn.disabled = oos;
+            addBtn.textContent = 'Thêm vào giỏ hàng';
+        }
+        if (buyBtn) {
+            buyBtn.disabled = oos;
+            buyBtn.textContent = 'Mua ngay';
+        }
+        if (buyNowInput) {
+            buyNowInput.value = '0';
+        }
+    }
+
     function closeModal() {
         if (modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = '';
+        resetActionButtons();
         if (lastTrigger && typeof lastTrigger.focus === 'function') {
             lastTrigger.focus();
         }
     }
+
+    window.addEventListener('pageshow', () => {
+        resetActionButtons();
+        closeModal();
+    });
 
     document.addEventListener('click', (event) => {
         const trigger = event.target.closest('[data-open-quick-buy]');

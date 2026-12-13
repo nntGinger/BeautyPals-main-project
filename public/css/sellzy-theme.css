@@ -382,9 +382,14 @@ header.app-header.bp-sf-header {
     text-decoration: none;
 }
 
-.bp-sf-icon-pill--cart {
+.bp-sf-action-pill[aria-current="page"],
+.bp-sf-icon-pill[aria-current="page"] {
     background: var(--bp-blush);
     border-color: var(--bp-blush-strong);
+    color: var(--accent-dark);
+}
+
+.bp-sf-action-pill[aria-current="page"] .bp-sf-action-pill__text strong {
     color: var(--accent-dark);
 }
 

@@ -40,6 +40,7 @@ class CheckoutService
         ?string $voucherCode = null,
         string $paymentMethod = PaymentService::METHOD_COD,
         ?array $selectedSkuIds = null,
+        ?string $freeshipVoucherCode = null,
     ): Order {
         $paymentMethod = in_array($paymentMethod, PaymentService::SUPPORTED_METHODS, true)
             ? $paymentMethod
@@ -47,6 +48,10 @@ class CheckoutService
         $voucherCode = $voucherCode !== null ? trim($voucherCode) : null;
         if ($voucherCode === '') {
             $voucherCode = null;
+        }
+        $freeshipVoucherCode = $freeshipVoucherCode !== null ? trim($freeshipVoucherCode) : null;
+        if ($freeshipVoucherCode === '') {
+            $freeshipVoucherCode = null;
         }
         $normalizedSkuIds = null;
         if ($selectedSkuIds !== null) {
@@ -86,6 +91,7 @@ class CheckoutService
                 $addressId,
                 $idempotencyKey,
                 $voucherCode,
+                $freeshipVoucherCode,
                 $paymentMethod,
                 $normalizedSkuIds,
             ): Order {
@@ -191,17 +197,20 @@ class CheckoutService
 
                 ksort($vendorGroups);
 
-                $voucher = null;
+                $appliedVouchers = [];
+                $primaryVoucherId = null;
                 $discountTotal = 0;
-                if ($voucherCode !== null) {
-                    $applied = app(VoucherService::class)->validateFor(
+                if ($voucherCode !== null || $freeshipVoucherCode !== null) {
+                    $bundle = app(VoucherService::class)->validateBundle(
                         $customerId,
                         $voucherCode,
+                        $freeshipVoucherCode,
                         $orderSubtotal,
                         true,
                     );
-                    $voucher = $applied['voucher'];
-                    $discountTotal = $applied['discount'];
+                    $appliedVouchers = $bundle['items'];
+                    $primaryVoucherId = ($bundle['product_voucher'] ?? $bundle['freeship_voucher'])?->id;
+                    $discountTotal = (int) $bundle['total_discount'];
                 }
 
                 $grandTotal = max(0, $orderSubtotal - $discountTotal);
@@ -220,19 +229,19 @@ class CheckoutService
                     'payment_method' => $paymentMethod,
                     'payment_status' => 'pending',
                     'status' => 'pending',
-                    'voucher_id' => $voucher?->id,
+                    'voucher_id' => $primaryVoucherId,
                     'idempotency_key' => $idempotencyKey,
                     'placed_at' => now(),
                 ]);
 
-                if ($voucher !== null) {
+                foreach ($appliedVouchers as $appliedItem) {
                     VoucherRedemption::query()->create([
-                        'voucher_id' => $voucher->id,
+                        'voucher_id' => $appliedItem['voucher']->id,
                         'user_id' => $customerId,
                         'order_id' => $order->id,
-                        'amount' => $discountTotal,
+                        'amount' => $appliedItem['discount'],
                     ]);
-                    $voucher->increment('used_count');
+                    $appliedItem['voucher']->increment('used_count');
                 }
 
                 foreach ($vendorGroups as $vendorId => $group) {

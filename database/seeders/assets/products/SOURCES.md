@@ -25,4 +25,10 @@ Khi chạy `php artisan db:seed` (hoặc `setup.bat` / `setup.sh`), `Database\Se
 | `mac_ruby_woo_1.jpg` | Son Thỏi MAC Retro Matte Lipstick - Màu 707 Ruby Woo | `https://mint07.com/shop/makeup/trang-diem-moi/son-moi/son-mac-retro-matte-lipstick/` |
 | `klairs_cleansing_oil_1.jpg` | Dầu Tẩy Trang Klairs Gentle Black Deep Cleansing Oil 150ml | `https://mint07.com/shop/skin-care-san-pham-duong-da/lam-sach-da/tay-trang/dau-tay-trang-klairs-gentle-black-deep-cleansing-oil-150ml/` |
 | `mac_studio_fix_fluid_1.jpg` | Kem Nền MAC Studio Fix Fluid SPF15/PA++ Foundation 30ml | `https://mint07.com/shop/makeup/trang-diem-guong-mat-face/kem-nen/kem-nen-mac-studio-fix-fluid-skin-balancing-complex-spf15/` |
+| `the_ordinary_ha_b5_1.jpg` | Tinh Chất Cấp Ẩm The Ordinary Hyaluronic Acid 2% + B5 Hydrating Serum *(Sephora P427419)* | `https://www.sephora.com/productimages/sku/s2031375-main-zoom.jpg` |
+| `the_ordinary_glycolic_7_1.webp` | Nước Cân Bằng Tẩy Da Chết The Ordinary Glycolic Acid 7% Exfoliating Toning Solution *(Sephora P427406)* | `https://www.sephora.com/productimages/sku/s2031508-main-zoom.jpg` |
+| `innisfree_daily_uv_spf36_1.png` | Kem Chống Nắng Innisfree Daily UV Defense Invisible Broad Spectrum SPF 36 *(Sephora P456392)* | `https://www.sephora.com/productimages/sku/s2688117-main-hero.jpg` |
+| `paulas_choice_retinol_1.jpg` | Tinh Chất Chống Lão Hóa Paula's Choice CLINICAL 1% Retinol Treatment *(Sephora P469510)* | `https://www.sephora.com/productimages/sku/s2421295-main-zoom.jpg` |
+| `laneige_lip_sleeping_mask_1.png` | Mặt Nạ Ủ Môi LANEIGE Lip Sleeping Mask Intense Hydration with Vitamin C *(Sephora P420652)* | `https://mint07.com/shop/makeup/trang-diem-moi/u-moi/mat-na-u-moi-laneige-lip-sleeping-mask-20ml/` |
+| `glow_recipe_watermelon_dew_1.webp` | Tinh Chất Căng Bóng Glow Recipe Watermelon Glow Niacinamide Dew Drops *(Sephora P466123)* | `https://www.sephora.com/product/glow-recipe-watermelon-glow-niacinamide-dew-drops-P466123` |
 

@@ -219,8 +219,8 @@
         }
     </style>
 
-    <link rel="stylesheet" href="{{ asset('css/beautypals.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/sellzy-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/beautypals.css') }}?v={{ filemtime(public_path('css/beautypals.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/sellzy-theme.css') }}?v={{ filemtime(public_path('css/sellzy-theme.css')) }}">
     @stack('styles')
 </head>
 
@@ -531,7 +531,7 @@
                                 </span>
                             </a>
 
-                            <a class="bp-sf-icon-pill bp-sf-icon-pill--cart nav-link-badge"
+                            <a class="bp-sf-icon-pill nav-link-badge"
                                href="{{ route('customer.cart.index') }}"
                                @if (request()->routeIs('customer.cart.*')) aria-current="page" @endif>
                                 <span class="bp-sf-icon-pill__glyph" aria-hidden="true">▤</span>
