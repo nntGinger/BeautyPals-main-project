@@ -46,3 +46,4 @@ Gửi đường dẫn này cho giảng viên hoặc thành viên nhóm để tru
   - **Customer:** `customer@beautypals.test`
   - **Vendor:** `vendor@beautypals.test`
   - **Admin:** `admin@beautypals.test`
+
