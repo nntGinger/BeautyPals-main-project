@@ -600,7 +600,7 @@
                         Sản phẩm
                     </a>
 
-                    @if (isset($navCategories))
+                    @if (isset($navCategories) && (! auth()->check() || ! (auth()->user()->isApprovedVendor() || auth()->user()->isAdmin())))
                         @foreach ($navCategories->take(3) as $rootCat)
                             <a href="{{ route('catalog.index', ['category_id' => $rootCat->id, 'include_descendants' => 1]) }}"
                                @if ((int) request('category_id') === (int) $rootCat->id) aria-current="page" @endif>

@@ -53,8 +53,8 @@
         <p style="white-space: pre-wrap">{{ $product->description }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: .75rem">
             @foreach ($product->images as $image)
-                @if (\Illuminate\Support\Facades\Storage::disk('public')->exists($image->path))
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }}" width="160" height="160" style="object-fit: contain; max-width: 100%; border-radius: 10px">
+                @if ($imageUrl = \App\Support\MediaUrl::product($image->path))
+                    <img src="{{ $imageUrl }}" alt="{{ $product->name }}" width="160" height="160" style="object-fit: contain; max-width: 100%; border-radius: 10px; background: #fff; border: 1px solid var(--line); padding: .35rem">
                 @endif
             @endforeach
         </div>

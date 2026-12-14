@@ -73,9 +73,10 @@
     @endphp
     <div class="product-image-list" id="existing-product-images">
         @foreach ($product->images as $image)
+            @php $imageUrl = \App\Support\MediaUrl::product($image->path); @endphp
             <div class="product-image-item">
-                @if (\Illuminate\Support\Facades\Storage::disk('public')->exists($image->path))
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="Ảnh {{ $loop->iteration }} của sản phẩm">
+                @if ($imageUrl)
+                    <img src="{{ $imageUrl }}" alt="Ảnh {{ $loop->iteration }} của sản phẩm">
                 @else
                     <div class="product-image-empty">Chưa có tệp ảnh</div>
                 @endif

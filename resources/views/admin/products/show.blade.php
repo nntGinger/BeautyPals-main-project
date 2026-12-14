@@ -15,7 +15,7 @@
     <p style="white-space:pre-wrap">{{ $product->description }}</p>
     <div style="display:flex; gap:.75rem; flex-wrap:wrap">
         @foreach ($product->images as $image)
-            @if (\Illuminate\Support\Facades\Storage::disk('public')->exists($image->path))<img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}" alt="{{ $product->name }}" width="140" height="140" style="object-fit:contain; max-width:100%">@endif
+            @if ($imageUrl = \App\Support\MediaUrl::product($image->path))<img src="{{ $imageUrl }}" alt="{{ $product->name }}" width="140" height="140" style="object-fit:contain; max-width:100%; background:#fff; border:1px solid var(--line); border-radius:8px; padding:.25rem">@endif
         @endforeach
     </div>
     <h2>Thuộc tính</h2>

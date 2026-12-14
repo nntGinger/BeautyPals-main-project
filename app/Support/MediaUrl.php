@@ -22,7 +22,7 @@ final class MediaUrl
         }
 
         $url = Storage::disk('public')->exists($path)
-            ? Storage::url($path)
+            ? '/storage/'.ltrim($path, '/')
             : null;
 
         return self::$cache[$path] = $url;
